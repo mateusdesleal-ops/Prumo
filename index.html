@@ -8107,7 +8107,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.60";
+const PRUMO_V="2.61";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -8446,17 +8446,17 @@ A.bkDo=el=>{const v=el.dataset.v;try{trackOnce("volta:"+v)}catch(e){}
 const SQ=[
  {d:3,k:"stk",id:"fogo",e:"🔥",n:"Figurinha rara “Tô on fire!”",t:"Uma figurinha que só quem faz 3 dias seguidos tem. Mande nos comentários da equipe!"},
  {d:7,k:"acc",id:"cachecol_seq",e:"🧣",n:"Cachecol da sequência + 30 pontos",t:"Um cachecol exclusivo para o porquinho e 30 pontos para gastar no guarda-roupa."},
- {d:14,k:"deco",id:"pipa",e:"🪁",n:"Pipa no céu",t:"Uma pipa colorida balançando no céu do seu porquinho."},
- {d:21,k:"deco",id:"girassol",e:"🌻",n:"Girassóis",t:"Dois girassóis gigantes que acompanham o sol."},
+ {d:14,k:"acc",id:"oculos_estrela",e:"🤩",n:"Óculos de estrela",t:"Óculos de estrela, só para quem chega a 14 dias."},
+ {d:21,k:"acc",id:"bone_ouro",e:"🧢",n:"Boné dourado",t:"Um boné dourado para comemorar 21 dias seguidos."},
  {d:30,k:"acc",id:"coroa",e:"👑",n:"Coroa",t:"A coroa dos 30 dias seguidos."},
- {d:45,k:"deco",id:"bandeirinhas",e:"🎈",n:"Bandeirinhas e balões",t:"Clima de festa no cenário do porquinho."},
+ {d:45,k:"acc",id:"gravata_ouro",e:"🎀",n:"Gravata-borboleta dourada",t:"Elegância de quem não para: 45 dias seguidos."},
  {d:60,k:"acc",id:"capa_ouro",e:"🦸",n:"Capa de herói dourada",t:"Uma capa que só existe para quem chega a 60 dias."},
- {d:75,k:"deco",id:"lanternas",e:"🏮",n:"Lanterninhas",t:"Lanterninhas que acendem quando escurece."},
- {d:90,k:"deco",id:"estrelas",e:"✨",n:"Céu de estrelas e vagalumes",t:"À noite o céu fica estrelado e cheio de vagalumes. De dia, borboletas."},
- {d:100,k:"acc",id:"medalha100",stk:"dourado",e:"🏆",n:"Medalha dos 100 dias + figurinha dourada",t:"A medalha dos 100 dias e a figurinha do porquinho dourado."},
- {d:150,k:"deco",id:"fonte",e:"⛲",n:"Fonte com passarinhos",t:"Uma fonte onde os passarinhos vêm beber água."},
+ {d:75,k:"acc",id:"chapeu_mago",e:"🧙",n:"Chapéu de mago",t:"75 dias seguidos parecem mágica. O chapéu combina."},
+ {d:90,k:"acc",id:"fone_ouro",e:"🎧",n:"Fone dourado",t:"Um fone dourado para os 90 dias."},
+ {d:100,k:"acc",id:"medalha100",e:"🏆",stk:"dourado",n:"Medalha dos 100 dias + figurinha dourada",t:"A medalha dos 100 dias e a figurinha do porquinho dourado."},
+ {d:150,k:"acc",id:"escuros_ouro",e:"😎",n:"Óculos escuros de ouro",t:"150 dias seguidos merecem um óculos de ouro."},
  {d:365,k:"deco",id:"lendario",e:"🌟",n:"Porquinho lendário",t:"Um brilho dourado que só quem fez um ano inteiro tem."}];
-ACCESSORIES.push({id:"cachecol_seq",n:"Cachecol da sequência",slot:"neck",cost:0,streak:7},{id:"capa_ouro",n:"Capa de herói dourada",slot:"body",cost:0,streak:60},{id:"medalha100",n:"Medalha dos 100 dias",slot:"neck",cost:0,streak:100});
+ACCESSORIES.push({id:"cachecol_seq",n:"Cachecol da sequência",slot:"neck",cost:0,streak:7},{id:"oculos_estrela",n:"Óculos de estrela",slot:"face",cost:0,streak:14},{id:"bone_ouro",n:"Boné dourado",slot:"head",cost:0,streak:21},{id:"gravata_ouro",n:"Gravata-borboleta dourada",slot:"neck",cost:0,streak:45},{id:"chapeu_mago",n:"Chapéu de mago",slot:"head",cost:0,streak:75},{id:"fone_ouro",n:"Fone dourado",slot:"head",cost:0,streak:90},{id:"escuros_ouro",n:"Óculos escuros de ouro",slot:"face",cost:0,streak:150},{id:"capa_ouro",n:"Capa de herói dourada",slot:"body",cost:0,streak:60},{id:"medalha100",n:"Medalha dos 100 dias",slot:"neck",cost:0,streak:100});
 const sqBest=()=>{try{return bestStreak()}catch(e){return 0}};
 const sqNext=()=>SQ.find(m=>m.d>sqBest())||null;
 const sqDecoOn=id=>{const m=SQ.find(x=>x.id===id);return !!m&&sqBest()>=m.d&&!((S.profile.decoOff||{})[id])};
@@ -8466,6 +8466,14 @@ function sqShield(){const t=today();let d=t;if(!S.activity[d])d=addDays(d,-1);le
 
 /* ---------- desenhos ---------- */
 {const _a=accSVG;accSVG=function(id,x,y,s){const g=c=>`<g transform="translate(${x} ${y}) scale(${s})">${c}</g>`;
+ const gold=(base,map)=>{let r=_a(base,x,y,s);for(const [f,t] of map)r=r.split(f).join(t);return r};
+ if(id==="bone_ouro")return gold("bone",[["#2E8C6A","#E9B93A"],["#1F6A4F","#B8861A"]]);
+ if(id==="gravata_ouro")return gold("gravata",[["#2E4FA8","#E9B93A"],["#1C347A","#B8861A"]]);
+ if(id==="fone_ouro")return gold("fone",[["#E23D6D","#E9B93A"],["#2B1E24","#8A5A00"]]);
+ if(id==="escuros_ouro")return gold("escuros",[["fill=\"#2B1E24\"","fill=\"#3A2A10\" stroke=\"#E9B93A\" stroke-width=\"3\""],["stroke=\"#2B1E24\"","stroke=\"#E9B93A\""]]);
+ if(id==="oculos_estrela"){const st=cx=>{let d="";for(let i=0;i<10;i++){const r=i%2?7:16,a=-Math.PI/2+i*Math.PI/5;d+=(i?"L":"M")+(cx+r*Math.cos(a)).toFixed(1)+" "+(r*Math.sin(a)).toFixed(1)}return d+"Z"};
+  return g(`<path d="${st(-26)}" fill="#FFD23F" stroke="#E0A800" stroke-width="2.5" stroke-linejoin="round"/><path d="${st(26)}" fill="#FFD23F" stroke="#E0A800" stroke-width="2.5" stroke-linejoin="round"/><path d="M-12 -2 Q0 -8 12 -2" stroke="#E0A800" stroke-width="4" fill="none"/><circle cx="-30" cy="-4" r="2.5" fill="#fff" opacity=".8"/><circle cx="22" cy="-4" r="2.5" fill="#fff" opacity=".8"/>`)}
+ if(id==="chapeu_mago")return g(`<path d="M-40 2 Q0 -10 40 2 Q0 10 -40 2Z" fill="#3B2A7A"/><path d="M-26 0 Q-6 -40 6 -78 Q14 -60 26 0Z" fill="#4B37A0"/><path d="M6 -78 Q16 -84 22 -74" stroke="#4B37A0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-6 -30 l2.5 5 5.5 .8 -4 3.8 1 5.4 -5 -2.6 -5 2.6 1 -5.4 -4 -3.8 5.5 -.8z" fill="#FFD23F"/><circle cx="12" cy="-48" r="2.6" fill="#FFD23F"/><circle cx="-14" cy="-10" r="2.2" fill="#FFD23F"/><circle cx="16" cy="-16" r="1.8" fill="#FFD23F"/>`);
  if(id==="cachecol_seq")return g(`<path d="M-48 -6 Q0 14 48 -6 L46 8 Q0 28 -46 8 Z" fill="#E8443A"/><rect x="18" y="4" width="16" height="34" rx="5" fill="#E8443A"/><path d="M-40 -1 L-40 12 M-20 4 L-20 18 M0 7 L0 21 M20 4 L20 18" stroke="#F7A33A" stroke-width="5"/><path d="M18 24 L34 24" stroke="#F7A33A" stroke-width="4"/><path d="M20 38 l2.7 6 2.7 -6 2.7 6 2.7 -6 2.7 6" stroke="#F7A33A" stroke-width="2.4" fill="none" stroke-linejoin="round"/>`);
  if(id==="medalha100")return g(`<g transform="translate(0 2)"><path d="M-13 -2 L-4 13 L3 13 L-5 -2 Z" fill="#3C6FD1"/><path d="M13 -2 L4 13 L-3 13 L5 -2 Z" fill="#2A54A8"/><circle cx="0" cy="24" r="14.5" fill="#F2C230" stroke="#C99A12" stroke-width="2.6"/><circle cx="0" cy="24" r="10.5" fill="none" stroke="#E0AE1E" stroke-width="1.2"/><text x="0" y="28.2" text-anchor="middle" font-size="11.5" font-weight="800" font-family="Fredoka,Arial,sans-serif" fill="#7A4E00">100</text></g>`);
  return _a.apply(this,arguments)}}

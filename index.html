@@ -8107,7 +8107,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.63";
+const PRUMO_V="2.64";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -9212,6 +9212,28 @@ A.owedLater=el=>{S.profile.owedSeen=Object.assign({},S.profile.owedSeen,{[el.dat
 {const _fd=finDebts;finDebts=function(){return _fd.apply(this,arguments)+owedSection()}}
 {const _fm=finMonth;finMonth=function(){const h=_fm.apply(this,arguments);if(UI.month!==mkey())return h;const c=d13Card();return c?h.replace(/(<div class="searchbox"><input id="finQ")/,c+"$1"):h}}
 {const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);const c=wkCard()+owedHomeCard()+d13Card();if(!c)return h;const r=h.replace(/(<div class="card stack" id="prumoCard")/,c+"$1");return r}}
+
+/* ---------- Cofrinho dos filhos ----------
+   Um cofrinho pode ser de um filho(a): guarda o nome (kid), a mesada por semana (allow) e o dia da semana (wd).
+   No dia da mesada, o Início lembra de guardar. No cofrinho, botões rápidos de R$ 5, 10 e 20. */
+const KID_WD=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+{const _df=dreamForm;dreamForm=function(d){const r=_df.apply(this,arguments);d=d||{};try{const btn=document.querySelector('#modal [data-act="dreamSave"]');if(btn&&!document.getElementById("dr_kid"))btn.insertAdjacentHTML("beforebegin",`<div class="card flat stack" style="gap:8px;padding:12px"><label class="check" style="margin:0"><input type="checkbox" id="dr_iskid" ${d.kid?"checked":""}><span class="small"><b>É o cofrinho de um filho(a)</b></span></label>
+ <div id="dr_kidbox" class="stack ${d.kid?"":"hide"}" style="gap:8px"><label class="field"><span>Nome da criança</span><input id="dr_kid" maxlength="24" value="${esc(d.kid||"")}" placeholder="Ex.: Ana"></label>
+ <div class="grid2"><label class="field"><span>Mesada por semana (opcional)</span><input id="dr_allow" inputmode="decimal" value="${d.allow?String(d.allow).replace(".",","):""}" placeholder="R$ 0,00"></label><label class="field"><span>Dia da mesada</span><select id="dr_wd">${KID_WD.map((w,i)=>`<option value="${i}" ${(d.wd??6)==i?"selected":""}>${w}</option>`).join("")}</select></label></div>
+ <span class="tiny muted">Ensinar a guardar desde cedo é um presente para a vida. No dia da mesada, eu te lembro de colocar no cofrinho.</span></div></div>`)}catch(e){}return r}}
+{const _ds=A.dreamSave;A.dreamSave=function(el){if(!el.dataset.v)el.dataset.v=rid();const id=el.dataset.v;const isKid=$("#dr_iskid")&&$("#dr_iskid").checked;const kid=isKid?v("dr_kid").trim():"";const allow=isKid?parseMoney(v("dr_allow")):0;const wd=isKid?+v("dr_wd"):null;
+ const before=!!(meta().dreams||{})[id];const r=_ds.apply(this,arguments);
+ try{if((meta().dreams||{})[id]&&(isKid||before))finPatch("meta",{dreams:{[id]:{kid:kid||null,allow:allow||null,wd:isKid?wd:null}}});if(isKid&&kid&&!before)try{trackOnce("cofrinho:filho")}catch(e){}}catch(e){}return r}}
+{const _dc=dreamCard;dreamCard=function(d){const h=_dc.apply(this,arguments);if(!d.kid)return h;return h.replace(/(<b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">)/,`<span class="tiny" style="font-weight:700;color:var(--future)">👧 Cofrinho de ${esc(d.kid)}${d.allow?` · mesada ${brl0(d.allow)} às ${KID_WD[d.wd??6]}s`:""}</span>$1`)}}
+{const _do=A.dreamOpen;A.dreamOpen=function(el){const r=_do.apply(this,arguments);try{const d=dreamsList().find(x=>x.id===el.dataset.v);if(d&&d.kid){const inp=document.getElementById("dr_dep");const row=inp&&inp.closest(".grid2");if(row)row.insertAdjacentHTML("afterend",`<div class="chips">${[5,10,20,50].concat(d.allow&&![5,10,20,50].includes(+d.allow)?[+d.allow]:[]).map(x=>`<button type="button" class="chip" data-act="kidAmt" data-v="${x}">${brl0(x)}</button>`).join("")}</div>`)}}catch(e){}return r}}
+function kidHomeCard(){try{if(TEAM)return"";const wd=parseDate(today()).getDay();const d=dreamsList().find(x=>x.kid&&+x.allow>0&&(x.wd??6)===wd&&(S.profile.kidSeen||{})[x.id]!==today());if(!d)return"";
+ return `<div class="card row" style="gap:12px;align-items:center">${dreamPig(+d.target?dreamSaved(d.id)/(+d.target):0)}<div class="grow stack-s" style="gap:4px"><b class="small">Dia da mesada de ${esc(d.kid)}! Guardar ${brl0(d.allow)} no cofrinho “${esc(d.name)}”?</b><div class="row" style="gap:6px"><button class="btn money sm" data-act="kidAllow" data-v="${d.id}">🐷 Guardar</button><button class="btn ghost sm" data-act="kidLater" data-v="${d.id}">Hoje não</button></div></div></div>`}catch(e){return""}}
+A.kidAllow=el=>{const d=dreamsList().find(x=>x.id===el.dataset.v);if(!d)return;const id=rid(),date=today();finPatch(mid(mkey(date)),{expenses:{[id]:{v:+d.allow,desc:`Mesada: ${d.kid}`,cat:"filhos",date,dr:d.id,by:ME.uid,t:Date.now(),added:date}}});
+ S.profile.kidSeen=Object.assign({},S.profile.kidSeen,{[d.id]:date});markActive();commit();try{trackOnce("cofrinho:mesada")}catch(e){}toast(`🐷 Mesada guardada! O cofrinho de ${d.kid} tem ${brl0(dreamSaved(d.id))}.`,4500)};
+A.kidLater=el=>{S.profile.kidSeen=Object.assign({},S.profile.kidSeen,{[el.dataset.v]:today()});commit()};
+{const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);const c=kidHomeCard();return c?h.replace(/(<div class="card stack" id="prumoCard")/,c+"$1"):h}}
+A.kidAmt=el=>{const i=document.getElementById("dr_dep");if(i)i.value=String(el.dataset.v).replace(".",",")};
+document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="dr_iskid"){const b=document.getElementById("dr_kidbox");if(b)b.classList.toggle("hide",!ev.target.checked)}});
 
 /* início */
 (function boot(){

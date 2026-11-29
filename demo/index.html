@@ -8110,7 +8110,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.66";
+const PRUMO_V="2.67";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -9286,6 +9286,134 @@ const aqOn=()=>!!(AQ.st&&AQ.st.on)&&!TEAM;
 {const _vf=viewFin;viewFin=function(){const h=_vf.apply(this,arguments);if(!aqOn())return h;return h.replace(/(<div class="subtabs" role="tablist">)/,`<button class="card row" data-act="aqOpen" style="gap:10px;width:100%;text-align:left;padding:12px 14px;background:linear-gradient(135deg,#FFE3EB,#FFF4EE);color:#2B1E24"><span style="font-size:24px">💬</span><div class="grow stack-s" style="gap:1px"><b class="small">Perguntar ao Prumo</b><span class="tiny" style="color:#6E5A64">“Cabe essa compra?” “Onde gasto mais?”</span></div><span class="tiny">›</span></button>$1`)}}
 {const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);if(!aqOn())return h;return h.replace(/(<button class="btn line" data-act="goBuy")/,`<button class="btn line" data-act="aqOpen" style="grid-column:1/-1">💬 Perguntar ao Prumo</button>$1`)}}
 setTimeout(()=>{try{aqStatus()}catch(e){}},4000);
+
+/* ---------- Desafio Prumo: 28 dias em movimento ----------
+   Desafio aberto para todos do app. Treino em casa guiado (cronômetro, voz, figuras), que fica um pouco mais difícil a cada semana.
+   Conta o dia quem faz o treino do dia OU registra 15 minutos de qualquer exercício (inclusive pelo App Saúde).
+   Servidor: gch_join, gch_mark (só hoje/ontem), gch_stats (quantas pessoas, sem nomes). Prêmio: Faixa do Desafio (20 dos 28 dias). */
+const GCH={id:"dez26",n:"Desafio Prumo: 28 dias em movimento",start:"2026-12-01",days:28,min:15,prize:20,lastJoin:21};
+const GCH_ACC={id:"faixa_desafio",n:"Faixa do Desafio Prumo",slot:"head",cost:0,gch:1};
+const EXL={
+ polichinelo:{n:"Polichinelo",e:"🤸",how:"Pule abrindo pernas e braços ao mesmo tempo e volte.",easy:"Sem pular: abra uma perna de cada vez, levantando os braços."},
+ marcha:{n:"Marcha no lugar",e:"🚶",how:"Marche no lugar subindo bem os joelhos e balançando os braços.",easy:"Mais devagar, segurando numa cadeira se precisar."},
+ joelhos:{n:"Corrida parada",e:"🏃",how:"Corra no lugar trazendo os joelhos até a altura do quadril.",easy:"Marcha no lugar, subindo os joelhos sem pular."},
+ agachamento:{n:"Agachamento",e:"🏋️",how:"Pés na largura dos ombros. Desça como quem vai sentar, costas retas, e suba.",easy:"Sente e levante de uma cadeira."},
+ flexao:{n:"Flexão",e:"💪",how:"Mãos no chão, corpo reto da cabeça aos pés. Desça o peito e empurre.",easy:"Com os joelhos no chão ou com as mãos na parede."},
+ prancha:{n:"Prancha",e:"🧱",how:"Apoie antebraços e pontas dos pés. Corpo reto, barriga firme. Segure.",easy:"Com os joelhos apoiados no chão."},
+ ponte:{n:"Ponte de glúteo",e:"🌉",how:"Deitado, joelhos dobrados. Suba o quadril apertando o bumbum e desça devagar.",easy:"Suba menos e faça mais devagar."},
+ afundo:{n:"Afundo alternado",e:"🦵",how:"Dê um passo à frente e desça o joelho de trás perto do chão. Volte e troque.",easy:"Passo menor, segurando numa cadeira."},
+ bicicleta:{n:"Abdominal bicicleta",e:"🚴",how:"Deitado, leve cotovelo ao joelho oposto, alternando como se pedalasse.",easy:"Abdominal curto: só tire os ombros do chão."},
+ escalador:{n:"Escalador",e:"⛰️",how:"Em posição de flexão, traga um joelho de cada vez em direção ao peito.",easy:"Devagar, com as mãos apoiadas no sofá ou numa cadeira."},
+ panturrilha:{n:"Elevação de panturrilha",e:"🦶",how:"Fique na ponta dos pés e desça devagar.",easy:"Segurando na parede."},
+ superman:{n:"Super-homem",e:"🦸",how:"Deitado de barriga para baixo, levante braços e pernas juntos e segure um instante.",easy:"Levante só os braços, depois só as pernas."},
+ triceps:{n:"Tríceps na cadeira",e:"🪑",how:"De costas para uma cadeira firme, mãos no assento. Dobre os cotovelos e suba.",easy:"Pés mais perto da cadeira e descendo pouco."},
+ parede:{n:"Cadeirinha na parede",e:"🧍",how:"Costas na parede, desça como se sentasse numa cadeira invisível e segure.",easy:"Desça só um pouco."},
+ prancha_lat:{n:"Prancha lateral",e:"📐",how:"De lado, apoie o antebraço e os pés. Quadril alto. Troque de lado na metade.",easy:"Com o joelho de baixo apoiado."},
+ burpee:{n:"Burpee",e:"⚡",how:"Agache, mãos no chão, pés para trás, volte e pule com os braços para cima.",easy:"Sem pulo e sem jogar os pés: dê um passo para trás de cada vez."},
+ rot:{n:"Rotação de braços e tronco",e:"🔄",how:"Gire os braços para frente e para trás, depois gire o tronco devagar.",easy:"Movimentos menores."},
+ al_pernas:{n:"Alongar pernas",e:"🧘",how:"Em pé ou sentado, estique uma perna e leve o tronco à frente. Troque na metade.",easy:"Sem forçar: até sentir um leve puxão."},
+ gato:{n:"Gato e vaca",e:"🐈",how:"De quatro, arredonde as costas olhando o umbigo e depois afunde olhando para frente.",easy:"Movimento pequeno, no seu ritmo."},
+ crianca:{n:"Postura da criança",e:"🙇",how:"Sente nos calcanhares e leve o tronco à frente, braços esticados. Respire fundo.",easy:"Com uma almofada embaixo do quadril."},
+ respira:{n:"Respiração profunda",e:"🌬️",how:"Inspire pelo nariz contando até 4 e solte pela boca contando até 6.",easy:"Sentado, no seu ritmo."}};
+const GCH_SETS=[["agachamento","flexao","polichinelo","ponte","prancha"],["afundo","escalador","joelhos","superman","bicicleta"],["agachamento","triceps","marcha","ponte","prancha_lat"],["parede","flexao","burpee","panturrilha","bicicleta"]];
+const gchLvl=()=>{const l=(S.profile.gch||{}).lvl||(["intermediario","avancado"].includes(S.profile.level)?"forte":"leve");return l};
+const gchDayN=d=>Math.floor((parseDate(d||today())-parseDate(GCH.start))/864e5)+1;
+const gchEnd=()=>addDays(GCH.start,GCH.days-1);
+const gchActive=()=>today()>=GCH.start&&today()<=gchEnd();
+const gchSoon=()=>today()<GCH.start;
+const gchMe=()=>{const g=S.profile.gch;return g&&g.id===GCH.id?g:null};
+function gchPlan(n,lvl){lvl=lvl||gchLvl();const w=Math.min(4,Math.ceil(n/7));const dw=((n-1)%7)+1;
+ if(dw===7)return{n,rest:true,t:"Dia leve: alongar e respirar",steps:gchSteps([["rot",60],["gato",60],["al_pernas",80],["crianca",60],["respira",60]],0,1),min:6,alt:"Ou faça 15 minutos de caminhada e registre na Saúde."};
+ const set=GCH_SETS[(n-1-Math.floor((n-1)/7))%4];const work=[25,30,35,40][w-1]+(lvl==="forte"?10:0);const rest=60-work;const rounds=w<=2?2:3;
+ const list=[];for(let r=0;r<rounds;r++)set.forEach(e=>list.push([e,work]));
+ const steps=gchSteps([["rot",40],["marcha",40]],0,1).concat(gchSteps(list,rest,0,rounds,set.length)).concat(gchSteps([["al_pernas",40],["respira",30]],0,1));
+ const sec=steps.reduce((s,x)=>s+x.s,0);return{n,t:`Corpo todo · ${rounds} voltas de ${set.length} exercícios`,steps,min:Math.round(sec/60),work,rest,rounds,set}}
+function gchSteps(list,rest,easyPart,rounds,per){const out=[];list.forEach(([e,s],i)=>{out.push({ex:e,s,k:easyPart?"calm":"work",r:rounds?Math.floor(i/per)+1:0});if(rest&&i<list.length-1)out.push({ex:list[i+1][0],s:rest,k:"rest"})});return out}
+/* ---- servidor ---- */
+const GS={st:null,at:0};
+async function gchStats(force){if(!force&&GS.st&&Date.now()-GS.at<120000)return GS.st;try{if(!SESSION||Store.demo)return GS.st;const {data}=await sb.rpc("gch_stats",{p_cid:GCH.id});if(data){GS.st=data;GS.at=Date.now();const me=gchMe();if(data.joined&&me){let ch=false;(data.mine||[]).forEach(d=>{if(!me.days[d]){me.days[d]=1;ch=true}});if(ch)commit()}render()}}catch(e){}return GS.st}
+async function gchMarkSrv(d,kind){try{if(SESSION&&!Store.demo)await sb.rpc("gch_mark",{p_cid:GCH.id,p_day:d,p_kind:kind||null})}catch(e){}}
+/* ---- dias que contam ---- */
+function gchExMin(d){return vals((S.ex||{}).logs||{}).filter(l=>l.date===d).reduce((s,l)=>s+(+l.min||0),0)}
+function gchSync(){const me=gchMe();if(!me)return;const t=today();let ch=false;[addDays(t,-1),t].forEach(d=>{if(d<GCH.start||d>gchEnd()||me.days[d])return;if(gchExMin(d)>=GCH.min){me.days[d]=1;ch=true;gchMarkSrv(d,"registro")}});if(ch){commit();gchPrize()}}
+const gchCount=()=>{const me=gchMe();return me?Object.keys(me.days).filter(d=>d>=GCH.start&&d<=gchEnd()).length:0};
+function gchPrize(){const me=gchMe();if(!me||me.prize||gchCount()<GCH.prize)return;me.prize=1;S.pet.owned[GCH_ACC.id]=1;if(!ACCESSORIES.find(a=>a.id===GCH_ACC.id))ACCESSORIES.push(GCH_ACC);commit();
+ setTimeout(()=>{try{oinc()}catch(e){}openModal("Você conquistou a Faixa do Desafio! 🏅",`<div class="stack" style="align-items:center;text-align:center;gap:12px"><div style="width:150px">${pigSVG({score:95,mood:"feliz",equip:{head:GCH_ACC.id},env:0,mini:true})}</div><p class="small" style="margin:0;line-height:1.5">${GCH.prize} dias de movimento no Desafio Prumo. Essa faixa é só de quem chegou lá!</p><button class="btn block" data-act="gchWear">Vestir agora</button></div>`)},700)}
+A.gchWear=()=>{S.pet.equip.head=GCH_ACC.id;commit();closeModal();toast("Ficou demais! 🏅")};
+/* desenho da faixa e entrada no guarda-roupa (só para quem ganhou) */
+{const _a=accSVG;accSVG=function(id,x,y,s){if(id!==GCH_ACC.id)return _a.apply(this,arguments);return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-54 10 Q0 -6 54 10 L53 22 Q0 7 -53 22 Z" fill="#E8443A"/><path d="M-54 13 Q0 -3 54 13" stroke="#fff" stroke-width="2" fill="none"/><path d="M-53 19.5 Q0 4.5 53 19.5" stroke="#fff" stroke-width="2" fill="none"/><circle cx="0" cy="8" r="9.5" fill="#FFD23F" stroke="#C99A12" stroke-width="1.6"/><text x="0" y="11.6" text-anchor="middle" font-size="9" font-weight="800" font-family="Fredoka,Arial,sans-serif" fill="#7A4E00">28</text></g>`}}
+try{if(S&&S.pet&&S.pet.owned&&S.pet.owned[GCH_ACC.id]&&!ACCESSORIES.find(a=>a.id===GCH_ACC.id))ACCESSORIES.push(GCH_ACC)}catch(e){}
+{const _h=typeof hydrate==="function"?hydrate:null;if(_h)hydrate=function(){const r=_h.apply(this,arguments);try{if(r&&r.pet&&r.pet.owned&&r.pet.owned[GCH_ACC.id]&&!ACCESSORIES.find(a=>a.id===GCH_ACC.id))ACCESSORIES.push(GCH_ACC)}catch(e){}return r}}
+/* ---- telas ---- */
+A.gchJoin=()=>{const lvl=v("gch_lvl")||gchLvl();S.profile.gch={id:GCH.id,joined:today(),lvl,days:{}};commit();try{trackOnce("desafio:entrou")}catch(e){}if(SESSION&&!Store.demo)sb.rpc("gch_join",{p_cid:GCH.id,p_level:lvl}).then(()=>gchStats(true)).catch(()=>{});
+ closeModal();try{oinc()}catch(e){}toast(gchSoon()?`Você está no desafio! Começa ${ddmm(GCH.start)}. Eu te lembro. 🔥`:"Você está no desafio! Bora para o treino de hoje? 🔥",4500);UI.tab="ex";UI.ex="desafio";render()};
+A.gchJoinOpen=()=>{if(!gchSoon()&&gchDayN()>GCH.lastJoin){toast("As inscrições deste desafio fecharam. Vem aí o próximo!");return}
+ openModal("Desafio Prumo",`<div class="stack" style="gap:12px"><div style="font-size:46px;text-align:center">🔥</div><h2 style="margin:0;text-align:center;line-height:1.25">28 dias em movimento</h2>
+ <p class="small" style="margin:0;line-height:1.55">De ${ddmm(GCH.start)} a ${ddmm(gchEnd())}, todo mundo do Prumo junto. Treinos em casa de 10 a 20 minutos, sem equipamento, com cronômetro e voz te guiando. Fica um pouquinho mais difícil a cada semana.</p>
+ <div class="card flat stack-s" style="gap:6px"><span class="small">✅ Conta o dia: fazer o treino do dia <b>ou</b> registrar ${GCH.min} minutos de qualquer exercício.</span><span class="small">🏅 Prêmio: quem fizer ${GCH.prize} dos 28 dias ganha a <b>Faixa do Desafio</b> para o porquinho.</span><span class="small">🙈 Ninguém vê os seus dados. Só mostramos quantas pessoas estão participando.</span></div>
+ <label class="field"><span>Seu ritmo</span><select id="gch_lvl"><option value="leve" ${gchLvl()==="leve"?"selected":""}>Começando agora (mais leve)</option><option value="forte" ${gchLvl()==="forte"?"selected":""}>Já me exercito (mais puxado)</option></select></label>
+ ${(S.profile.parq||[]).length&&!S.profile.cleared?`<div class="banner warn"><span>Você marcou um ponto de atenção no questionário de saúde. Converse com um médico antes de começar e use sempre a opção mais fácil.</span></div>`:""}
+ <button class="btn block" data-act="gchJoin">Quero participar</button><span class="tiny muted" style="text-align:center">Sentiu dor, tontura ou falta de ar? Pare e procure orientação. Os treinos não substituem um profissional de educação física.</span></div>`)};
+function gchCal(){const me=gchMe()||{days:{}};const t=today();let h="";for(let i=1;i<=GCH.days;i++){const d=addDays(GCH.start,i-1);const done=me.days[d];const isT=d===t;const past=d<t;
+ h+=`<div style="aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;${done?"background:#E8443A;color:#fff":isT?"border:2px solid #E8443A;color:#E8443A":past?"background:var(--surface2);color:var(--muted)":"background:var(--surface2);color:var(--ink)"}">${done?"🔥":i}</div>`}
+ return `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">${h}</div>`}
+function gchView(){const me=gchMe();const st=GS.st;gchStats();
+ const crowd=st&&st.n>=10?`<div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><span class="pill info">👥 ${st.n.toLocaleString("pt-BR")} no desafio</span>${gchActive()&&st.hoje?`<span class="pill good">💪 ${st.hoje.toLocaleString("pt-BR")} já treinaram hoje</span>`:""}</div>`:"";
+ const head=`<div class="card stack" style="gap:10px;background:linear-gradient(135deg,#FFE3DE,#FFF4EE);color:#2B1E24;border:0"><div class="row" style="gap:12px;align-items:center"><span style="font-size:40px">🔥</span><div class="stack-s" style="gap:2px"><b style="font-size:17px">${esc(GCH.n)}</b><span class="small" style="color:#6E5A64">${ddmm(GCH.start)} a ${ddmm(gchEnd())} · todo mundo do Prumo junto</span></div></div>${crowd}</div>`;
+ if(!me)return head+`<div class="card stack" style="gap:10px"><p class="small" style="margin:0;line-height:1.5">Treinos em casa de 10 a 20 minutos, sem equipamento, com cronômetro e voz. Conta o dia quem treina ou registra ${GCH.min} minutos de exercício. Quem fizer ${GCH.prize} dos 28 dias ganha a Faixa do Desafio para o porquinho. 🏅</p><button class="btn block" data-act="gchJoinOpen">${gchSoon()||gchDayN()<=GCH.lastJoin?"Quero participar":"Inscrições encerradas"}</button></div>`+gchPreview();
+ gchSync();const n=gchActive()?gchDayN():gchSoon()?1:GCH.days;const p=gchPlan(n);const doneToday=!!me.days[today()];const cnt=gchCount();
+ const todayCard=gchSoon()?`<div class="card stack" style="gap:8px"><b>Começa ${parseDate(GCH.start).toLocaleDateString("pt-BR",{weekday:"long"})}, ${ddmm(GCH.start)}! 🔔</b><span class="small muted" style="line-height:1.5">Separe um cantinho e uma roupa confortável. Quer conhecer? Faça o treino do dia 1 de teste.</span><button class="btn line" data-act="gchPlay" data-v="1">Testar o treino do dia 1 (${gchPlan(1).min} min)</button></div>`
+ :!gchActive()?`<div class="card stack"><b>Desafio encerrado 🎉</b><span class="small">Você fez ${cnt} de ${GCH.days} dias.${cnt>=GCH.prize?" E ganhou a Faixa do Desafio!":""}</span></div>`
+ :`<div class="card stack" style="gap:10px;${doneToday?"":"border:2px solid #E8443A"}"><div class="row between"><b>Dia ${n} de ${GCH.days}</b><span class="pill ${doneToday?"good":""}">${doneToday?"✅ feito":"⏱️ "+p.min+" min"}</span></div>
+  <span class="small">${esc(p.t)}</span>${p.rest?`<span class="tiny muted">${esc(p.alt)}</span>`:`<div class="chips" style="flex-wrap:wrap">${p.set.map(e=>`<span class="chip" style="pointer-events:none">${EXL[e].e} ${esc(EXL[e].n)}</span>`).join("")}</div><span class="tiny muted">${p.work}s de exercício e ${p.rest}s de descanso, ${p.rounds} voltas.</span>`}
+  <button class="btn block" data-act="gchPlay" data-v="${n}" style="${doneToday?"":"background:#E8443A"}">${doneToday?"Fazer de novo":"▶ Começar o treino"}</button>${!doneToday?`<span class="tiny muted">Prefere outra atividade? Registre ${GCH.min} min na Saúde que o dia conta sozinho.</span>`:""}</div>`;
+ return head+todayCard+`<div class="card stack" style="gap:10px"><div class="row between"><b>Seus dias</b><span class="small"><b>${cnt}</b> de ${GCH.days} · prêmio com ${GCH.prize}</span></div><div class="meter" style="height:8px"><i style="width:${Math.min(100,cnt/GCH.prize*100).toFixed(1)}%;background:#E8443A"></i></div>${gchCal()}</div>
+ <div class="card stack" style="gap:8px"><div class="row between"><b>Ritmo</b><select id="gch_lvl2" data-act="gchLvl" style="width:auto">${[["leve","Mais leve"],["forte","Mais puxado"]].map(([k,t])=>`<option value="${k}" ${gchLvl()===k?"selected":""}>${t}</option>`).join("")}</select></div><span class="tiny muted">Sentiu dor, tontura ou falta de ar? Pare. Use sempre a versão mais fácil que aparece em cada exercício.</span></div>`}
+function gchPreview(){return `<div class="section"><div class="label">Como são os treinos</div><div class="card list">${[1,2,7,15,22].map(n=>{const p=gchPlan(n);return `<div class="item"><b class="small" style="width:52px;flex:none">Dia ${n}</b><span class="grow small">${esc(p.t)}</span><span class="tiny muted">${p.min} min</span></div>`}).join("")}</div></div>`}
+document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="gch_lvl2"){const me=gchMe();if(me){me.lvl=ev.target.value;commit()}}});
+/* ---- player ---- */
+const PL={on:false};
+function plSay(t){try{if(S.profile.oinc===false||PL.mute||!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";try{const vv=typeof alVoice==="function"?alVoice("pt"):null;if(vv)u.voice=vv}catch(e){}u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
+function plBeep(f,d){try{if(PL.mute)return;if(!window.AC_PL)window.AC_PL=new (window.AudioContext||window.webkitAudioContext)();const ac=window.AC_PL;if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f||880;g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(d||.15));o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.15))}catch(e){}}
+A.gchPlay=el=>{const n=+el.dataset.v||1;const p=gchPlan(n);PL.on=true;PL.n=n;PL.p=p;PL.i=-1;PL.left=5;PL.paused=false;PL.t0=Date.now();PL.mute=false;
+ try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>PL.wl=w).catch(()=>{})}catch(e){}try{trackOnce("desafio:play")}catch(e){}
+ plSay(`Dia ${n}. Vamos lá! Primeiro: ${EXL[p.steps[0].ex].n}.`);plRender();clearInterval(PL.tm);PL.tm=setInterval(plTick,1000)};
+function plStep(){return PL.i<0?{ex:PL.p.steps[0].ex,s:5,k:"prep"}:PL.p.steps[PL.i]}
+function plTick(){if(!PL.on||PL.paused)return;PL.left--;if(PL.left<=3&&PL.left>0)plBeep(660,.12);if(PL.left<=0){plNext();return}const el=document.getElementById("pl_t");if(el){el.textContent=PL.left;const c=document.getElementById("pl_ring");if(c){const tot=plStep().s;c.style.strokeDashoffset=(1-PL.left/tot)*339.3}}
+ if(PL.left===Math.floor(plStep().s/2)&&plStep().k==="work"&&plStep().s>=30)plSay("Metade! Continue.")}
+function plNext(){PL.i++;if(PL.i>=PL.p.steps.length){plFinish();return}const s=PL.p.steps[PL.i];PL.left=s.s;plBeep(s.k==="rest"?520:990,.25);
+ if(s.k==="rest")plSay(`Descanse. Próximo: ${EXL[s.ex].n}.`);else plSay(`${EXL[s.ex].n}. ${s.s} segundos.${s.k==="work"&&s.r&&PL.p.steps.findIndex(x=>x.k==="work"&&x.r===s.r)===PL.i?` Volta ${s.r}.`:""}`);plRender()}
+function plRender(){const s=plStep();const x=EXL[s.ex]||{};const tot=s.s;const nx=PL.p.steps[PL.i+1];const workAll=PL.p.steps.length;const pct=Math.max(0,PL.i)/workAll*100;
+ const lbl=s.k==="prep"?"Prepare-se":s.k==="rest"?"Descanso · próximo":s.k==="calm"?(PL.i<3?"Aquecimento":"Volta à calma"):`Volta ${s.r||1} de ${PL.p.rounds||1}`;
+ openModal(`Desafio · Dia ${PL.n}`,`<div class="stack" style="gap:12px;align-items:center;text-align:center">
+ <div class="meter" style="height:6px;width:100%"><i style="width:${pct.toFixed(1)}%;background:#E8443A"></i></div>
+ <span class="tiny" style="font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${s.k==="rest"?"var(--good)":"#E8443A"}">${lbl}</span>
+ <div style="position:relative;width:150px;height:150px"><svg viewBox="0 0 120 120" width="150" height="150" style="transform:rotate(-90deg)"><circle cx="60" cy="60" r="54" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="pl_ring" cx="60" cy="60" r="54" fill="none" stroke="${s.k==="rest"?"#2FA36B":"#E8443A"}" stroke-width="8" stroke-linecap="round" stroke-dasharray="339.3" style="stroke-dashoffset:${((1-PL.left/tot)*339.3).toFixed(1)};transition:stroke-dashoffset 1s linear"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:40px;line-height:1">${x.e||"💪"}</span><b id="pl_t" style="font-size:34px;font-family:var(--f-display)">${PL.left}</b></div></div>
+ <h2 style="margin:0">${esc(x.n||"")}</h2><p class="small" style="margin:0;line-height:1.5;max-width:340px">${esc(x.how||"")}</p>
+ <div class="card flat small" style="padding:8px 12px;max-width:340px"><b>Mais fácil:</b> ${esc(x.easy||"")}</div>
+ ${nx&&s.k!=="rest"?`<span class="tiny muted">Depois: ${esc((EXL[nx.ex]||{}).n||"")}</span>`:""}
+ <div class="row" style="gap:10px;justify-content:center"><button class="btn line" data-act="plPause">${PL.paused?"▶ Continuar":"⏸ Pausar"}</button><button class="btn line" data-act="plSkip">⏭ Pular</button><button class="iconbtn" data-act="plMute" aria-label="Som">${PL.mute?"🔇":"🔊"}</button></div>
+ <button class="btn ghost sm" data-act="plStop">Encerrar treino</button></div>`)}
+A.plPause=()=>{PL.paused=!PL.paused;plRender()};A.plSkip=()=>{PL.left=0;plNext()};A.plMute=()=>{PL.mute=!PL.mute;try{speechSynthesis.cancel()}catch(e){}plRender()};
+A.plStop=()=>{const mins=Math.round((Date.now()-PL.t0)/60000);plEnd();closeModal();if(mins>=5)gchLog(mins,true);toast(mins>=5?`Registrei ${mins} min de treino. Amanhã tem mais! 💪`:"Treino encerrado. Tente de novo quando puder.")};
+function plEnd(){PL.on=false;clearInterval(PL.tm);try{speechSynthesis.cancel()}catch(e){}try{PL.wl&&PL.wl.release()}catch(e){}}
+function gchLog(min,partial){const id=rid();const rest=PL.p&&PL.p.rest;S.ex.logs[id]={id,type:rest?"alongamento":"hiit",min,int:rest?"leve":"moderada",desc:`Desafio Prumo · Dia ${PL.n}${partial?" (parcial)":""}`,date:today(),t:Date.now()};
+ const me=gchMe();const dayOk=!partial&&gchActive()&&PL.n===gchDayN();if(me&&dayOk&&!me.days[today()]){me.days[today()]=1;gchMarkSrv(today(),"treino")}markActive();commit();gchSync();gchPrize()}
+function plFinish(){plEnd();const min=Math.max(1,Math.round((Date.now()-PL.t0)/60000));gchLog(min,false);try{trackOnce("desafio:fim")}catch(e){}plSay("Treino concluído! Mandou muito bem!");setTimeout(()=>{try{oinc()}catch(e){}},600);
+ const cnt=gchCount();openModal("Treino concluído! 🎉",`<div class="stack" style="align-items:center;text-align:center;gap:12px"><div style="width:130px">${pigSVG({score:95,mood:"feliz",equip:S.pet.equip||{},env:0,mini:true})}</div><b style="font-size:18px">Dia ${PL.n} feito em ${min} min!</b><span class="small muted">${gchMe()?`Você já tem ${cnt} de ${GCH.days} dias${cnt<GCH.prize?`. Faltam ${GCH.prize-cnt} para a Faixa do Desafio.`:"."}`:"Entre no desafio para contar os seus dias."}</span><button class="btn block" data-act="closeModal">Fechar</button></div>`)}
+/* ---- onde aparece ---- */
+{const _ve=viewEx;viewEx=function(){if(UI.ex!=="desafio"){const h=_ve.apply(this,arguments);return h.replace(/(<div class="subtabs">)/,`$1<button class="" data-act="exsub" data-v="desafio">Desafio 🔥</button>`)}
+ UI.ex="comida";let h=_ve.apply(this,arguments);UI.ex="desafio";h=h.replace(/(<div class="subtabs">)/,`$1<button class="on" data-act="exsub" data-v="desafio">Desafio 🔥</button>`).replace(/<button class="on" data-act="exsub" data-v="comida">/,`<button class="" data-act="exsub" data-v="comida">`);
+ const i=h.indexOf('<div class="subtabs">');const j=h.indexOf("</div>",i)+6;let body="";try{body=gchView()}catch(e){console.warn(e);body=`<div class="card">Não deu para abrir o desafio agora.</div>`}return h.slice(0,j)+body+"</div>"}}
+function gchHomeCard(){try{if(TEAM)return"";const me=gchMe();if(!gchSoon()&&!gchActive())return"";if(!me&&!gchSoon()&&gchDayN()>GCH.lastJoin)return"";if((S.profile.gchHide||"")===today())return"";
+ if(!me)return `<button class="card row" data-act="gchGo" style="gap:12px;text-align:left;width:100%;background:linear-gradient(135deg,#FFE3DE,#FFF4EE);color:#2B1E24;border:0"><span style="font-size:34px">🔥</span><div class="grow stack-s" style="gap:2px"><b>Desafio Prumo: 28 dias em movimento</b><span class="small" style="color:#6E5A64">${gchSoon()?`Começa ${ddmm(GCH.start)}. Treinos em casa de 10 a 20 min. Participe!`:`Já começou e ainda dá tempo de entrar!`}</span></div><span class="tiny">›</span></button>`;
+ if(gchSoon())return"";gchSync();const done=!!me.days[today()];if(done)return"";const p=gchPlan(gchDayN());
+ return `<div class="card row" style="gap:12px;align-items:center;border:2px solid #E8443A"><span style="font-size:32px">🔥</span><div class="grow stack-s" style="gap:4px"><b class="small">Desafio · Dia ${gchDayN()} de ${GCH.days}</b><span class="tiny muted">${esc(p.t)} · ${p.min} min</span><div class="row" style="gap:6px"><button class="btn sm" data-act="gchPlay" data-v="${gchDayN()}" style="background:#E8443A">▶ Treinar agora</button><button class="btn ghost sm" data-act="gchGo">Ver</button></div></div></div>`}catch(e){return""}}
+A.gchGo=()=>{UI.tab="ex";UI.ex="desafio";window.scrollTo(0,0);render()};
+{const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);const c=gchHomeCard();return c?h.replace(/(<div class="card stack" id="prumoCard")/,c+"$1"):h}}
+/* aviso nas equipes: o desafio também aparece no início da equipe? (não: é individual e aberto a todos) */
+/* link direto: /?desafio=1 abre a aba do desafio (usado em novidades e notificações) */
+try{if(/[?&]desafio=/.test(location.search)){setTimeout(()=>{try{A.gchGo();history.replaceState(null,"",location.pathname)}catch(e){}},1500)}}catch(e){}
 
 /* início */
 (function boot(){

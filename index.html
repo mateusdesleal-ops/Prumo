@@ -8107,7 +8107,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.61";
+const PRUMO_V="2.62";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -8904,6 +8904,132 @@ async function actSync(){try{if(Store.demo||!S.profile||!S.profile.created||UI.n
 {const _h=hydrate;hydrate=function(data){const s=_h.apply(this,arguments);try{if(S&&S.activity&&s&&s.activity&&S.profile&&s.profile&&S.profile.created&&S.profile.created===s.profile.created){let add=0;for(const k in S.activity)if(!s.activity[k]){s.activity[k]=1;add++}if(add)setTimeout(()=>{try{saveApp()}catch(e){}},1500)}}catch(e){}return s}}
 {let first=true;const _r=render;render=function(){const x=_r.apply(this,arguments);if(first&&UI.booted&&S.profile&&S.profile.created){first=false;setTimeout(actSync,2500)}return x}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(actSync,1200)});
+
+/* ---------- Ler cupom (foto) e Falar para lançar ----------
+   Cupom: a foto vai para a função "cupom" (IA) quando ela estiver ligada; senão, lê no próprio celular (Tesseract) e pega loja, total e data.
+   Se o cupom tiver mais de uma categoria, oferece salvar dividido por categoria ou tudo numa só.
+   Voz: reconhecimento de fala do navegador quando existe; senão, um campo de texto (o microfone do teclado também dita).
+   Entende valor, categoria, cartão, parcelas ("em 3x") e dia ("ontem"). */
+const CV={ai:null,busy:false,res:null};
+const CV_KW=[
+ ["mercado",/mercad|supermerc|atacad|assa[ií]|carrefour|p[aã]o de a[cç]|hortifr|a[cç]ougue|padaria|feira|sacol[aã]o|extra\b|big\b|dia\s?%?\b|mart\b/i],
+ ["saude",/farm[aá]c|drogar|drogas|raia|pacheco|pague menos|rem[eé]dio|m[eé]dic|consulta|exame|dentista|hospital|cl[ií]nica|psic[oó]l/i],
+ ["combustivel",/posto|gasolin|etanol|[aá]lcool\b|diesel|combust|shell|ipiranga|petrobras|\bbr\b/i],
+ ["transporte",/uber|\b99\b|t[aá]xi|[oô]nibus|metr[oô]|passagem|estacionam|ped[aá]gio|bilhete|cabify/i],
+ ["delivery",/ifood|restaur|lanch|pizz|hamb[uú]rg|burger|mc ?donald|bk\b|sushi|almo[cç]|jantar|caf[eé]\b|cafeteria|bar\b|delivery|a[cç]a[ií]|sorvet/i],
+ ["assinaturas",/netflix|spotify|disney|prime video|amazon prime|hbo|max\b|globoplay|youtube premium|deezer|icloud|assinatura|academia|smart ?fit/i],
+ ["contas",/\bluz\b|energia|enel|cemig|copel|light\b|[aá]gua\b|sabesp|internet|vivo|claro|\btim\b|\boi\b|telefone|celular|g[aá]s\b|condom[ií]n/i],
+ ["moradia",/aluguel|financiamento da casa|presta[cç][aã]o da casa|iptu/i],
+ ["roupas",/roupa|cal[cç]ado|t[eê]nis|sapato|renner|riachuelo|c&a|zara|shein|hering|camisa|cal[cç]a\b|vestido/i],
+ ["beleza",/sal[aã]o|cabelo|barbear|barbearia|manicure|unha|maquiag|perfum|botic[aá]rio|natura|est[eé]tica/i],
+ ["educacao",/escola|faculdade|curso|livro|material escolar|mensalidade/i],
+ ["filhos",/fralda|brinquedo|pet\b|ra[cç][aã]o|veterin|petz|cobasi/i],
+ ["lazer",/cinema|show|ingresso|passeio|viagem|hotel|parque|teatro|jogo\b|steam|playstation/i],
+ ["presentes",/presente|anivers[aá]rio de/i],
+ ["impostos",/imposto|taxa|ipva|multa|tarifa/i],
+ ["compras",/shopee|mercado livre|amazon|magalu|magazine|americanas|casas bahia|loja|eletr[oô]n|utens[ií]l|leroy|tok ?stok/i]];
+function cvCatGuess(s){s=String(s||"");
+ try{for(const c of CATS)if(c.custom&&c.n&&new RegExp("\\b"+c.n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i").test(s))return c.id}catch(e){}
+ for(const [id,re] of CV_KW)if(CAT[id]&&re.test(s))return id;return null}
+const cvYmd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const cvAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return cvYmd(d)};
+const CV_NUMW={um:1,uma:1,dois:2,duas:2,"três":3,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,quinze:15,vinte:20,trinta:30,quarenta:40,cinquenta:50,cem:100,cento:100,duzentos:200,trezentos:300,quinhentos:500,mil:1000};
+/* "gastei 32,50 no mercado no nubank em 3x ontem" -> {v,desc,cat,card,n,date} */
+function cvParse(txt){let s=" "+String(txt||"").replace(/\s+/g," ").trim()+" ";const out={raw:txt.trim()};
+ // dia
+ if(/\banteontem\b/i.test(s)){out.date=cvAgo(2);s=s.replace(/\banteontem\b/i," ")}else if(/\bontem\b/i.test(s)){out.date=cvAgo(1);s=s.replace(/\bontem\b/i," ")}else if(/\bhoje\b/i.test(s))s=s.replace(/\bhoje\b/i," ");
+ const dm=s.match(/\bdia (\d{1,2})(?:\/(\d{1,2}))?\b/i);if(dm){const now=new Date();const day=+dm[1];if(day>=1&&day<=31){let x=new Date(now.getFullYear(),dm[2]?+dm[2]-1:now.getMonth(),day);if(x>now){if(dm[2])x.setFullYear(x.getFullYear()-1);else x=new Date(now.getFullYear(),now.getMonth()-1,day)}out.date=cvYmd(x)}s=s.replace(dm[0]," ")}
+ // parcelas
+ const pm=s.match(/\b(?:em|de|parcelad[oa] em)?\s*(\d{1,2}|duas|dois|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze)\s*(?:x\b|vezes\b|parcelas\b)/i);
+ if(pm){const n=/^\d+$/.test(pm[1])?+pm[1]:CV_NUMW[pm[1].toLowerCase()]||0;if(n>1&&n<=48)out.n=n;s=s.replace(pm[0]," ")}
+ // cartão pelo nome
+ try{const cs=cardsList().slice().sort((a,b)=>(b.name||"").length-(a.name||"").length);for(const c of cs){const nm=String(c.name||"").trim();if(nm.length<2)continue;const re=new RegExp("\\b(?:no|na|com o|com a|pelo|pela|cart[aã]o)?\\s*(?:cart[aã]o\\s*)?"+nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");if(re.test(s)){out.card=c.id;s=s.replace(re," ");break}}}catch(e){}
+ if(!out.card&&/\b(?:no|pelo) pix\b|\bno d[eé]bito\b|\bem dinheiro\b/i.test(s))s=s.replace(/\b(?:no|pelo) pix\b|\bno d[eé]bito\b|\bem dinheiro\b/i," ");
+ // valor
+ const mm=s.match(/(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:reais|real|conto|contos|pila)?(?:\s*e\s*(\d{1,2})\s*(?:centavos)?)?/i);
+ if(mm){let v=mm[1];if(/^\d+\.\d{1,2}$/.test(v))v=v.replace(".",",");let val=parseMoney(v);if(mm[2]&&!/[.,]/.test(mm[1]))val+=(+mm[2])/100;out.v=Math.round(val*100)/100;s=s.replace(mm[0]," ")}
+ else{const wm=s.match(/\b((?:(?:um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|cinquenta|cem|cento|duzentos|trezentos|quinhentos|mil)\s*(?:e\s*)?)+)\s*(?:reais|real|conto|contos)\b/i);
+  if(wm){const v=wm[1].toLowerCase().split(/\s+e\s+|\s+/).reduce((a,w)=>{const n=CV_NUMW[w.replace("ê","e")]??CV_NUMW[w];if(!n)return a;return n===1000?(a||1)*1000:a+n},0);if(v>0){out.v=v;s=s.replace(wm[0]," ")}}}
+ out.cat=cvCatGuess(s)||cvCatGuess(txt);
+ // descrição: o que sobrou, sem as palavras de ligação
+ let d=s.replace(/\b(?:eu|gastei|paguei|comprei|foi|foram|lan[cç]a|lan[cç]ar|anota|anotar|coloca|colocar|um gasto de|gasto de|gasto|de|do|da|dos|das|no|na|nos|nas|com|em|pra|para|o|a|os|as|reais|real|r\$|cart[aã]o|cr[eé]dito|pelo|pela|uns|umas|mais ou menos|tipo)\b/gi," ").replace(/[,.;:!?]+/g," ").replace(/\s+/g," ").trim();
+ if(d)d=d.charAt(0).toUpperCase()+d.slice(1);out.desc=d.slice(0,60);
+ return out}
+/* ---- Falar para lançar ---- */
+const CV_SR=()=>window.SpeechRecognition||window.webkitSpeechRecognition||null;
+function cvVoiceHTML(){const sr=!!CV_SR();const ex=["Gastei 32 no Uber","Mercado 187,40 no Nubank","Farmácia 45 reais ontem","Tênis 300 em 3x no cartão Inter"];
+ return `<div class="stack" style="gap:12px">
+ <p class="small" style="margin:0;line-height:1.5">${sr?"Toque no microfone e fale o gasto, do seu jeito.":"Escreva o gasto do seu jeito. Se preferir falar, toque no microfone 🎤 do teclado."} O Prumo entende o valor, a categoria, o cartão, as parcelas e o dia.</p>
+ ${sr?`<button class="btn block" data-act="cvMic" id="cvMic" style="min-height:64px;font-size:18px">🎙️ Toque para falar</button>`:""}
+ <label class="field"><span>O que você gastou?</span><input id="cv_txt" placeholder="Ex.: gastei 32 no Uber" autocomplete="off" enterkeyhint="done"></label>
+ <div id="cv_prev"></div>
+ <div class="chips" style="flex-wrap:wrap">${ex.map(x=>`<button type="button" class="chip" data-act="cvEx" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+ <div class="grid2"><button class="btn line" data-act="cvAdjust">Ajustar antes</button><button class="btn" data-act="cvSave">Lançar</button></div></div>`}
+function cvPrev(){const t=($("#cv_txt")||{}).value||"";const box=$("#cv_prev");if(!box)return;if(!t.trim()){box.innerHTML="";return}const p=cvParse(t);const card=p.card&&cardById(p.card);
+ const tag=(k,v)=>`<span class="chip on" style="pointer-events:none"><b style="margin-right:4px">${k}</b>${esc(v)}</span>`;
+ box.innerHTML=`<div class="chips" style="flex-wrap:wrap">${p.v?tag("Valor",brl(p.v)):`<span class="chip" style="pointer-events:none;color:var(--bad)">Falta o valor</span>`}${tag("Categoria",(CAT[p.cat]||CAT.outros).n)}${p.desc?tag("Descrição",p.desc):""}${card?tag("Cartão",card.name+(p.n?` · ${p.n}x`:"")):p.n?tag("Parcelas",p.n+"x"):""}${p.date?tag("Dia",ddmm(p.date)):""}</div>`}
+function cvVoice(){try{trackOnce("voz:abriu")}catch(e){}openModal("Falar para lançar",cvVoiceHTML(),()=>{const i=$("#cv_txt");if(i){i.addEventListener("input",cvPrev);i.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();A.cvSave()}});if(!CV_SR())setTimeout(()=>i.focus(),60)}})}
+A.cvVoice=()=>cvVoice();
+A.cvEx=el=>{const i=$("#cv_txt");if(i){i.value=el.dataset.v;cvPrev()}};
+let CV_REC=null;
+A.cvMic=()=>{const SR=CV_SR();if(!SR)return;const b=$("#cvMic");if(CV_REC){try{CV_REC.stop()}catch(e){}return}
+ try{const r=new SR();CV_REC=r;r.lang="pt-BR";r.interimResults=true;r.maxAlternatives=1;let fin="";
+  r.onresult=ev=>{let t="";for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;const i=$("#cv_txt");if(i){i.value=t;cvPrev()}if(ev.results[ev.results.length-1].isFinal)fin=t};
+  r.onerror=ev=>{CV_REC=null;if(b)b.textContent="🎙️ Toque para falar";if(ev.error==="not-allowed"||ev.error==="service-not-allowed")toast("O microfone não foi liberado. Escreva o gasto ou use o microfone do teclado.",4500);else if(ev.error!=="no-speech"&&ev.error!=="aborted")toast("Não consegui ouvir. Tente de novo ou escreva.")};
+  r.onend=()=>{CV_REC=null;if(b)b.textContent="🎙️ Toque para falar de novo";if(fin){try{trackOnce("voz:falou")}catch(e){}}};
+  r.start();if(b)b.textContent="🔴 Ouvindo… toque para parar"}catch(e){CV_REC=null;toast("Não deu para usar o microfone aqui. Escreva o gasto.")}};
+function cvPref(p){return{v:p.v||0,desc:p.desc||"",cat:p.cat||"outros",date:p.date||today(),card:p.card||undefined,n:p.n||1}}
+A.cvAdjust=()=>{const t=($("#cv_txt")||{}).value||"";const p=cvParse(t);try{CV_REC&&CV_REC.stop()}catch(e){}closeModal();expenseForm(cvPref(p),null)};
+A.cvSave=()=>{const t=($("#cv_txt")||{}).value||"";if(!t.trim()){toast("Fale ou escreva o gasto primeiro.");return}const p=cvParse(t);try{CV_REC&&CV_REC.stop()}catch(e){}
+ if(!p.v){toast("Não achei o valor. Diga, por exemplo: “mercado 50 reais”.",4000);return}
+ closeModal();expenseForm(cvPref(p),null);const b=document.querySelector('#modal [data-act="saveExpense"]');try{trackOnce("voz:lancou")}catch(e){}if(b)A.saveExpense(b)};
+/* ---- Ler cupom ---- */
+async function cvAiOn(){if(CV.ai!==null)return CV.ai;try{const r=await fetch(`${CFG.supabaseUrl}/functions/v1/cupom?status=1`,{signal:AbortSignal.timeout(6000)});const j=await r.json();CV.ai=!!j.on}catch(e){CV.ai=false}return CV.ai}
+function cvPick(){const i=document.createElement("input");i.type="file";i.accept="image/*";i.style.display="none";document.body.appendChild(i);
+ i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(f)cvRead(f)};i.click()}
+A.cvCupom=()=>{try{trackOnce("cupom:abriu")}catch(e){}cvAiOn();cvPick()};
+function cvImg(file,max){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("img"))};im.src=u})}
+function cvCatsForAi(){try{syncCats()}catch(e){}return CATS.map(c=>({id:c.id,n:c.n==="Outros"?`Outros (${BUCKETS[c.b].name})`:c.n}))}
+/* leitura no celular, sem IA: loja, total e data */
+function cvLocalParse(t){const L=String(t||"").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);const num=x=>parseMoney(x);let total=0;
+ for(const l of L){if(/total|valor\s*a\s*pagar|valor\s*pago|a\s*pagar/i.test(l)&&!/sub\s*-?\s*total|tribut|imposto|aprox|itens|qtd|desconto/i.test(l)){const m=l.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g);if(m){const v=num(m[m.length-1]);if(v>total)total=v}}}
+ if(!total){const all=(L.join(" ").match(/\d{1,3}(?:\.\d{3})*,\d{2}/g)||[]).map(num).filter(v=>v<50000);if(all.length)total=Math.max(...all)}
+ let loja=null;for(const l of L.slice(0,6)){if(/cnpj|cpf|rua|av\.|avenida|cep|\d{2}\.\d{3}\.\d{3}|documento|cupom|nfc|danfe|extrato/i.test(l))continue;const w=l.replace(/[^A-Za-zÀ-ú0-9&' .-]/g,"").trim();if(w.replace(/[^A-Za-zÀ-ú]/g,"").length>=4){loja=w.replace(/\b(LTDA|ME|EIRELI|S\/?A|EPP|COMERCIO|COM\.?|DE ALIMENTOS)\b\.?/gi,"").replace(/\s+/g," ").trim().slice(0,40);break}}
+ if(loja)loja=loja.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+ let data=null;const dm=L.join(" ").match(/\b(\d{2})\/(\d{2})\/(\d{2,4})\b/);if(dm){const y=dm[3].length===2?"20"+dm[3]:dm[3];const d=`${y}-${dm[2]}-${dm[1]}`;if(+dm[2]>=1&&+dm[2]<=12&&+dm[1]<=31&&d<=today())data=d}
+ const cat=cvCatGuess(L.slice(0,8).join(" "))||cvCatGuess(L.join(" "))||"mercado";
+ return{ok:total>0,loja,total,data,itens:[],grupos:total?[{cat,v:total,n:1,ex:[]}]:[],local:true}}
+function cvBusy(msg){openModal("Lendo o cupom",`<div class="stack" style="gap:14px;align-items:center;text-align:center;padding:10px 0"><div style="font-size:54px;line-height:1">🧾</div><b>${esc(msg)}</b><span class="small muted">Pode levar alguns segundos.</span></div>`)}
+async function cvRead(file){if(CV.busy)return;CV.busy=true;cvBusy("Lendo o cupom…");let res=null;
+ try{const ai=await cvAiOn();
+  if(ai&&SESSION){const c=await cvImg(file,1400);const img=c.toDataURL("image/jpeg",.82);const {data,error}=await sb.functions.invoke("cupom",{body:{img,cats:cvCatsForAi()}});if(!error&&data&&data.ok)res=data;else if(data&&data.ok===false)res={ok:false}}
+  if(!res){const T=await tessLib();const c=await cvImg(file,1800);const w=await T.createWorker("por");try{const r=await w.recognize(c);res=cvLocalParse(r.data.text)}finally{try{await w.terminate()}catch(e){}}}
+ }catch(e){console.warn("cupom",e)}
+ CV.busy=false;closeModal();
+ if(!res||!res.ok||!res.total){try{trackOnce("cupom:nao_leu")}catch(e){}openModal("Não consegui ler",`<div class="stack"><p class="small" style="margin:0;line-height:1.5">Não deu para achar o valor nesta foto. Tente de novo com o cupom esticado, bem iluminado e inteiro na foto, ou lance o gasto à mão.</p><div class="grid2"><button class="btn line" data-act="cvCupom">Tirar outra foto</button><button class="btn" data-act="addExpense">Lançar à mão</button></div></div>`);return}
+ try{trackOnce("cupom:leu"+(res.local?":local":""))}catch(e){}
+ CV.res=res;const g=(res.grupos||[]).filter(x=>CAT[x.cat]||(x.cat="outros"));const main=g[0]?g[0].cat:"mercado";
+ expenseForm({v:res.total,desc:res.loja||"",cat:main,date:res.data||today()},null);
+ setTimeout(()=>cvSplitBanner(g),0)}
+function cvSplitBanner(g){const f=document.querySelector("#modal #f_v");if(!f)return;if(CV.res&&CV.res.total)f.value=CV.res.total.toFixed(2).replace(".",",");const top=f.closest(".field");if(!top)return;
+ const head=`<div class="banner info" id="cv_ok" style="margin-bottom:2px"><span>📸 Cupom lido! Confira os dados e toque em “Lançar gasto”.</span></div>`;
+ if(!g||g.length<2){top.insertAdjacentHTML("beforebegin",head);return}
+ top.insertAdjacentHTML("beforebegin",`<div class="card stack-s" id="cv_split" style="gap:10px;border:1.5px solid var(--pig);background:var(--pig-soft)"><b>Esse cupom tem ${g.length} categorias</b>
+ <div class="stack-s" style="gap:6px">${g.map(x=>`<div class="row between" style="gap:8px"><span class="small"><b>${esc((CAT[x.cat]||CAT.outros).n)}</b>${x.ex&&x.ex.length?`<span class="tiny muted" style="display:block">${esc(x.ex.join(", ").slice(0,70))}</span>`:""}</span><b class="small" style="white-space:nowrap">${brl(x.v)}</b></div>`).join("")}</div>
+ <button class="btn block" data-act="cvSplit">Salvar dividido por categoria</button><button class="btn line block" data-act="cvOne">Salvar tudo numa categoria só</button></div>`)}
+A.cvOne=()=>{const b=$("#cv_split");if(b)b.outerHTML=`<div class="banner info"><span>Escolha a categoria abaixo e toque em “Lançar gasto”.</span></div>`;try{trackOnce("cupom:uma")}catch(e){}};
+A.cvSplit=()=>{const res=CV.res;if(!res)return;const g=(res.grupos||[]).filter(x=>x.v>0);const card=v("f_card");if(card==="__parc"){toast("No parcelado sem cartão, salve tudo numa categoria só.",4000);return}
+ const desc=v("f_desc").trim()||res.loja||"Compra";const date=v("f_date")||today();const n=+v("f_n")||1;const st=v("f_st")||"pago";
+ const cardOk=card&&cardById(card);let done=0;const _t=toast;toast=()=>{};
+ try{for(const x of g){expenseForm({v:x.v,desc:`${desc} · ${(CAT[x.cat]||CAT.outros).n}`,cat:x.cat,date,card:cardOk?card:undefined,n},null);
+  if(!cardOk&&st!=="pago"){const c=document.querySelector(`#modal [data-act="pickSt"][data-v="${st==="parcial"?"apagar":st}"]`);if(c)A.pickSt(c)}
+  const b=document.querySelector('#modal [data-act="saveExpense"]');if(b){A.saveExpense(b);done++}}}finally{toast=_t}
+ try{trackOnce("cupom:dividiu")}catch(e){}toast(`Cupom salvo em ${done} categorias${cardOk?` no ${cardById(card).name}`:""}. Total ${brl(res.total)}.`,4500)};
+/* botões: no formulário de gasto novo, no Início e nas Finanças */
+const CV_BTNS=`<div class="grid2" style="gap:8px"><button type="button" class="btn line" data-act="cvCupom">📸 Ler cupom</button><button type="button" class="btn line" data-act="cvVoice">🎙️ Falar para lançar</button></div>`;
+{const _ef=expenseForm;expenseForm=function(e,month){const r=_ef.apply(this,arguments);try{if(!(e&&(e.id||e.v))){const f=document.querySelector("#modal #f_v");const top=f&&f.closest(".field");if(top&&!document.querySelector('#modal [data-act="cvCupom"]'))top.insertAdjacentHTML("beforebegin",CV_BTNS)}}catch(x){}return r}}
+{const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);if(TEAM)return h;return h.replace(/(<button class="btn line" data-act="goBuy")/,`<button class="btn line" data-act="cvCupom">📸 Cupom</button><button class="btn line" data-act="cvVoice">🎙️ Falar gasto</button>$1`)}}
+{const _vf=viewFin;viewFin=function(){const h=_vf.apply(this,arguments);return h.replace(/(<button class="btn" data-act="addExpense">Lançar gasto<\/button><\/div>)/,`$1<div class="grid2" style="margin-top:8px"><button class="btn line" data-act="cvCupom">📸 Ler cupom</button><button class="btn line" data-act="cvVoice">🎙️ Falar para lançar</button></div>`)}}
 
 /* início */
 (function boot(){

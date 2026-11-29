@@ -8109,7 +8109,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.71";
+const PRUMO_V="2.72";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -9033,7 +9033,7 @@ async function cvRead(file){if(CV.busy)return;CV.busy=true;const isPdf=/pdf$/i.t
  expenseForm({v:res.total,desc:res.loja||"",cat:main,date:res.data||today()},null);
  setTimeout(()=>cvSplitBanner(g),0)}
 function cvSplitBanner(g){const f=document.querySelector("#modal #f_v");if(!f)return;if(CV.res&&CV.res.total)f.value=CV.res.total.toFixed(2).replace(".",",");const top=f.closest(".field");if(!top)return;
- const head=`<div class="banner info" id="cv_ok" style="margin-bottom:2px"><span>📸 Cupom lido! Confira os dados e toque em “Lançar gasto”.</span></div>`;
+ const head=`<div class="banner info" id="cv_ok" style="margin-bottom:2px"><span>📸 Comprovante lido! Confira os dados e toque em “Lançar gasto”.</span></div>`;
  if(!g||g.length<2){top.insertAdjacentHTML("beforebegin",head);return}
  top.insertAdjacentHTML("beforebegin",`<div class="card stack-s" id="cv_split" style="gap:10px;border:1.5px solid var(--pig);background:var(--pig-soft)"><b>Esse cupom tem ${g.length} categorias</b>
  <div class="stack-s" style="gap:6px">${g.map(x=>`<div class="row between" style="gap:8px"><span class="small"><b>${esc((CAT[x.cat]||CAT.outros).n)}</b>${x.ex&&x.ex.length?`<span class="tiny muted" style="display:block">${esc(x.ex.join(", ").slice(0,70))}</span>`:""}</span><b class="small" style="white-space:nowrap">${brl(x.v)}</b></div>`).join("")}</div>
@@ -9051,6 +9051,13 @@ const CV_BTNS=`<div class="grid2" style="gap:8px"><button type="button" class="b
 {const _ef=expenseForm;expenseForm=function(e,month){const r=_ef.apply(this,arguments);try{if(!(e&&(e.id||e.v))){const f=document.querySelector("#modal #f_v");const top=f&&f.closest(".field");if(top&&!document.querySelector('#modal [data-act="cvCupom"]'))top.insertAdjacentHTML("beforebegin",CV_BTNS)}}catch(x){}return r}}
 {const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);if(TEAM)return h;return h.replace(/(<button class="btn line" data-act="goBuy")/,`<button class="btn line" data-act="cvCupom">📸 Cupom</button><button class="btn line" data-act="cvVoice">🎙️ Falar gasto</button>$1`)}}
 {const _vf=viewFin;viewFin=function(){const h=_vf.apply(this,arguments);return h.replace(/(<button class="btn" data-act="addExpense">Lançar gasto<\/button><\/div>)/,`$1<div class="grid2" style="margin-top:8px"><button class="btn line" data-act="cvCupom">📸 Ler cupom</button><button class="btn line" data-act="cvVoice">🎙️ Falar para lançar</button></div>`)}}
+/* "Abrir com o Prumo" (iPhone): comprovante compartilhado de outro app chega aqui e já abre a leitura */
+(function(){const C=window.Capacitor;if(!C||!C.getPlatform||C.getPlatform()!=="ios")return;const P=C.Plugins&&C.Plugins.PrumoShare;if(!P||!P.take)return;
+ const take=()=>{if(CV.busy)return;if(typeof S==="undefined"||!S||!S.profile||!S.profile.created){setTimeout(take,1500);return}
+  P.take().then(r=>{if(!r)return;if(r.erro==="grande"){toast("Esse arquivo é grande demais para ler.");return}if(!r.b64)return;
+   try{const bin=atob(r.b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const f=new File([u],r.name||"comprovante",{type:r.mime||""});try{trackOnce("cupom:compartilhou")}catch(e){}closeModal();UI.tab="fin";render();cvAiOn();setTimeout(()=>cvRead(f),200)}catch(e){console.warn("share",e)}}).catch(()=>{})};
+ if(P.addListener)P.addListener("arquivo",()=>setTimeout(take,400));
+ setTimeout(take,2600);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(take,700)})})();
 
 /* ---------- Previsão de 30 dias, limites por categoria e caçador de assinaturas ----------
    Previsão: junta o que está a pagar (contas, parcelas sem cartão, boletos), as faturas dos cartões, as assinaturas

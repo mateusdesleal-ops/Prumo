@@ -8107,7 +8107,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.62";
+const PRUMO_V="2.63";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -9030,6 +9030,188 @@ const CV_BTNS=`<div class="grid2" style="gap:8px"><button type="button" class="b
 {const _ef=expenseForm;expenseForm=function(e,month){const r=_ef.apply(this,arguments);try{if(!(e&&(e.id||e.v))){const f=document.querySelector("#modal #f_v");const top=f&&f.closest(".field");if(top&&!document.querySelector('#modal [data-act="cvCupom"]'))top.insertAdjacentHTML("beforebegin",CV_BTNS)}}catch(x){}return r}}
 {const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);if(TEAM)return h;return h.replace(/(<button class="btn line" data-act="goBuy")/,`<button class="btn line" data-act="cvCupom">📸 Cupom</button><button class="btn line" data-act="cvVoice">🎙️ Falar gasto</button>$1`)}}
 {const _vf=viewFin;viewFin=function(){const h=_vf.apply(this,arguments);return h.replace(/(<button class="btn" data-act="addExpense">Lançar gasto<\/button><\/div>)/,`$1<div class="grid2" style="margin-top:8px"><button class="btn line" data-act="cvCupom">📸 Ler cupom</button><button class="btn line" data-act="cvVoice">🎙️ Falar para lançar</button></div>`)}}
+
+/* ---------- Previsão de 30 dias, limites por categoria e caçador de assinaturas ----------
+   Previsão: junta o que está a pagar (contas, parcelas sem cartão, boletos), as faturas dos cartões, as assinaturas
+   e as contas fixas que ainda vão entrar, e as rendas previstas. Parte do saldo das contas de "Meu dinheiro" (livres).
+   Limites: meta.catLim = {categoria: valor por mês}. Avisa aos 80% e ao passar.
+   Assinaturas: acha gastos com o mesmo nome em meses diferentes e pergunta se vira fixo. meta.subIgn guarda os "não é". */
+const fcNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\(?\d+\s*\/\s*\d+\)?|parcela.*$|·.*$/g,"").replace(/[^a-z ]/g," ").replace(/\b(pagamento|compra|pix|debito|credito|cartao|de|do|da|em|no|na)\b/g," ").replace(/\s+/g," ").trim();
+function fcEvents(days){days=days||30;const td=today(),end=addDays(td,days),endK=mkey(end),curK=mkey(td);const ev=[];
+ const nm=e=>e.desc||(CAT[e.cat]||CAT.outros).n;
+ // contas a pagar já lançadas (inclui parcelado sem cartão)
+ for(const k of allMonths()){if(k>endK)break;for(const e of monthData(k).expenses){if(e.card)continue;const left=expLeft(e);if(left<=0.009||!e.date||e.date>end)continue;ev.push({d:e.date<td?td:e.date,v:-left,n:nm(e),late:e.date<td,t:"conta"})}}
+ // boletos e carnês
+ try{billsList().forEach(b=>billParcels(b).forEach(p=>{if(p.paid||p.date>end)return;ev.push({d:p.date<td?td:p.date,v:-p.v,n:b.name||"Boleto",late:p.date<td,t:"conta"})}))}catch(e){}
+ // faturas dos cartões
+ try{cardsList().forEach(c=>cardInvoices(c).forEach(i=>{if(i.paid||i.left<=0.009||i.due>end)return;ev.push({d:i.due<td?td:i.due,v:-i.left,n:`Fatura ${c.name}`,late:i.due<td,t:"cartao"})}))}catch(e){}
+ // assinaturas que ainda vão cobrar
+ const skip=meta().subSkip||{};
+ for(const s of subsList()){if(s.active===false)continue;for(let k=curK;k<=endK;k=shiftMonth(k,1)){if(s.start&&k<s.start)continue;const d=subDay(s,k);const id=`sub_${s.id}_${k.replace("-","")}`;if(d<td||d>end||skip[id])continue;const m=finDocs()[mid(k)];if(m&&m.expenses&&m.expenses[id])continue;ev.push({d,v:-(+s.v||0),n:s.name,t:"assin"})}}
+ // contas fixas e rendas que se repetem e ainda não foram lançadas no mês seguinte
+ for(let k=shiftMonth(curK,1);k<=endK;k=shiftMonth(k,1)){const src=monthData(shiftMonth(k,-1)),dst=monthData(k);
+  const has=(arr,x)=>arr.some(y=>fcNorm(y.desc)===fcNorm(x.desc));
+  src.expenses.filter(e=>e.fixed&&!e.card&&!e.sub).forEach(e=>{if(has(dst.expenses,e))return;const d=dayIn(k,+String(e.date).slice(8,10));if(d<=end)ev.push({d,v:-(+e.v||0),n:nm(e),t:"fixo",prev:true})});
+  src.incomes.forEach(x=>{if(has(dst.incomes,x))return;const d=dayIn(k,+String(x.date).slice(8,10));if(d<=end&&d>td)ev.push({d,v:+x.v||0,n:x.desc||"Renda",t:"renda",prev:true})})}
+ // rendas já lançadas com data futura
+ for(const k of allMonths()){if(k<curK||k>endK)continue;for(const x of monthData(k).incomes)if(x.date>td&&x.date<=end)ev.push({d:x.date,v:+x.v||0,n:x.desc||"Renda",t:"renda"})}
+ return ev.sort((a,b)=>a.d.localeCompare(b.d)||a.v-b.v)}
+function fcBase(){try{const L=accList().filter(a=>(ACC_T[a.type]||ACC_T.outro).g==="livre");if(!L.length)return null;return L.reduce((s,a)=>s+(+a.balance||0),0)}catch(e){return null}}
+function fcData(){const ev=fcEvents(30);const base=fcBase();const out=ev.filter(e=>e.v<0).reduce((s,e)=>s-e.v,0),inn=ev.filter(e=>e.v>0).reduce((s,e)=>s+e.v,0);
+ let bal=base,min=null,minD=null,neg=null;const pts=[];if(base!==null){const td=today();const by={};ev.forEach(e=>{by[e.d]=(by[e.d]||0)+e.v});
+  for(let i=0;i<=30;i++){const d=addDays(td,i);bal+=by[d]||0;pts.push(bal);if(min===null||bal<min){min=bal;minD=d}if(neg===null&&bal<-0.5)neg=d}}
+ return{ev,base,out,inn,pts,min,minD,neg,end:base===null?null:pts[pts.length-1]}}
+function fcSpark(pts){if(!pts.length)return"";const W=300,H=64,mn=Math.min(0,...pts),mx=Math.max(...pts,1);const x=i=>i/(pts.length-1)*W,y=v=>H-4-(v-mn)/(mx-mn||1)*(H-8);
+ const p=pts.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");const z=y(0);
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true">${mn<0?`<rect x="0" y="${z}" width="${W}" height="${H-z}" fill="color-mix(in srgb,var(--bad) 10%,transparent)"/><line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="var(--bad)" stroke-dasharray="4 4" stroke-width="1"/>`:""}<path d="${p}" fill="none" stroke="var(--money)" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+function fcCard(){if(typeof finScope==="function"&&finScope()==="t")return"";const f=fcData();if(!f.ev.length&&f.base===null)return"";
+ const next=f.ev.slice(0,4);
+ return `<div class="card stack" style="gap:10px"><div class="row between"><b>🔮 Próximos 30 dias</b><button class="btn ghost sm" data-act="fcOpen">Ver tudo</button></div>
+ ${f.base!==null?`${f.neg?`<div class="banner bad"><span>Pela previsão, seu saldo pode ficar negativo em <b>${ddmm(f.neg)}</b>. O ponto mais baixo é ${brl0(f.min)} em ${ddmm(f.minD)}.</span></div>`:f.min<f.base*.15&&f.min<500?`<div class="banner warn"><span>O saldo fica apertado em ${ddmm(f.minD)}: sobra só ${brl0(f.min)}.</span></div>`:""}
+  ${fcSpark(f.pts)}<div class="grid3"><div class="stack-s"><span class="tiny muted">Hoje</span><b class="num">${brl0(f.base)}</b></div><div class="stack-s"><span class="tiny muted">Menor saldo</span><b class="num" style="color:${f.min<0?"var(--bad)":"inherit"}">${brl0(f.min)}</b></div><div class="stack-s"><span class="tiny muted">Em 30 dias</span><b class="num" style="color:${f.end<0?"var(--bad)":"var(--good)"}">${brl0(f.end)}</b></div></div>`
+ :`<div class="grid2"><div class="stack-s"><span class="tiny muted">Vai sair</span><b class="num" style="color:var(--bad)">${brl0(f.out)}</b></div><div class="stack-s"><span class="tiny muted">Vai entrar</span><b class="num pos">${brl0(f.inn)}</b></div></div><button class="btn line sm" data-act="fin" data-v="contas" style="align-self:flex-start">Cadastrar meu saldo para ver a previsão</button>`}
+ ${next.length?`<div class="list">${next.map(fcRow).join("")}</div>`:""}</div>`}
+const fcRow=e=>`<div class="item"><span class="small" style="width:44px;flex:none;color:${e.late?"var(--bad)":"var(--muted)"}">${e.late?"atrasada":ddmm(e.d)}</span><span class="grow small" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.n)}${e.prev?` <span class="tiny muted">(previsto)</span>`:""}</span><span class="amount small" style="color:${e.v<0?"inherit":"var(--good)"}">${e.v<0?"−":"+"}${brl(Math.abs(e.v))}</span></div>`;
+A.fcOpen=()=>{const f=fcData();try{trackOnce("fc:abriu")}catch(e){}openModal("Próximos 30 dias",`<div class="stack" style="gap:10px">${f.base!==null?fcSpark(f.pts):""}
+ <p class="small muted" style="margin:0;line-height:1.5">Juntei as contas a pagar, as faturas dos cartões, as assinaturas, as contas fixas e as rendas que se repetem todo mês. ${f.base!==null?"O ponto de partida é o saldo das suas contas em Meu dinheiro.":"Cadastre o saldo das suas contas em Meu dinheiro para ver o saldo dia a dia."} É uma previsão: confira e ajuste os lançamentos quando algo mudar.</p>
+ ${f.ev.length?`<div class="list">${f.ev.map(fcRow).join("")}</div>`:`<div class="card empty">Nada previsto para os próximos 30 dias.</div>`}
+ <div class="grid2"><div class="stack-s"><span class="tiny muted">Total que sai</span><b class="num">${brl0(f.out)}</b></div><div class="stack-s"><span class="tiny muted">Total que entra</span><b class="num pos">${brl0(f.inn)}</b></div></div></div>`)};
+/* ---- Limites por categoria ---- */
+const limMap=()=>meta().catLim||{};
+function limSpent(cat,k){k=k||mkey();let s=0;for(const e of monthData(k).expenses)if(e.cat===cat)s+=+e.v||0;return Math.round(s*100)/100}
+function limCard(k){if(typeof finScope==="function"&&finScope()==="t")return"";k=k||mkey();const L=Object.entries(limMap()).filter(([c,v])=>+v>0&&CAT[c]);
+ if(!L.length)return `<div class="card row between" style="gap:10px"><div class="stack-s" style="gap:2px"><b>🎯 Limites por categoria</b><span class="small muted">Ex.: delivery até R$ 300 por mês. O Prumo avisa antes de passar.</span></div><button class="btn line sm" data-act="limOpen" style="flex:none">Definir</button></div>`;
+ const rows=L.map(([c,v])=>({c,v:+v,s:limSpent(c,k)})).sort((a,b)=>b.s/b.v-a.s/a.v);
+ return `<div class="card stack" style="gap:10px"><div class="row between"><b>🎯 Limites do mês</b><button class="btn ghost sm" data-act="limOpen">Ajustar</button></div>
+ ${rows.map(r=>{const p=r.s/r.v;const col=p>=1?"var(--bad)":p>=.8?"var(--warn)":"var(--good)";return `<div class="stack-s" style="gap:4px"><div class="row between small"><span>${esc(CAT[r.c].n)}</span><span class="num"><b style="color:${col}">${brl0(r.s)}</b> <span class="muted">de ${brl0(r.v)}</span></span></div><div class="meter" style="height:7px"><i style="width:${Math.min(100,p*100).toFixed(1)}%;background:${col}"></i></div>${p>=1?`<span class="tiny" style="color:var(--bad)">Passou ${brl0(r.s-r.v)} do limite.</span>`:p>=.8&&k===mkey()?`<span class="tiny muted">Restam ${brl0(r.v-r.s)} até o fim do mês.</span>`:""}</div>`}).join("")}</div>`}
+A.limOpen=()=>{try{syncCats()}catch(e){}const L=limMap();const cats=CATS.filter(c=>c.b!=="F");try{trackOnce("lim:abriu")}catch(e){}
+ const avg=c=>{let s=0,n=0;for(let i=1;i<=3;i++){const k=shiftMonth(mkey(),-i);const v=limSpent(c,k);if(monthData(k).expenses.length){s+=v;n++}}return n?s/n:0};
+ openModal("Limites por categoria",`<div class="stack" style="gap:10px"><p class="small muted" style="margin:0;line-height:1.5">Coloque um teto por mês só nas categorias que você quer vigiar. Deixe em branco as outras. A média ao lado é dos últimos 3 meses.</p>
+ ${["D","N"].map(b=>`<div class="label">${BUCKETS[b].name}</div>${cats.filter(c=>c.b===b).map(c=>{const a=avg(c.id);return `<div class="row between" style="gap:10px"><span class="small grow">${esc(c.n)}${a?`<span class="tiny muted" style="display:block">média ${brl0(a)}</span>`:""}</span><input class="lim_in" data-c="${c.id}" inputmode="decimal" placeholder="sem limite" value="${L[c.id]?String(L[c.id]).replace(".",","):""}" style="width:120px;flex:none"></div>`}).join("")}`).join("")}
+ <button class="btn block" data-act="limSave">Salvar limites</button></div>`)};
+A.limSave=()=>{const p={};document.querySelectorAll(".lim_in").forEach(i=>{const v=parseMoney(i.value);p[i.dataset.c]=v>0?v:null});finPatch("meta",{catLim:p});saveApp();closeModal();try{trackOnce("lim:salvou")}catch(e){}toast("Limites salvos. Eu aviso quando chegar perto. 🎯");render()};
+/* aviso depois de lançar um gasto */
+{const _se=A.saveExpense;A.saveExpense=function(el){const cat=(document.getElementById("f_cat")||{}).value;const dt=(document.getElementById("f_date")||{}).value||today();const lim=+(limMap()[cat]||0);const k=mkey(dt);const before=lim?limSpent(cat,k):0;
+ const r=_se.apply(this,arguments);
+ try{if(lim&&k===mkey()){const after=limSpent(cat,k);if(after>before){const n=(CAT[cat]||{}).n||"";if(after>=lim&&before<lim)setTimeout(()=>toast(`⚠️ ${n}: você passou do limite de ${brl0(lim)} deste mês.`,5000),900);else if(after>=lim*.8&&before<lim*.8)setTimeout(()=>toast(`🎯 ${n}: já foram ${Math.round(after/lim*100)}% do limite do mês. Restam ${brl0(lim-after)}.`,5000),900)}}}catch(e){}
+ return r}}
+/* ---- Caçador de assinaturas ---- */
+function subHunt(){const ign=meta().subIgn||{};const subs=subsList().map(s=>fcNorm(s.name));const K=[0,1,2,3].map(i=>shiftMonth(mkey(),-i));const g={};
+ for(const k of K)for(const e of monthData(k).expenses){if(e.sub||e.fixed||e.dr||(+e.n>1)||e.parc||e.debtId)continue;const c=CAT[e.cat];if(c&&c.b==="F")continue;if(["mercado","combustivel","transporte","delivery"].includes(e.cat)&&!/netflix|spotify|prime|ifood club|uber one|clube|assinatura|plano/i.test(e.desc||""))continue;
+  const key=fcNorm(e.desc);if(key.length<3||ign[key]||subs.includes(key))continue;(g[key]=g[key]||[]).push({...e,k})}
+ const out=[];for(const [key,arr] of Object.entries(g)){const ms=new Set(arr.map(x=>x.k));if(ms.size<2)continue;if(!ms.has(K[0])&&!ms.has(K[1]))continue;if(arr.length>ms.size+1)continue;
+  const vs=arr.map(x=>+x.v||0).sort((a,b)=>a-b);const med=vs[Math.floor(vs.length/2)];if(!vs.every(v=>Math.abs(v-med)<=med*.2+1))continue;
+  const last=arr.sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];out.push({key,name:last.desc,v:med,cat:last.cat,day:+String(last.date).slice(8,10)||1,n:ms.size})}
+ return out.sort((a,b)=>b.v-a.v).slice(0,6)}
+function subHuntCard(){if(typeof finScope==="function"&&finScope()==="t")return"";const L=subHunt();const subs=subsList().filter(s=>s.active!==false);
+ const found=L.length?`<div class="card stack" style="gap:10px;border:1.5px solid var(--pig);background:var(--pig-soft)"><b>🔎 Achei gastos que se repetem todo mês</b><span class="small" style="line-height:1.45">Parecem assinaturas ou contas fixas. Cadastrando como fixo, o Prumo lança sozinho e mostra quanto pesam no ano.</span>
+  ${L.map(x=>`<div class="row between" style="gap:8px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--pig) 25%,transparent)"><div class="stack-s grow" style="gap:1px;min-width:0"><b class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</b><span class="tiny muted">${brl(x.v)} · ${x.n} meses · ${brl0(x.v*12)} por ano</span></div><button class="btn sm" data-act="subHuntAdd" data-v="${esc(x.key)}" style="flex:none">É fixo</button><button class="btn ghost sm" data-act="subHuntIgn" data-v="${esc(x.key)}" style="flex:none">Não é</button></div>`).join("")}</div>`:"";
+ const rev=subs.length>=2?`<button class="card row" data-act="subReview" style="gap:12px;width:100%;text-align:left"><span style="font-size:28px">🧐</span><div class="grow stack-s" style="gap:2px"><b>Você ainda usa todas?</b><span class="small muted">${subs.length} assinaturas · ${brl0(subs.reduce((s,x)=>s+(+x.v||0),0)*12)} por ano. Revise em 1 minuto.</span></div><span class="tiny muted">›</span></button>`:"";
+ return found+rev}
+A.subHuntAdd=el=>{const x=subHunt().find(y=>y.key===el.dataset.v);if(!x)return;const id=rid();finPatch("meta",{subs:{[id]:{name:x.name,v:x.v,day:Math.min(31,Math.max(1,x.day)),cat:x.cat||"assinaturas",start:shiftMonth(mkey(),1),active:true,by:ME.uid}}});try{trackOnce("assin:cacou")}catch(e){}saveApp();toast(`${x.name} virou fixo: ${brl0(x.v*12)} por ano. A partir do mês que vem, lanço sozinho.`,4500);render()};
+A.subHuntIgn=el=>{finPatch("meta",{subIgn:{[el.dataset.v]:1}});saveApp();render()};
+A.subReview=()=>{const subs=subsList().filter(s=>s.active!==false).sort((a,b)=>(+b.v||0)-(+a.v||0));try{trackOnce("assin:revisou")}catch(e){}
+ openModal("Você ainda usa?",`<div class="stack" style="gap:8px"><p class="small muted" style="margin:0;line-height:1.5">Para cada assinatura, pense: usei no último mês? Se não, cancele no app ou site da empresa e marque aqui.</p>
+ ${subs.map(s=>`<div class="card flat row between" style="gap:8px;padding:10px 12px" id="sr_${s.id}"><div class="stack-s grow" style="gap:1px"><b class="small">${esc(s.name)}</b><span class="tiny muted">${brl(+s.v)} por mês · <b>${brl0((+s.v||0)*12)} por ano</b></span></div><button class="btn ghost sm" data-act="subKeep" data-v="${s.id}" style="flex:none">Uso</button><button class="btn line sm" data-act="subCancel" data-v="${s.id}" style="flex:none">Cancelei</button></div>`).join("")}</div>`)};
+A.subKeep=el=>{const c=document.getElementById("sr_"+el.dataset.v);if(c)c.style.opacity=".45"};
+A.subCancel=el=>{const s=(meta().subs||{})[el.dataset.v];if(!s)return;finPatch("meta",{subs:{[el.dataset.v]:{active:false}}});saveApp();const c=document.getElementById("sr_"+el.dataset.v);if(c)c.outerHTML=`<div class="banner info"><span>✂️ ${esc(s.name)} cancelada. Economia de ${brl0((+s.v||0)*12)} por ano!</span></div>`;try{trackOnce("assin:cancelou")}catch(e){}};
+/* onde aparece */
+{const _fm=finMonth;finMonth=function(){const h=_fm.apply(this,arguments);const k=UI.month;let add="";try{if(k===mkey())add+=fcCard();add+=limCard(k)}catch(e){console.warn(e)}if(!add)return h;const r=h.replace(/(<div class="searchbox"><input id="finQ")/,add+"$1");return r}}
+{const _ff=finFixos;finFixos=function(){const h=_ff.apply(this,arguments);let c="";try{c=subHuntCard()}catch(e){}if(!c)return h;return h.replace(/(<div class="section" style="margin-top:0"><div class="row between"><div class="label">Assinaturas)/,c+"$1")}}
+
+/* ---------- Resumo da semana, melhor dia do cartão, destino do 13º e "Me devem" ---------- */
+/* ---- Resumo da semana (domingo e segunda) ---- */
+function wkRange(){const d=parseDate(today());const dow=d.getDay();// domingo: semana que termina hoje; segunda: a que terminou ontem
+ const end=dow===0?today():addDays(today(),-1);const start=addDays(end,-6);return{start,end,key:start}}
+function wkData(start,end){const inR=x=>{x=String(x||"").slice(0,10);return x>=start&&x<=end};let spent=0;const byCat={};let n=0;
+ for(const k of allMonths().filter(k=>k>=mkey(start)))for(const e of monthData(k).expenses){const dt=e.bought||e.date;if(!inR(dt))continue;const c=CAT[e.cat];if(c&&c.b==="F")continue;const v=+e.v||0;spent+=v;byCat[e.cat]=(byCat[e.cat]||0)+v;n++}
+ const top=Object.entries(byCat).sort((a,b)=>b[1]-a[1])[0];
+ const study=vals((S.study||{}).logs||{}).filter(l=>inR(l.date)).reduce((a,l)=>a+(+l.min||0),0);const ex=vals((S.ex||{}).logs||{}).filter(l=>inR(l.date)).length;
+ const water=Object.keys((S.food||{}).water||{}).filter(inR).length;const pray=Object.keys((S.prayer||{}).log||{}).filter(d=>inR(d)&&Object.keys(S.prayer.log[d]||{}).length).length;
+ const tasks=vals((S.tasks||{}).items||{}).filter(t=>t.doneAt&&inR(ymd(new Date(t.doneAt)))).length;const days=Object.keys(S.activity||{}).filter(inR).length;
+ const med=(S.med&&Array.isArray(S.med.log)?S.med.log:[]).filter(x=>inR(x.d)).length;
+ return{spent:Math.round(spent*100)/100,n,top:top?{c:top[0],v:top[1]}:null,study,ex,water,pray,tasks,days,med}}
+function wkCard(){try{if(TEAM||!S.profile.created)return"";const dow=parseDate(today()).getDay();if(dow!==0&&dow!==1)return"";const r=wkRange();if((S.profile.wkSeen||"")===r.key)return"";if(r.start<S.profile.created)return"";
+ const w=wkData(r.start,r.end);if(!w.n&&!w.study&&!w.ex&&!w.tasks&&!w.water)return"";
+ return `<button class="card row" data-act="wkOpen" style="gap:12px;text-align:left;width:100%;background:linear-gradient(135deg,#E9F4FF,#FFF4EE)"><span style="font-size:34px">🗓️</span><div class="grow stack-s" style="gap:1px"><b>Sua semana em resumo</b><span class="small muted">${ddmm(r.start)} a ${ddmm(r.end)} · dinheiro, rotina e evolução</span></div><span class="tiny muted">›</span></button>`}catch(e){return""}}
+A.wkOpen=()=>{const r=wkRange();const w=wkData(r.start,r.end);const p=wkData(addDays(r.start,-7),addDays(r.end,-7));S.profile.wkSeen=r.key;saveApp();try{trackOnce("semana:abriu")}catch(e){}
+ const row=(i,t,v)=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${i} ${t}</span><b>${v}</b></div>`;
+ const dif=p.spent>0?Math.round((w.spent-p.spent)/p.spent*100):null;
+ const tip=(()=>{if(dif!==null&&dif>=25&&w.top)return `Você gastou ${dif}% a mais que na semana anterior, puxado por ${CAT[w.top.c]?CAT[w.top.c].n:"Outros"}. Que tal um limite para essa categoria?`;if(dif!==null&&dif<=-10)return `Você gastou ${Math.abs(dif)}% a menos que na semana anterior. Bom demais! 💗`;if(!w.ex)return"Nenhum exercício registrado. Uma caminhada de 20 minutos essa semana já conta.";if(w.study<30)return"Que tal 10 minutos de leitura ou um audiolivro por dia nesta semana?";return"Semana equilibrada. Siga cuidando das 5 áreas, um pouquinho por dia."})();
+ openModal("Sua semana em resumo",`<div class="stack" style="gap:6px"><span class="small muted" style="text-align:center">${ddmm(r.start)} a ${ddmm(r.end)}</span>
+ ${row("💸","Gastos",brl(w.spent)+(dif!==null?` <span class="tiny" style="color:${dif>0?"var(--bad)":"var(--good)"}">${dif>0?"▲":"▼"} ${Math.abs(dif)}%</span>`:""))}
+ ${w.top?row("🏷️","Onde mais gastou",`${esc((CAT[w.top.c]||CAT.outros).n)} · ${brl0(w.top.v)}`):""}
+ ${row("📅","Dias com o Prumo",`${w.days} de 7`)}${w.tasks?row("☑️","Tarefas concluídas",w.tasks):""}${w.study?row("📚","Estudo",`${w.study} min`):""}${w.ex?row("🏃","Exercícios",w.ex):""}${w.water?row("💧","Dias bebendo água",w.water):""}${w.pray?row("🙏","Dias de oração",w.pray):""}${w.med?row("🧘","Meditações",w.med):""}
+ <div class="card flat" style="margin-top:8px"><span class="small" style="line-height:1.5">💡 ${esc(tip)}</span></div>
+ <button class="btn block" data-act="closeModal" style="margin-top:6px">Bora para a próxima semana</button></div>`)};
+/* ---- Melhor dia de compra em cada cartão ---- */
+function ccBest(c){const close=+c.close||1;const k=invoiceMonth(c,today());const pay=dayIn(k,c.due);const days=Math.round((parseDate(pay)-parseDate(today()))/864e5);return{close,pay,days}}
+{const _cb=ccCardBlock;ccCardBlock=function(c){const h=_cb.apply(this,arguments);try{const b=ccBest(c);const tag=`data-act="editCard" data-v="${c.id}">Editar</button></div>`;const i=h.indexOf(tag);if(i<0)return h;
+ const best=`<div class="row" style="gap:8px;align-items:flex-start;background:var(--surface2);border-radius:12px;padding:8px 12px"><span>🗓️</span><span class="small" style="line-height:1.45">Comprando hoje, você só paga em <b>${ddmm(b.pay)}</b> (${b.days} dias).</span></div>`;
+ return h.slice(0,i+tag.length)+best+h.slice(i+tag.length)}catch(e){return h}}}
+/* ---- Destino do 13º ---- */
+function d13On(){const d=today();const md=d.slice(5);return md>="11-10"||md<="01-20"}
+function d13Year(){const d=today();return d.slice(5)<="01-20"?+d.slice(0,4)-1:+d.slice(0,4)}
+function d13Card(){try{if(TEAM||!d13On())return"";const y=d13Year();const P=S.profile.d13||{};if(P.y===y&&(P.done||P.off))return"";
+ return `<div class="card stack-s" style="gap:8px;border-left:5px solid var(--future)"><div class="row between" style="gap:8px;align-items:flex-start"><div class="stack-s" style="gap:2px"><b>🎁 Para onde vai o seu 13º?</b><span class="small" style="line-height:1.45">Decida antes de o dinheiro cair: um pedaço para dívidas ou reserva, um para os presentes e as festas, e o resto livre, sem culpa.</span></div><button class="iconbtn" data-act="d13Off" aria-label="Fechar" style="width:30px;height:30px;font-size:14px;flex:none">✕</button></div><button class="btn sm" data-act="d13Open" style="align-self:flex-start">Planejar meu 13º</button></div>`}catch(e){return""}}
+function d13Suggest(v){const ds=debts().filter(d=>d.left>0);const hasDebt=ds.length>0;let res=0;try{res=reserveNow()}catch(e){}
+ let avg=0;for(let i=1;i<=3;i++){avg+=totals(shiftMonth(mkey(),-i),false).spent}avg=avg/3||(+S.profile.income||0);const resLow=res<avg*3;
+ const pct=hasDebt?{divida:40,reserva:resLow?20:10,presentes:15,sonho:5,livre:hasDebt&&resLow?20:30}:{divida:0,reserva:resLow?40:20,presentes:15,sonho:resLow?15:30,livre:resLow?30:35};
+ return Object.fromEntries(Object.entries(pct).map(([k,p])=>[k,Math.round(v*p/100)]))}
+const D13_ROWS=[["divida","💳","Quitar ou adiantar dívidas","Comece pela dívida com os juros mais altos."],["reserva","🛡️","Reserva de emergência","O colchão para imprevistos."],["presentes","🎄","Presentes e festas","Defina o teto antes de ir às lojas."],["sonho","🐷","Cofrinho de um sonho","Viagem, curso, troca do celular…"],["livre","😊","Livre para curtir","Sem culpa: já está planejado."]];
+A.d13Open=()=>{const P=S.profile.d13||{};const v=P.v||+S.profile.income||0;const s=P.y===d13Year()&&P.parts?P.parts:d13Suggest(v);try{trackOnce("d13:abriu")}catch(e){}
+ openModal("Destino do 13º",`<div class="stack" style="gap:10px"><label class="field"><span>Quanto vai receber de 13º (líquido)?</span><input id="d13_v" inputmode="decimal" value="${v?String(v).replace(".",","):""}" placeholder="R$ 0,00" style="font-size:22px;font-weight:700"></label>
+ <button class="btn ghost sm" data-act="d13Sug" style="align-self:flex-start">Sugerir a divisão para mim</button>
+ ${D13_ROWS.map(([k,i,n,d])=>`<div class="row between" style="gap:10px"><span class="small grow"><b>${i} ${n}</b><span class="tiny muted" style="display:block">${d}</span></span><input class="d13_p" data-k="${k}" inputmode="decimal" value="${s[k]?String(s[k]).replace(".",","):""}" placeholder="R$ 0" style="width:110px;flex:none"></div>`).join("")}
+ <div class="row between small" id="d13_sum" style="background:var(--surface2);border-radius:12px;padding:8px 12px"></div>
+ <label class="check"><input type="checkbox" id="d13_go" checked><span class="small">Quando o 13º cair, já lançar a renda e separar dívida, reserva e cofrinho</span></label>
+ <button class="btn block" data-act="d13Save">Salvar meu plano</button></div>`,()=>{const up=()=>{const v=parseMoney($("#d13_v").value);let t=0;document.querySelectorAll(".d13_p").forEach(i=>t+=parseMoney(i.value));const el=$("#d13_sum");if(el)el.innerHTML=`<span>Planejado <b class="num">${brl0(t)}</b> de ${brl0(v)}</span><b style="color:${Math.abs(v-t)<1?"var(--good)":t>v?"var(--bad)":"var(--warn)"}">${Math.abs(v-t)<1?"Fechou ✓":t>v?`Passou ${brl0(t-v)}`:`Faltam ${brl0(v-t)}`}</b>`};document.querySelectorAll("#d13_v,.d13_p").forEach(i=>i.addEventListener("input",up));up()})};
+A.d13Sug=()=>{const v=parseMoney($("#d13_v").value);if(!v){toast("Informe o valor do 13º.");return}const s=d13Suggest(v);document.querySelectorAll(".d13_p").forEach(i=>{i.value=s[i.dataset.k]?String(s[i.dataset.k]).replace(".",","):"";i.dispatchEvent(new Event("input"))})};
+A.d13Save=()=>{const v=parseMoney($("#d13_v").value);if(!v){toast("Informe o valor do 13º.");return}const parts={};document.querySelectorAll(".d13_p").forEach(i=>parts[i.dataset.k]=parseMoney(i.value));const go=$("#d13_go").checked;
+ S.profile.d13={y:d13Year(),v,parts,go,at:today()};commit();closeModal();try{trackOnce("d13:salvou")}catch(e){}
+ if(go)openModal("O 13º já caiu?",`<div class="stack"><p class="small" style="margin:0;line-height:1.5">Se já caiu, lanço agora a renda de ${brl0(v)} e separo ${[parts.divida&&"dívida",parts.reserva&&"reserva",parts.sonho&&"cofrinho"].filter(Boolean).join(", ")||"as partes"}. Se ainda não, o plano fica guardado e eu te lembro.</p><div class="grid2"><button class="btn line" data-act="closeModal">Ainda não</button><button class="btn" data-act="d13Apply">Já caiu, lançar</button></div></div>`);else toast("Plano do 13º salvo. 🎁")};
+A.d13Apply=()=>{const P=S.profile.d13;if(!P)return;const date=today(),k=mkey(date),inc={},ex={};const by=ME.uid,t=Date.now();
+ inc[rid()]={v:P.v,desc:"13º salário",date,by,t};const ds=debts().filter(d=>d.left>0).sort((a,b)=>(+b.rate||0)-(+a.rate||0));
+ if(P.parts.divida>0)ex[rid()]={v:P.parts.divida,desc:"13º: dívida"+(ds[0]?` (${ds[0].name})`:""),cat:"divida",debtId:ds[0]?ds[0].id:null,date,by,t,added:date};
+ if(P.parts.reserva>0)ex[rid()]={v:P.parts.reserva,desc:"13º: reserva de emergência",cat:"reserva",date,by,t,added:date};
+ if(P.parts.sonho>0){let dr=null;try{const L=dreamsList();dr=L[0]?L[0].id:null}catch(e){}ex[rid()]={v:P.parts.sonho,desc:"13º: cofrinho",cat:"sonho",dr,date,by,t,added:date}}
+ finPatch(mid(k),{incomes:inc,expenses:ex});S.profile.d13.done=1;markActive();commit();closeModal();try{trackOnce("d13:lancou")}catch(e){}toast("13º lançado e separado! Presentes e a parte livre ficam por sua conta. 🎁",5000)};
+A.d13Off=()=>{S.profile.d13=Object.assign({},S.profile.d13,{y:d13Year(),off:1});commit()};
+/* ---- Me devem ---- */
+const owedList=()=>Object.entries(meta().owed||{}).filter(([,v])=>v).map(([id,v])=>({id,...v,got:vals(v.got||{}).reduce((s,x)=>s+(+x.v||0),0)})).map(o=>({...o,left:Math.max(0,Math.round(((+o.v||0)-o.got)*100)/100)}));
+function owedSection(){if(typeof finScope==="function"&&finScope()==="t")return"";const L=owedList();const open=L.filter(o=>o.left>0).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));const tot=open.reduce((s,o)=>s+o.left,0);
+ return `<div class="section"><div class="row between"><div class="label">🤝 Me devem</div><button class="btn sm" data-act="owedNew">${I.plus.replace('<svg','<svg width="16" height="16"')} Empréstimo</button></div>
+ ${open.length?`<div class="card stack" style="gap:8px"><div class="row between"><span class="small muted">Total a receber</span><b class="num pos">${brl0(tot)}</b></div><div class="list">${open.map(o=>`<button class="item" data-act="owedOpen" data-v="${o.id}" style="width:100%;text-align:left;background:none;border:0"><span class="grow stack-s" style="gap:1px;min-width:0"><b class="small">${esc(o.who)}</b><span class="tiny muted">${esc(o.desc||"Empréstimo")}${o.due?` · ${o.due<today()?`<span style="color:var(--bad)">venceu ${ddmm(o.due)}</span>`:"até "+ddmm(o.due)}`:""}${o.got?` · recebeu ${brl0(o.got)}`:""}</span></span><span class="amount small pos">${brl(o.left)}</span></button>`).join("")}</div></div>`
+ :`<div class="card small muted">Emprestou dinheiro para alguém? Anote aqui com a data combinada e o Prumo te lembra de cobrar, com jeitinho.</div>`}</div>`}
+A.owedNew=()=>owedForm();
+function owedForm(o){o=o||{};openModal(o.id?"Editar empréstimo":"Emprestei dinheiro",`<div class="stack"><label class="field"><span>Para quem?</span><input id="ow_who" maxlength="40" value="${esc(o.who||"")}" placeholder="Ex.: Ana"></label>
+ <div class="grid2"><label class="field"><span>Quanto</span><input id="ow_v" inputmode="decimal" value="${o.v?String(o.v).replace(".",","):""}" placeholder="R$ 0,00"></label><label class="field"><span>Combinou pagar até</span><input id="ow_due" type="date" value="${esc(o.due||"")}"></label></div>
+ <label class="field"><span>Para quê (opcional)</span><input id="ow_desc" maxlength="60" value="${esc(o.desc||"")}" placeholder="Ex.: conserto do carro"></label>
+ <button class="btn block" data-act="owedSave" data-v="${o.id||""}">${o.id?"Salvar":"Anotar"}</button>${o.id?`<button class="btn danger block" data-act="owedDel" data-v="${o.id}">Apagar</button>`:""}</div>`)}
+A.owedSave=el=>{const who=v("ow_who").trim(),val=parseMoney(v("ow_v"));if(!who||!val){toast("Diga para quem e quanto.");return}const id=el.dataset.v||rid();const old=(meta().owed||{})[id]||{};
+ finPatch("meta",{owed:{[id]:{who,v:val,due:v("ow_due")||null,desc:v("ow_desc").trim(),date:old.date||today(),by:old.by||ME.uid}}});saveApp();closeModal();try{trackOnce("medevem:anotou")}catch(e){}toast(old.who?"Empréstimo atualizado.":`Anotado: ${who} te deve ${brl(val)}.`);render()};
+A.owedDel=el=>{finPatch("meta",{owed:{[el.dataset.v]:null}});saveApp();closeModal();render()};
+A.owedOpen=el=>{const o=owedList().find(x=>x.id===el.dataset.v);if(!o)return;const gots=vals((meta().owed[o.id]||{}).got||{}).sort((a,b)=>(b.d||"").localeCompare(a.d||""));
+ openModal(`${o.who} te deve`,`<div class="stack"><div class="stack-s" style="gap:2px"><span class="big num pos" style="font-size:28px">${brl(o.left)}</span><span class="small muted">de ${brl(o.v)} emprestados em ${ddmm(o.date)}${o.due?` · combinado até ${ddmm(o.due)}`:""}</span></div>
+ <div class="grid2"><label class="field"><span>Recebi agora</span><input id="ow_got" inputmode="decimal" value="${String(o.left).replace(".",",")}"></label><button class="btn money" data-act="owedGot" data-v="${o.id}" style="align-self:end">Recebi</button></div>
+ <label class="check"><input type="checkbox" id="ow_inc"><span class="small">Lançar como renda do mês</span></label>
+ <button class="btn line block" data-act="owedRemind" data-v="${o.id}">💬 Mandar um lembrete gentil</button>
+ ${gots.length?`<div class="label">Recebidos</div><div class="list">${gots.map(g=>`<div class="item"><span class="grow small">${ddmm(g.d)}</span><span class="amount small">${brl(g.v)}</span></div>`).join("")}</div>`:""}
+ <button class="btn ghost block" data-act="owedEdit" data-v="${o.id}">Editar</button></div>`)};
+A.owedEdit=el=>{const o=(meta().owed||{})[el.dataset.v];if(o)owedForm({id:el.dataset.v,...o})};
+A.owedGot=el=>{const o=owedList().find(x=>x.id===el.dataset.v);const val=parseMoney(v("ow_got"));if(!o||!val){toast("Informe quanto recebeu.");return}const gid=rid();finPatch("meta",{owed:{[o.id]:{got:{[gid]:{v:val,d:today()}}}}});
+ if($("#ow_inc")&&$("#ow_inc").checked)finPatch(mid(mkey()),{incomes:{[rid()]:{v:val,desc:`Recebido de ${o.who}`,date:today(),by:ME.uid,t:Date.now()}}});
+ markActive();saveApp();closeModal();toast(val>=o.left-0.009?`🎉 ${o.who} pagou tudo!`:`Anotado. Falta ${brl(o.left-val)}.`);render()};
+A.owedRemind=async el=>{const o=owedList().find(x=>x.id===el.dataset.v);if(!o)return;const txt=`Oi, ${o.who}! Tudo bem? Passando para lembrar daquele valor de ${brl(o.left)}${o.desc?` (${o.desc})`:""}${o.due?`, que combinamos para ${ddmm(o.due)}`:""}. Quando der, me avisa. Obrigado! 😊`;
+ try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(txt);toast("Mensagem copiada. É só colar no WhatsApp.")}catch(e){openModal("Lembrete",`<textarea style="width:100%;min-height:120px">${esc(txt)}</textarea>`)}};
+function owedHomeCard(){try{if(TEAM)return"";const lim=addDays(today(),2);const o=owedList().filter(x=>x.left>0&&x.due&&x.due<=lim&&(S.profile.owedSeen||{})[x.id]!==today())[0];if(!o)return"";
+ return `<div class="card row" style="gap:12px;align-items:center"><span style="font-size:28px">🤝</span><div class="grow stack-s" style="gap:2px"><b class="small">${esc(o.who)} combinou te pagar ${brl0(o.left)} ${o.due<today()?"e já passou do dia":o.due===today()?"hoje":"até "+ddmm(o.due)}</b><div class="row" style="gap:6px"><button class="btn sm" data-act="owedRemind" data-v="${o.id}">Lembrar</button><button class="btn ghost sm" data-act="owedOpen" data-v="${o.id}">Recebi</button><button class="btn ghost sm" data-act="owedLater" data-v="${o.id}">Depois</button></div></div></div>`}catch(e){return""}}
+A.owedLater=el=>{S.profile.owedSeen=Object.assign({},S.profile.owedSeen,{[el.dataset.v]:today()});commit()};
+/* onde aparece */
+{const _fd=finDebts;finDebts=function(){return _fd.apply(this,arguments)+owedSection()}}
+{const _fm=finMonth;finMonth=function(){const h=_fm.apply(this,arguments);if(UI.month!==mkey())return h;const c=d13Card();return c?h.replace(/(<div class="searchbox"><input id="finQ")/,c+"$1"):h}}
+{const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);const c=wkCard()+owedHomeCard()+d13Card();if(!c)return h;const r=h.replace(/(<div class="card stack" id="prumoCard")/,c+"$1");return r}}
 
 /* início */
 (function boot(){

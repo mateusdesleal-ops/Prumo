@@ -8107,7 +8107,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.64";
+const PRUMO_V="2.65";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -9234,6 +9234,55 @@ A.kidLater=el=>{S.profile.kidSeen=Object.assign({},S.profile.kidSeen,{[el.datase
 {const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);const c=kidHomeCard();return c?h.replace(/(<div class="card stack" id="prumoCard")/,c+"$1"):h}}
 A.kidAmt=el=>{const i=document.getElementById("dr_dep");if(i)i.value=String(el.dataset.v).replace(".",",")};
 document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="dr_iskid"){const b=document.getElementById("dr_kidbox");if(b)b.classList.toggle("hide",!ev.target.checked)}});
+
+/* ---------- Perguntar ao Prumo ----------
+   Chat que responde com os números da pessoa. Só aparece quando a IA está ligada no servidor (mesma chave da leitura de cupom).
+   O app monta um resumo com totais, categorias, cartões, dívidas, assinaturas, cofrinhos e os gastos do mês, e manda junto com a pergunta. */
+const AQ={hist:[],busy:false,st:null};
+function aqCtx(){const L=[];const r2=x=>Math.round((+x||0)*100)/100;const b=x=>brl(r2(x));try{syncCats()}catch(e){}
+ const cur=mkey();const inc=refIncome(cur);L.push(`Renda de referência por mês: ${b(inc)}`);
+ for(let i=0;i<=3;i++){const k=shiftMonth(cur,-i);const t=totals(k,false);const by={};for(const e of monthData(k).expenses)by[e.cat]=(by[e.cat]||0)+(+e.v||0);
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([c,v])=>`${(CAT[c]||CAT.outros).n} ${b(v)}`).join("; ");
+  L.push(`${i?"Mês":"Mês atual"} ${k}: renda ${b(t.income)}, gastos ${b(t.spent)}${i===0?` (até hoje, dia ${today().slice(8)})`:""}. Por categoria: ${top||"nada"}`)}
+ try{const pe=monthData(cur).expenses.filter(e=>expLeft(e)>0.009);if(pe.length)L.push(`A pagar ainda neste mês: ${b(pe.reduce((s,e)=>s+expLeft(e),0))}`)}catch(e){}
+ try{const f=fcData();L.push(`Próximos 30 dias: vai sair ${b(f.out)}, vai entrar ${b(f.inn)}${f.base!==null?`; saldo livre hoje ${b(f.base)}, menor saldo previsto ${b(f.min)} em ${f.minD}${f.neg?`, pode ficar negativo em ${f.neg}`:""}`:"; saldo das contas não cadastrado"}`);
+  L.push("Próximas saídas e entradas: "+f.ev.slice(0,15).map(e=>`${e.d} ${e.n} ${e.v<0?"-":"+"}${b(Math.abs(e.v))}`).join("; "))}catch(e){}
+ try{const a=accList();if(a.length)L.push("Contas e investimentos: "+a.map(x=>`${x.name} (${(ACC_T[x.type]||ACC_T.outro).n}) ${b(x.balance)}`).join("; "))}catch(e){}
+ try{L.push(`Reserva de emergência atual: ${b(reserveNow())}`)}catch(e){}
+ try{const cs=cardsList();if(cs.length)L.push("Cartões: "+cs.map(c=>{const inv=cardInvoices(c).filter(i=>!i.paid&&i.left>0)[0];return `${c.name}: limite ${b(c.limit)}, usado ${b(cardUsed(c))}, fecha dia ${c.close}, vence dia ${c.due}${inv?`, próxima fatura ${b(inv.left)} em ${inv.due}`:""}`}).join("; "))}catch(e){}
+ try{const ds=debts().filter(d=>d.left>0);if(ds.length)L.push("Dívidas: "+ds.map(d=>`${d.name}: falta ${b(d.left)}, juros ${(+d.rate||0)}% ao mês, parcela mínima ${b(d.min)}`).join("; "))}catch(e){}
+ try{const s=subsList().filter(x=>x.active!==false);if(s.length)L.push(`Assinaturas (${b(s.reduce((a,x)=>a+(+x.v||0),0))} por mês): `+s.map(x=>`${x.name} ${b(x.v)}`).join("; "))}catch(e){}
+ try{const d=dreamsList();if(d.length)L.push("Cofrinhos: "+d.map(x=>`${x.name}${x.kid?` (de ${x.kid})`:""}: ${b(dreamSaved(x.id))} de ${b(x.target)}${x.due?` até ${x.due}`:""}`).join("; "))}catch(e){}
+ try{const o=owedList().filter(x=>x.left>0);if(o.length)L.push(`Me devem: ${b(o.reduce((s,x)=>s+x.left,0))}`)}catch(e){}
+ try{const lm=Object.entries(limMap()).filter(([,v])=>+v>0);if(lm.length)L.push("Limites por categoria neste mês: "+lm.map(([c,v])=>`${(CAT[c]||CAT.outros).n} ${b(limSpent(c))} de ${b(v)}`).join("; "))}catch(e){}
+ try{const pl=planFor(inc);const P=pl&&(pl.p||pl);if(P&&P.N)L.push(`Plano do mês (divisão da renda): ${["N","D","F"].map(k=>`${BUCKETS[k].name} ${P[k]}% (${b(inc*P[k]/100)})`).join("; ")}`)}catch(e){}
+ try{const ex=monthData(cur).expenses.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,60);if(ex.length)L.push("Gastos deste mês: "+ex.map(e=>`${String(e.bought||e.date).slice(5)} ${(e.desc||"").slice(0,30)} ${b(e.v)} [${(CAT[e.cat]||CAT.outros).n}${e.card?", cartão":""}${expLeft(e)>0.009&&!e.card?", a pagar":""}]`).join("; "))}catch(e){}
+ try{L.push(`Rotina: ${typeof streak==="function"?streak():0} dias seguidos abrindo o Prumo`)}catch(e){}
+ return L.join("\n").slice(0,14000)}
+async function aqStatus(force){if(AQ.st&&!force)return AQ.st;try{if(!SESSION||Store.demo)return AQ.st={on:false};const {data}=await sb.functions.invoke("pergunta?status=1",{method:"GET"});AQ.st=data||{on:false}}catch(e){AQ.st={on:false}}if(AQ.st.on)render();return AQ.st}
+const AQ_SUG=["Onde estou gastando mais?","Quanto posso gastar por dia até o fim do mês?","Cabe uma viagem de R$ 2.000 em março?","Qual dívida eu pago primeiro?","Como montar minha reserva de emergência?"];
+function aqHTML(){const m=AQ.hist;const st=AQ.st||{};
+ return `<div class="stack" style="gap:10px"><div id="aq_log" class="stack" style="gap:8px;max-height:52vh;overflow:auto">
+ ${m.length?m.map(x=>`<div style="align-self:${x.r==="u"?"flex-end":"flex-start"};max-width:88%;background:${x.r==="u"?"var(--pig)":"var(--surface2)"};color:${x.r==="u"?"#fff":"inherit"};border-radius:16px;padding:10px 13px;white-space:pre-wrap;line-height:1.45" class="small">${esc(x.t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</div>`).join(""):`<p class="small muted" style="margin:0;line-height:1.5">Pergunte sobre o seu dinheiro. Eu respondo com os números que você registrou no Prumo.</p><div class="chips" style="flex-wrap:wrap">${AQ_SUG.map(s=>`<button type="button" class="chip" data-act="aqSug" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}
+ ${AQ.busy?`<div class="small muted">🐷 Pensando…</div>`:""}</div>
+ <div class="row" style="gap:8px"><input id="aq_q" placeholder="Escreva sua pergunta" autocomplete="off" enterkeyhint="send" style="flex:1"><button class="btn" data-act="aqSend" ${AQ.busy?"disabled":""}>Enviar</button></div>
+ <span class="tiny muted">Para responder, um resumo dos seus números vai para a inteligência artificial, só nesta pergunta. ${st.limite?`Você usou ${st.usadas||0} de ${st.limite} perguntas nos últimos 30 dias.`:""}</span></div>`}
+function aqRender(){openModal("💬 Perguntar ao Prumo",aqHTML(),()=>{const i=$("#aq_q");if(i)i.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();A.aqSend()}});const l=$("#aq_log");if(l)l.scrollTop=l.scrollHeight})}
+A.aqOpen=()=>{try{trackOnce("pergunta:abriu")}catch(e){}aqStatus(true).then(()=>{if($("#aq_log"))aqRender()});aqRender()};
+A.aqSug=el=>{const i=$("#aq_q");if(i){i.value=el.dataset.v;A.aqSend()}};
+A.aqSend=async()=>{const i=$("#aq_q");const q=(i&&i.value||"").trim();if(!q||AQ.busy)return;const st=AQ.st||{};
+ if(st.limite&&st.usadas>=st.limite){if(typeof isPlus==="function"&&!isPlus()){openModal("Perguntas do mês acabaram",`<div class="stack"><p class="small" style="margin:0;line-height:1.5">No plano grátis são ${st.limite} perguntas a cada 30 dias. Com o Prumo Plus você tem até 60.</p><button class="btn block" data-act="plusOpen">Conhecer o Plus</button></div>`);return}toast("Você chegou ao limite de perguntas destes 30 dias.");return}
+ AQ.hist.push({r:"u",t:q});AQ.busy=true;aqRender();try{trackOnce("pergunta:enviou")}catch(e){}
+ try{const {data,error}=await sb.functions.invoke("pergunta",{body:{q,ctx:aqCtx(),hist:AQ.hist.slice(0,-1).slice(-6)}});
+  if(error||!data||!data.a){const lim=data&&data.error==="limite";AQ.hist.push({r:"a",t:lim?"Você chegou ao limite de perguntas destes 30 dias.":"Não consegui responder agora. Tente de novo daqui a pouco."});if(data&&data.limite)AQ.st=Object.assign({},AQ.st,{usadas:data.usadas,limite:data.limite})}
+  else{AQ.hist.push({r:"a",t:data.a});AQ.st=Object.assign({},AQ.st,{usadas:data.usadas,limite:data.limite})}}
+ catch(e){AQ.hist.push({r:"a",t:"Não consegui responder agora. Confira a internet e tente de novo."})}
+ AQ.busy=false;if($("#aq_log"))aqRender()};
+/* botões (só com a IA ligada) */
+const aqOn=()=>!!(AQ.st&&AQ.st.on)&&!TEAM;
+{const _vf=viewFin;viewFin=function(){const h=_vf.apply(this,arguments);if(!aqOn())return h;return h.replace(/(<div class="subtabs" role="tablist">)/,`<button class="card row" data-act="aqOpen" style="gap:10px;width:100%;text-align:left;padding:12px 14px;background:linear-gradient(135deg,#FFE3EB,#FFF4EE);color:#2B1E24"><span style="font-size:24px">💬</span><div class="grow stack-s" style="gap:1px"><b class="small">Perguntar ao Prumo</b><span class="tiny" style="color:#6E5A64">“Cabe essa compra?” “Onde gasto mais?”</span></div><span class="tiny">›</span></button>$1`)}}
+{const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);if(!aqOn())return h;return h.replace(/(<button class="btn line" data-act="goBuy")/,`<button class="btn line" data-act="aqOpen" style="grid-column:1/-1">💬 Perguntar ao Prumo</button>$1`)}}
+setTimeout(()=>{try{aqStatus()}catch(e){}},4000);
 
 /* início */
 (function boot(){

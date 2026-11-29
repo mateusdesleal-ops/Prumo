@@ -8110,7 +8110,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.70";
+const PRUMO_V="2.71";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -8919,7 +8919,7 @@ const CV_KW=[
  ["saude",/farm[aá]c|drogar|drogas|raia|pacheco|pague menos|rem[eé]dio|m[eé]dic|consulta|exame|dentista|hospital|cl[ií]nica|psic[oó]l/i],
  ["combustivel",/posto|gasolin|etanol|[aá]lcool\b|diesel|combust|shell|ipiranga|petrobras|\bbr\b/i],
  ["transporte",/uber|\b99\b|t[aá]xi|[oô]nibus|metr[oô]|passagem|estacionam|ped[aá]gio|bilhete|cabify/i],
- ["delivery",/ifood|restaur|lanch|pizz|hamb[uú]rg|burger|mc ?donald|bk\b|sushi|almo[cç]|jantar|caf[eé]\b|cafeteria|bar\b|delivery|a[cç]a[ií]|sorvet/i],
+ ["delivery",/ifood|foods?\b|restaur|lanch|pizz|hamb[uú]rg|burger|mc ?donald|bk\b|sushi|almo[cç]|jantar|caf[eé]\b|cafeteria|bar\b|delivery|a[cç]a[ií]|sorvet/i],
  ["assinaturas",/netflix|spotify|disney|prime video|amazon prime|hbo|max\b|globoplay|youtube premium|deezer|icloud|assinatura|academia|smart ?fit/i],
  ["contas",/\bluz\b|energia|enel|cemig|copel|light\b|[aá]gua\b|sabesp|internet|vivo|claro|\btim\b|\boi\b|telefone|celular|g[aá]s\b|condom[ií]n/i],
  ["moradia",/aluguel|financiamento da casa|presta[cç][aã]o da casa|iptu/i],
@@ -8988,28 +8988,47 @@ A.cvSave=()=>{const t=($("#cv_txt")||{}).value||"";if(!t.trim()){toast("Fale ou 
  closeModal();expenseForm(cvPref(p),null);const b=document.querySelector('#modal [data-act="saveExpense"]');try{trackOnce("voz:lancou")}catch(e){}if(b)A.saveExpense(b)};
 /* ---- Ler cupom ---- */
 async function cvAiOn(){if(CV.ai!==null)return CV.ai;try{const r=await fetch(`${CFG.supabaseUrl}/functions/v1/cupom?status=1`,{signal:AbortSignal.timeout(6000)});const j=await r.json();CV.ai=!!j.on}catch(e){CV.ai=false}return CV.ai}
-function cvPick(){const i=document.createElement("input");i.type="file";i.accept="image/*";i.style.display="none";document.body.appendChild(i);
+function cvPick(){const i=document.createElement("input");i.type="file";i.accept="image/*,application/pdf,.pdf";i.style.display="none";document.body.appendChild(i);
  i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(f)cvRead(f)};i.click()}
 A.cvCupom=()=>{try{trackOnce("cupom:abriu")}catch(e){}cvAiOn();cvPick()};
 function cvImg(file,max){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("img"))};im.src=u})}
 function cvCatsForAi(){try{syncCats()}catch(e){}return CATS.map(c=>({id:c.id,n:c.n==="Outros"?`Outros (${BUCKETS[c.b].name})`:c.n}))}
 /* leitura no celular, sem IA: loja, total e data */
-function cvLocalParse(t){const L=String(t||"").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);const num=x=>parseMoney(x);let total=0;
- for(const l of L){if(/total|valor\s*a\s*pagar|valor\s*pago|a\s*pagar/i.test(l)&&!/sub\s*-?\s*total|tribut|imposto|aprox|itens|qtd|desconto/i.test(l)){const m=l.match(/\d{1,3}(?:\.\d{3})*,\d{2}/g);if(m){const v=num(m[m.length-1]);if(v>total)total=v}}}
- if(!total){const all=(L.join(" ").match(/\d{1,3}(?:\.\d{3})*,\d{2}/g)||[]).map(num).filter(v=>v<50000);if(all.length)total=Math.max(...all)}
- let loja=null;for(const l of L.slice(0,8)){if(/cnpj|cpf|rua|av\.|avenida|cep|\d{2}\.\d{3}\.\d{3}|documento|cupom|nfc|danfe|extrato|getnet|cielo|\brede\b|stone|pagseguro|pagbank|sumup|mercado ?pago|safrapay|infinitepay|ton\b|via (cliente|estab)|visa|master|elo\b|hipercard|amex|d[eé]bito|cr[eé]dito|aut[:.]|term[:.]|\*{3}/i.test(l))continue;const w=l.replace(/[^A-Za-zÀ-ú0-9&' .-]/g,"").trim();if(w.replace(/[^A-Za-zÀ-ú]/g,"").length>=4){loja=w.replace(/\b(LTDA|ME|EIRELI|S\/?A|EPP|COMERCIO|COM\.?|DE ALIMENTOS)\b\.?/gi,"").replace(/\s+/g," ").trim().slice(0,40);break}}
- if(loja)loja=loja.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
- let data=null;const dm=L.join(" ").match(/\b(\d{2})\/(\d{2})\/(\d{2,4})\b/);if(dm){const y=dm[3].length===2?"20"+dm[3]:dm[3];const d=`${y}-${dm[2]}-${dm[1]}`;if(+dm[2]>=1&&+dm[2]<=12&&+dm[1]<=31&&d<=today())data=d}
- const cat=cvCatGuess(L.slice(0,8).join(" "))||cvCatGuess(L.join(" "))||"mercado";
+const CV_MES={janeiro:1,fevereiro:2,"março":3,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12,jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+const CV_SKIP=/cnpj|cpf|rua|av\.|avenida|cep|\d{2}\.\d{3}\.\d{3}|documento|cupom|nfc|danfe|extrato|getnet|cielo|\brede\b|stone|pagseguro|pagbank|sumup|mercado ?pago|safrapay|infinitepay|\bton\b|via (cliente|estab)|visa|master|\belo\b|hipercard|amex|d[eé]bito|cr[eé]dito|aut[:.]|term[:.]|\*{3}|\bpsp\b|ag[eê]ncia|conta|chave|institui[cç][aã]o|banco|comprovante|transa[cç][aã]o|pagamento|transfer[eê]ncia|\bpix\b|autentica|identificador|atendimento|ouvidoria|^de$|^para$/i;
+const cvTitle=w=>w.replace(/\b(LTDA|ME|EIRELI|S\/?A|EPP|COMERCIO|COM\.?|DE ALIMENTOS)\b\.?/gi,"").replace(/[^A-Za-zÀ-ú0-9&' .-]/g,"").replace(/\s+/g," ").trim().slice(0,40).toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+function cvLocalParse(t){const L=String(t||"").split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);const all=L.join(" ");
+ const MRE=/R\$\s*\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d{1,3}(?:\.\d{3})*,\d{2}/g;const num=x=>parseMoney(String(x).replace(/R\$\s*/,""));let total=0;
+ for(const l of L){if(/total|valor|a\s*pagar|sua compra|pago|pagou|transferiu|enviado/i.test(l)&&!/sub\s*-?\s*total|tribut|imposto|aprox|itens|qtd|desconto|troco|limite|saldo/i.test(l)){const m=l.match(MRE);if(m){const v=num(m[m.length-1]);if(v>total)total=v}}}
+ if(!total){const vs=(all.match(MRE)||[]).map(num).filter(v=>v>0&&v<50000);if(vs.length)total=Math.max(...vs)}
+ let loja=null;
+ // comprovante de Pix/transferência: quem recebeu vem depois de "Para", "Recebedor", "Destino" ou "Favorecido"
+ for(let i=0;i<L.length&&!loja;i++){const m=L[i].match(/^(para|recebedor|destino|destinat[aá]rio|favorecido|quem recebeu|dados do recebedor)\b[:\s]*(.*)$/i);if(!m)continue;const cand=[m[2],...L.slice(i+1,i+4)].map(x=>String(x||"").replace(/^nome[:\s]*/i,"").trim()).find(x=>x&&x.replace(/[^A-Za-zÀ-ú]/g,"").length>=3&&!CV_SKIP.test(x));if(cand)loja=cvTitle(cand)}
+ if(!loja)for(const l of L.slice(0,8)){if(CV_SKIP.test(l))continue;if(l.replace(/[^A-Za-zÀ-ú]/g,"").length>=4&&!/^(domingo|segunda|ter[cç]a|quarta|quinta|sexta|s[aá]bado)/i.test(l)&&!/sua compra|total/i.test(l)){loja=cvTitle(l);break}}
+ let data=null;const ok=(y,m,d)=>{const s=`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;return m>=1&&m<=12&&d>=1&&d<=31&&s<=today()?s:null};
+ const dm=all.match(/\b(\d{2})\/(\d{2})\/(\d{2,4})\b/);if(dm)data=ok(dm[3].length===2?"20"+dm[3]:dm[3],+dm[2],+dm[1]);
+ if(!data){const dn=all.match(/\b(\d{1,2})\s+(?:de\s+)?([A-Za-zçÇ]{3,9})\.?\s+(?:de\s+)?(\d{4})\b/);if(dn){const mo=CV_MES[dn[2].toLowerCase()];if(mo)data=ok(dn[3],mo,+dn[1])}}
+ const cat=cvCatGuess(loja||"")||cvCatGuess(L.slice(0,8).join(" "))||cvCatGuess(all)||(/\bpix\b|transfer/i.test(all)?"outros":"mercado");
  return{ok:total>0,loja,total,data,itens:[],grupos:total?[{cat,v:total,n:1,ex:[]}]:[],local:true}}
+/* PDF: lê o texto no próprio celular (pdf.js) */
+let CV_PDF=null;
+function cvPdfLib(){if(CV_PDF)return CV_PDF;CV_PDF=new Promise((ok,ko)=>{if(window.pdfjsLib)return ok(window.pdfjsLib);const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";ok(window.pdfjsLib)}catch(e){ko(e)}};s.onerror=()=>{CV_PDF=null;ko(new Error("pdfjs"))};document.head.appendChild(s)});return CV_PDF}
+async function cvPdfText(file){const lib=await cvPdfLib();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let out=[];
+ for(let p=1;p<=Math.min(doc.numPages,3);p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();const rows={};tc.items.forEach(it=>{const y=Math.round(it.transform[5]/3);(rows[y]=rows[y]||[]).push(it)});
+  Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>out.push(rows[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(" ")))}
+ return out.join("\n")}
+const cvB64=file=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(file)});
 function cvBusy(msg){openModal("Lendo o cupom",`<div class="stack" style="gap:14px;align-items:center;text-align:center;padding:10px 0"><div style="font-size:54px;line-height:1">🧾</div><b>${esc(msg)}</b><span class="small muted">Pode levar alguns segundos.</span></div>`)}
-async function cvRead(file){if(CV.busy)return;CV.busy=true;cvBusy("Lendo o cupom…");let res=null;
+async function cvRead(file){if(CV.busy)return;CV.busy=true;const isPdf=/pdf$/i.test(file.type||"")||/\.pdf$/i.test(file.name||"");cvBusy(isPdf?"Lendo o comprovante…":"Lendo o cupom…");let res=null;
  try{const ai=await cvAiOn();
+  if(isPdf){try{const t=await cvPdfText(file);const r=cvLocalParse(t);if(r.ok)res=r}catch(e){console.warn("pdf",e)}
+   if(!res&&ai&&SESSION&&file.size<4.5e6){const pdf=await cvB64(file);const {data,error}=await sb.functions.invoke("cupom",{body:{pdf,cats:cvCatsForAi()}});if(!error&&data&&data.ok)res=data;else if(data&&data.ok===false)res={ok:false}}}
+  else{
   if(ai&&SESSION){const c=await cvImg(file,1400);const img=c.toDataURL("image/jpeg",.82);const {data,error}=await sb.functions.invoke("cupom",{body:{img,cats:cvCatsForAi()}});if(!error&&data&&data.ok)res=data;else if(data&&data.ok===false)res={ok:false}}
-  if(!res){const T=await tessLib();const c=await cvImg(file,1800);const w=await T.createWorker("por");try{const r=await w.recognize(c);res=cvLocalParse(r.data.text)}finally{try{await w.terminate()}catch(e){}}}
+  if(!res){const T=await tessLib();const c=await cvImg(file,1800);const w=await T.createWorker("por");try{const r=await w.recognize(c);res=cvLocalParse(r.data.text)}finally{try{await w.terminate()}catch(e){}}}}
  }catch(e){console.warn("cupom",e)}
  CV.busy=false;closeModal();
- if(!res||!res.ok||!res.total){try{trackOnce("cupom:nao_leu")}catch(e){}openModal("Não consegui ler",`<div class="stack"><p class="small" style="margin:0;line-height:1.5">Não deu para achar o valor nesta foto. Tente de novo com o cupom esticado, bem iluminado e inteiro na foto, ou lance o gasto à mão.</p><div class="grid2"><button class="btn line" data-act="cvCupom">Tirar outra foto</button><button class="btn" data-act="addExpense">Lançar à mão</button></div></div>`);return}
+ if(!res||!res.ok||!res.total){try{trackOnce("cupom:nao_leu")}catch(e){}openModal("Não consegui ler",`<div class="stack"><p class="small" style="margin:0;line-height:1.5">Não deu para achar o valor. Se for foto, tente de novo com o cupom esticado, bem iluminado e inteiro. Também dá para mandar o PDF do comprovante. Ou lance o gasto à mão.</p><div class="grid2"><button class="btn line" data-act="cvCupom">Tentar de novo</button><button class="btn" data-act="addExpense">Lançar à mão</button></div></div>`);return}
  try{trackOnce("cupom:leu"+(res.local?":local":""))}catch(e){}
  CV.res=res;const g=(res.grupos||[]).filter(x=>CAT[x.cat]||(x.cat="outros"));const main=g[0]?g[0].cat:"mercado";
  expenseForm({v:res.total,desc:res.loja||"",cat:main,date:res.data||today()},null);

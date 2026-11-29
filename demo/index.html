@@ -8110,7 +8110,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.67";
+const PRUMO_V="2.68";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -9414,6 +9414,210 @@ A.gchGo=()=>{UI.tab="ex";UI.ex="desafio";window.scrollTo(0,0);render()};
 /* aviso nas equipes: o desafio também aparece no início da equipe? (não: é individual e aberto a todos) */
 /* link direto: /?desafio=1 abre a aba do desafio (usado em novidades e notificações) */
 try{if(/[?&]desafio=/.test(location.search)){setTimeout(()=>{try{A.gchGo();history.replaceState(null,"",location.pathname)}catch(e){}},1500)}}catch(e){}
+
+/* ---------- Resumos de livros: conteúdo ----------
+   Resumos escritos pela equipe do Prumo com as ideias principais de cada livro (sem trechos do texto original).
+   Cada um: frase-resumo, sobre, 5 lições, como aplicar no Prumo e 3 perguntas. */
+const RESUMOS=[
+{id:"pairico",t:"Pai Rico, Pai Pobre",a:"Robert Kiyosaki",y:1997,cat:"dinheiro",e:"🏠",c:"#7A4FD0",
+ f:"Gente rica faz o dinheiro trabalhar para ela; o resto trabalha a vida toda pelo dinheiro.",
+ s:"O autor conta o que aprendeu com duas figuras: o próprio pai, estudado e de salário fixo, e o pai de um amigo, que largou a escola cedo e construiu negócios. A partir desse contraste, o livro defende que a escola ensina a trabalhar, mas não ensina a lidar com dinheiro.",
+ l:[{t:"Ativo põe dinheiro no seu bolso; passivo tira",x:"A ideia central do livro é simples: ativo é o que gera renda (um aluguel, um negócio, um investimento) e passivo é o que gera despesa todo mês. Muita gente chama de ativo coisas que só custam, como um carro financiado. Antes de comprar, pergunte: isso vai me pagar ou eu vou pagar por isso?"},
+  {t:"Cuidado com a corrida dos ratos",x:"Quando o salário aumenta, os gastos sobem junto: casa maior, carro novo, parcelas novas. A pessoa trabalha mais para manter um padrão que nunca sobra. Sair desse ciclo começa por segurar o padrão de vida quando a renda melhora e direcionar a diferença para o que gera renda."},
+  {t:"Educação financeira vale mais que salário",x:"Ganhar muito não garante nada se a pessoa não entende de dinheiro. O livro insiste em aprender o básico: ler os próprios números, entender juros, impostos e investimentos. Quem sabe para onde vai cada real decide melhor do que quem só ganha mais."},
+  {t:"Pague-se primeiro",x:"Em vez de guardar o que sobra no fim do mês, separe a sua parte assim que o dinheiro entra, antes das contas. Isso cria a pressão certa: você ajusta os gastos ao que restou, e não o contrário."},
+  {t:"Medo e desejo não podem mandar",x:"O medo de perder o emprego e o desejo de ter coisas fazem muita gente tomar decisões ruins com dinheiro. Reconhecer essas emoções e decidir com números na mão é parte da virada. Uma ressalva: algumas ideias do livro sobre investimentos e dívidas são polêmicas, então use o espírito do livro, não receitas prontas."}],
+ ap:{d:"Olhe seus gastos fixos e marque o que é ativo e o que é passivo. Depois crie um cofrinho e guarde assim que o salário cair.",go:"fin",b:"Abrir Finanças"},
+ q:[{p:"Para o livro, o que é um ativo?",o:["Tudo o que tem valor alto","O que coloca dinheiro no seu bolso","Um bem que você comprou à vista"],c:1,e:"Ativo gera renda; passivo gera despesa."},
+  {p:"O que é a corrida dos ratos?",o:["Gastar mais sempre que a renda sobe","Trabalhar em dois empregos","Investir em ações arriscadas"],c:0,e:"O padrão de vida acompanha a renda e nada sobra."},
+  {p:"\"Pague-se primeiro\" significa…",o:["Pagar as dívidas antes de tudo","Guardar a sua parte assim que o dinheiro entra","Comprar algo para você todo mês"],c:1,e:"Separar antes de gastar, e não guardar o que sobra."}]},
+{id:"babilonia",t:"O Homem Mais Rico da Babilônia",a:"George S. Clason",y:1926,cat:"dinheiro",e:"🏺",c:"#C27B1E",
+ f:"Guarde uma parte de tudo o que ganha, faça esse dinheiro render e proteja-o de aventuras.",
+ s:"Em forma de parábolas passadas na antiga Babilônia, o livro ensina regras de dinheiro que continuam valendo quase cem anos depois. Personagens como Arkad, o homem mais rico da cidade, explicam como saíram do zero.",
+ l:[{t:"Fique com pelo menos 10% do que ganha",x:"A primeira regra é guardar ao menos um décimo de toda renda, sempre, antes de gastar. Parece pouco, mas o hábito é o que importa: quem guarda 10% descobre que vive bem com os outros 90%."},
+  {t:"Controle os gastos",x:"As vontades crescem até ocupar toda a renda. O livro sugere separar necessidades de desejos e planejar o que vai gastar, para que o orçamento caiba no que resta depois de guardar."},
+  {t:"Faça o dinheiro se multiplicar",x:"Dinheiro guardado parado perde valor. A ideia é colocá-lo para trabalhar, gerando mais dinheiro, que por sua vez gera mais. É a lógica dos juros compostos contada como história."},
+  {t:"Proteja o que juntou",x:"Antes de buscar ganhos altos, evite perder. Desconfie de promessas fáceis e peça conselho a quem entende do assunto, não a quem só quer vender. Segurança primeiro, rendimento depois."},
+  {t:"Aumente sua capacidade de ganhar",x:"Estudar, melhorar no trabalho e ser confiável aumentam a renda ao longo da vida. O livro também fala de pagar as dívidas aos poucos, com uma parte fixa da renda, sem deixar de guardar."}],
+ ap:{d:"Crie um cofrinho chamado \"Meus 10%\" e guarde nele um décimo de cada renda que lançar.",go:"cofrinho",b:"Criar um cofrinho"},
+ q:[{p:"Qual é a primeira regra de Arkad?",o:["Investir tudo em ouro","Guardar ao menos 10% do que ganha","Pedir empréstimos para crescer"],c:1,e:"Um décimo de toda renda, antes de gastar."},
+  {p:"Antes de buscar ganhos altos, o livro manda…",o:["Proteger o que já juntou","Arriscar enquanto é jovem","Seguir a maioria"],c:0,e:"Evitar perder vem antes de ganhar mais."},
+  {p:"O que fazer com o dinheiro guardado?",o:["Deixar escondido em casa","Colocá-lo para render","Gastar em promoções"],c:1,e:"Dinheiro deve trabalhar e gerar mais dinheiro."}]},
+{id:"psicofin",t:"A Psicologia Financeira",a:"Morgan Housel",y:2020,cat:"dinheiro",e:"🧠",c:"#2E7D6B",
+ f:"Lidar bem com dinheiro tem menos a ver com inteligência e mais a ver com comportamento.",
+ s:"Em capítulos curtos, o autor mostra que as decisões sobre dinheiro são guiadas por história de vida, emoções e vaidade, e não por planilhas. Ser razoável, paciente e humilde costuma vencer ser brilhante.",
+ l:[{t:"Cada um tem a sua história com dinheiro",x:"Quem cresceu numa crise vê o dinheiro de um jeito diferente de quem cresceu na fartura. Decisões que parecem loucas para você fazem sentido para o outro. Entender a sua própria história ajuda a perceber de onde vêm seus medos e impulsos."},
+  {t:"O tempo é o ingrediente secreto",x:"Os juros compostos precisam de anos para mostrar força. O melhor resultado quase nunca vem do investimento mais esperto, e sim de começar cedo e não interromper. Paciência vale mais que acerto."},
+  {t:"Riqueza é o que você não vê",x:"Carro caro e roupa de marca mostram o que a pessoa gastou, não o que ela tem. A riqueza de verdade é o dinheiro que não foi gasto e está guardado, dando liberdade de escolha."},
+  {t:"Saiba quando é suficiente",x:"Sem uma noção de \"suficiente\", a pessoa vive se comparando e arriscando o que tem pelo que não precisa. Definir o que basta protege contra decisões ruins movidas por inveja."},
+  {t:"Deixe margem para o imprevisto",x:"Planos falham. Uma reserva e gastos abaixo da renda dão espaço para errar sem quebrar. A maior vantagem do dinheiro guardado é a liberdade: poder dizer não, esperar ou mudar de rumo."}],
+ ap:{d:"Veja a previsão dos próximos 30 dias e garanta uma margem: monte ou reforce a reserva de emergência.",go:"fin",b:"Ver minhas finanças"},
+ q:[{p:"Para o autor, o que mais pesa em lidar bem com dinheiro?",o:["Inteligência","Comportamento","Sorte"],c:1,e:"Comportamento vence conhecimento técnico."},
+  {p:"\"Riqueza é o que você não vê\" quer dizer…",o:["O dinheiro guardado, que não foi gasto","Investimentos secretos","Bens escondidos"],c:0,e:"O que aparece é o que foi gasto; riqueza é o que sobrou."},
+  {p:"Por que deixar margem para o imprevisto?",o:["Para pagar menos imposto","Porque planos falham e a margem evita quebrar","Para investir em mais coisas"],c:1,e:"A margem dá espaço para errar."}]},
+{id:"atomicos",t:"Hábitos Atômicos",a:"James Clear",y:2018,cat:"habitos",e:"⚛️",c:"#D9577E",
+ f:"Pequenas melhorias diárias, somadas no tempo, geram resultados enormes.",
+ s:"O livro explica como hábitos se formam e dá um método prático para criar os bons e largar os ruins. A proposta é focar em sistemas e em pequenas mudanças, e não em grandes metas e força de vontade.",
+ l:[{t:"1% melhor todo dia",x:"Uma melhora minúscula parece não fazer diferença hoje, mas acumulada por um ano vira uma transformação. O mesmo vale para pioras pequenas. Hábitos são os juros compostos do comportamento."},
+  {t:"Sistemas vencem metas",x:"Todo mundo que participa de uma competição quer ganhar; o que diferencia é o processo. Em vez de pensar só no resultado, cuide da rotina que leva até ele. Quando o sistema é bom, o resultado vem."},
+  {t:"Mude a identidade, não só o objetivo",x:"Em vez de \"quero ler um livro\", pense \"sou uma pessoa que lê\". Cada vez que você repete o hábito, dá um voto para essa nova identidade. É isso que faz o hábito durar."},
+  {t:"As quatro leis",x:"Para criar um hábito: torne-o óbvio (deixe à vista), atraente (junte com algo que você gosta), fácil (comece pequeno) e satisfatório (comemore). Para largar um, faça o contrário: invisível, sem graça, difícil e insatisfatório."},
+  {t:"Regra dos dois minutos e não falhe duas vezes",x:"Comece com uma versão que leve dois minutos, como calçar o tênis em vez de correr 5 km. E se falhar um dia, não tem problema: o importante é nunca falhar dois dias seguidos."}],
+ ap:{d:"Escolha um hábito minúsculo (um copo de água, 10 minutos de leitura) e marque todo dia no Prumo. A sequência mostra seus votos para a nova identidade.",go:"study",b:"Abrir os Estudos"},
+ q:[{p:"O que o livro diz sobre metas e sistemas?",o:["Metas são tudo","Sistemas, o processo diário, vencem metas","Os dois não importam"],c:1,e:"Cuide da rotina que leva ao resultado."},
+  {p:"Qual destas NÃO é uma das quatro leis para criar hábitos?",o:["Torne óbvio","Torne difícil","Torne satisfatório"],c:1,e:"Difícil é para largar hábitos ruins."},
+  {p:"O que fazer se falhar um dia?",o:["Recomeçar do zero na segunda","Não falhar dois dias seguidos","Desistir do hábito"],c:1,e:"Um dia é acidente; dois começam um novo padrão."}]},
+{id:"poderhabito",t:"O Poder do Hábito",a:"Charles Duhigg",y:2012,cat:"habitos",e:"🔁",c:"#3D6FD1",
+ f:"Todo hábito segue um ciclo de deixa, rotina e recompensa, e dá para mudar a rotina.",
+ s:"Com histórias de pessoas, empresas e pesquisas sobre o cérebro, o jornalista mostra como os hábitos funcionam e por que é tão difícil largá-los. O caminho, segundo ele, não é eliminar o hábito, mas trocar a rotina.",
+ l:[{t:"O ciclo do hábito",x:"Primeiro vem uma deixa (um horário, um lugar, uma emoção), depois a rotina (o comportamento) e por fim a recompensa (o prazer ou alívio). Com o tempo, o cérebro passa a desejar a recompensa assim que percebe a deixa."},
+  {t:"Mantenha a deixa e a recompensa, troque a rotina",x:"Se toda tarde você belisca doce por tédio, a deixa é o tédio e a recompensa é a pausa. Troque a rotina por uma caminhada curta ou uma conversa: a mesma deixa, uma recompensa parecida, um hábito melhor."},
+  {t:"O desejo move o hábito",x:"O que mantém um hábito é a antecipação da recompensa. Por isso vale criar um desejo pelo bom hábito, como a sensação boa depois do exercício ou de ver as contas em dia."},
+  {t:"Hábitos angulares",x:"Alguns hábitos puxam outros. Quem começa a se exercitar costuma comer melhor e dormir melhor. Quem anota os gastos começa a planejar mais. Escolha um hábito que desencadeie vários."},
+  {t:"Acreditar que é possível",x:"Mudanças duram mais quando a pessoa acredita que consegue, e isso costuma vir de um grupo. Ter pessoas junto, como uma equipe, aumenta muito a chance de manter o novo hábito."}],
+ ap:{d:"Escolha um hábito angular. Anotar os gastos todo dia é um ótimo começo e puxa o planejamento junto.",go:"fin",b:"Anotar um gasto"},
+ q:[{p:"Quais são as três partes do ciclo do hábito?",o:["Deixa, rotina e recompensa","Meta, plano e prêmio","Motivação, força e disciplina"],c:0,e:"Deixa → rotina → recompensa."},
+  {p:"Qual é a regra de ouro para mudar um hábito?",o:["Eliminar a deixa","Manter deixa e recompensa e trocar a rotina","Usar só força de vontade"],c:1,e:"Troque o comportamento do meio."},
+  {p:"O que é um hábito angular?",o:["Um hábito difícil","Um hábito que puxa outros bons hábitos","Um hábito de fim de semana"],c:1,e:"Ele desencadeia outras mudanças."}]},
+{id:"essencialismo",t:"Essencialismo",a:"Greg McKeown",y:2014,cat:"foco",e:"🎯",c:"#5A6B7A",
+ f:"Menos, porém melhor: faça só o essencial e diga não ao resto.",
+ s:"O livro é um convite a parar de tentar fazer tudo e escolher com cuidado onde colocar tempo e energia. Quem não escolhe as próprias prioridades acaba vivendo as prioridades dos outros.",
+ l:[{t:"Você pode fazer qualquer coisa, mas não tudo",x:"Tentar abraçar tudo espalha a energia em mil direções e nada avança de verdade. O essencialista aceita que precisa escolher e que toda escolha tem um custo."},
+  {t:"Explore antes de decidir",x:"Reserve tempo para pensar, observar e perguntar o que realmente importa. Pausas e espaço para refletir não são perda de tempo; são o que permite escolher bem."},
+  {t:"Elimine com coragem",x:"Se a resposta não é um claro \"sim\", então é \"não\". Dizer não com educação, sem culpa, libera espaço para o que importa. Também vale cortar compromissos antigos que já não fazem sentido."},
+  {t:"Crie uma rotina que facilite",x:"Em vez de depender de força de vontade, monte rotinas e margens de tempo para o essencial acontecer quase sozinho. Coloque folga nos prazos, porque tudo costuma levar mais tempo que o previsto."},
+  {t:"Proteja o que importa",x:"Sono, descanso e tempo com quem você ama são essenciais, não luxo. Cuidar de si é o que mantém a capacidade de fazer bem as coisas importantes."}],
+ ap:{d:"Escolha as três tarefas que mais importam hoje na Agenda e use o modo foco para fazer uma de cada vez.",go:"agenda",b:"Abrir a Agenda"},
+ q:[{p:"Qual é o lema do essencialismo?",o:["Mais e mais rápido","Menos, porém melhor","Fazer tudo sozinho"],c:1,e:"Escolher o essencial e fazê-lo bem."},
+  {p:"Se a resposta não é um claro \"sim\"…",o:["Então é \"não\"","Então é \"talvez\"","Peça mais prazo"],c:0,e:"Corte o que não é claramente importante."},
+  {p:"Para o livro, sono e descanso são…",o:["Luxo","Essenciais","Perda de tempo"],c:1,e:"Eles sustentam tudo o que você faz."}]},
+{id:"mindset",t:"Mindset",a:"Carol S. Dweck",y:2006,cat:"mente",e:"🌱",c:"#3F9A5A",
+ f:"Quem acredita que pode aprender e melhorar vai mais longe do que quem acha que já nasceu pronto.",
+ s:"A psicóloga apresenta duas formas de enxergar as próprias capacidades: a mentalidade fixa e a mentalidade de crescimento. A forma como pensamos sobre talento muda como lidamos com desafios, erros e críticas.",
+ l:[{t:"Mentalidade fixa e de crescimento",x:"Na mentalidade fixa, inteligência e talento são vistos como algo que se tem ou não tem. Na de crescimento, são vistos como algo que se desenvolve com esforço e prática. A mesma pessoa pode ter as duas em áreas diferentes da vida."},
+  {t:"Erro é parte do aprendizado",x:"Para quem tem mentalidade fixa, errar é prova de incapacidade, então evita desafios. Para quem tem mentalidade de crescimento, errar é informação para melhorar."},
+  {t:"Elogie o esforço, não o talento",x:"Dizer \"você é inteligente\" ensina a evitar riscos para não perder o rótulo. Elogiar a estratégia e a dedicação (\"você se esforçou e encontrou um jeito\") incentiva a continuar tentando."},
+  {t:"O poder do \"ainda\"",x:"\"Não sei fazer isso\" vira \"ainda não sei fazer isso\". A palavra pequena muda a sensação de beco sem saída para a de caminho em andamento."},
+  {t:"Dá para mudar a mentalidade",x:"Perceber quando a voz da mentalidade fixa aparece (\"não sou bom com dinheiro\") e responder com a de crescimento (\"posso aprender a organizar\") é o começo da mudança."}],
+ ap:{d:"Troque o \"não sou bom com dinheiro\" por \"estou aprendendo\": faça o curso grátis de 7 dias nos Estudos.",go:"curso",b:"Fazer o curso grátis"},
+ q:[{p:"Na mentalidade de crescimento, talento é…",o:["Algo fixo de nascença","Algo que se desenvolve com prática","Questão de sorte"],c:1,e:"Habilidades se desenvolvem."},
+  {p:"Que tipo de elogio o livro recomenda?",o:["Ao talento","Ao esforço e à estratégia","À aparência"],c:1,e:"Elogiar o processo incentiva a persistir."},
+  {p:"Qual palavra muda \"não sei\" para algo em andamento?",o:["Nunca","Ainda","Talvez"],c:1,e:"\"Ainda não sei\"."}]},
+{id:"mentemilionaria",t:"Os Segredos da Mente Milionária",a:"T. Harv Eker",y:2005,cat:"dinheiro",e:"💭",c:"#B0466E",
+ f:"Os seus resultados com dinheiro refletem as crenças que você aprendeu sobre ele.",
+ s:"O autor defende que cada pessoa tem um \"modelo de dinheiro\" formado na infância, pelo que ouviu e viu em casa, e que esse modelo guia as decisões sem a gente perceber. Mudar os resultados passaria por rever essas crenças.",
+ l:[{t:"Você tem um modelo de dinheiro",x:"Frases ouvidas em casa, como \"dinheiro não traz felicidade\" ou \"rico é desonesto\", ficam gravadas e influenciam como você ganha, gasta e guarda. Identificar essas frases é o primeiro passo para decidir se ainda quer segui-las."},
+  {t:"Assuma a responsabilidade",x:"Culpar a economia, o chefe ou a família tira o poder de mudar. Assumir a responsabilidade pelos próprios resultados devolve o controle, mesmo quando nem tudo depende de você."},
+  {t:"Administre bem o que já tem",x:"Quem não cuida de pouco dificilmente cuida de muito. Organizar o dinheiro atual, por menor que seja, é o treino para lidar com mais no futuro."},
+  {t:"Divida o dinheiro em potes",x:"O livro sugere separar a renda em potes com destinos fixos, como necessidades, liberdade financeira, educação, diversão, reserva de longo prazo e doação. Cada real ganha uma função."},
+  {t:"Foque nas oportunidades",x:"Em vez de focar só nos obstáculos, procure oportunidades e aja mesmo com medo. Um cuidado: o livro tem um tom motivacional forte, então combine as ideias com números e planejamento reais."}],
+ ap:{d:"Use os cofrinhos como potes: um para a reserva, um para estudar, um para diversão. Cada renda já cai com destino.",go:"cofrinho",b:"Criar meus potes"},
+ q:[{p:"De onde vem o \"modelo de dinheiro\"?",o:["Do salário atual","Das crenças aprendidas, muitas na infância","Do banco"],c:1,e:"Do que você ouviu e viu em casa."},
+  {p:"Por que administrar bem o pouco que tem?",o:["Porque é treino para lidar com mais","Para impressionar","Não importa"],c:0,e:"Cuidar de pouco prepara para muito."},
+  {p:"O que é a técnica dos potes?",o:["Guardar moedas em casa","Dividir a renda em destinos fixos","Investir em cerâmica"],c:1,e:"Cada parte da renda tem uma função."}]},
+{id:"unicacoisa",t:"A Única Coisa",a:"Gary Keller e Jay Papasan",y:2013,cat:"foco",e:"1️⃣",c:"#E0712C",
+ f:"Descubra a coisa que, feita agora, torna todo o resto mais fácil ou desnecessário.",
+ s:"Os autores defendem que resultados extraordinários vêm de estreitar o foco ao máximo. Em vez de listas enormes, a pergunta certa ajuda a descobrir onde colocar energia.",
+ l:[{t:"A pergunta foco",x:"\"Qual é a única coisa que eu posso fazer agora que vai tornar todo o resto mais fácil ou desnecessário?\" Fazer essa pergunta para o dia, a semana e a vida ajuda a separar o importante do urgente."},
+  {t:"Efeito dominó",x:"Uma peça pequena derruba outra um pouco maior, que derruba outra maior ainda. Escolher a primeira peça certa e derrubá-la todo dia cria um efeito em cadeia."},
+  {t:"Multitarefa é um mito",x:"Fazer várias coisas ao mesmo tempo, na prática, é alternar rápido entre elas, e cada troca custa atenção. Uma coisa de cada vez rende mais e cansa menos."},
+  {t:"Bloqueie tempo na agenda",x:"Reserve um horário fixo, de preferência cedo, só para a sua única coisa, e proteja esse bloco como um compromisso importante."},
+  {t:"Equilíbrio não é dividir igual",x:"Em alguns períodos, uma área pede mais atenção. O segredo é não abandonar as outras por tempo demais e voltar a elas antes que desandem."}],
+ ap:{d:"Na Agenda, marque um bloco fixo amanhã cedo para a sua única coisa e use o modo foco nesse horário.",go:"agenda",b:"Abrir a Agenda"},
+ q:[{p:"Qual é a pergunta foco do livro?",o:["O que é mais fácil agora?","Qual é a única coisa que torna o resto mais fácil ou desnecessário?","Quem pode fazer por mim?"],c:1,e:"Ela aponta a primeira peça do dominó."},
+  {p:"O que o livro diz sobre multitarefa?",o:["É o segredo da produtividade","É um mito: alternar custa atenção","Só funciona de manhã"],c:1,e:"Uma coisa de cada vez rende mais."},
+  {p:"Como proteger a sua única coisa?",o:["Fazer quando sobrar tempo","Bloquear um horário fixo na agenda","Delegar sempre"],c:1,e:"Trate como compromisso."}]},
+{id:"porque",t:"Comece pelo Porquê",a:"Simon Sinek",y:2009,cat:"mente",e:"❓",c:"#2D8FB8",
+ f:"As pessoas se movem pelo porquê, não pelo quê; saber o seu motivo dá direção.",
+ s:"O autor observa que líderes e empresas que inspiram explicam primeiro por que fazem o que fazem, depois como e só então o quê. O mesmo vale para a vida pessoal: um motivo claro sustenta o esforço.",
+ l:[{t:"O círculo dourado",x:"Imagine três círculos: no centro, o porquê (propósito); no meio, o como (o jeito de fazer); por fora, o quê (o que se faz). A maioria comunica de fora para dentro. Quem inspira começa pelo centro."},
+  {t:"Pessoas compram o porquê",x:"Ninguém se apaixona por uma lista de características; as pessoas se conectam com aquilo em que acreditam. Por isso marcas e líderes com propósito claro criam seguidores fiéis."},
+  {t:"Motivação de dentro dura mais",x:"Promoções e pressão funcionam por pouco tempo. Um motivo pessoal forte faz a pessoa continuar mesmo quando fica difícil."},
+  {t:"Clareza, disciplina e coerência",x:"Saber o porquê não basta: é preciso disciplina no como e coerência no quê. Quando o que você faz combina com o que você diz acreditar, as pessoas confiam."},
+  {t:"Descubra o seu porquê",x:"Olhe para momentos em que você se sentiu realizado e pergunte o que eles têm em comum. Ali costuma estar o seu motivo. Escrever esse porquê ajuda a voltar a ele nos dias difíceis."}],
+ ap:{d:"Escreva no Prumo o seu motivo (\"juntar para viajar com a família\", \"sair das dívidas\"). Ele aparece no Início para lembrar por que você começou.",go:"home",b:"Ver meu motivo"},
+ q:[{p:"O que fica no centro do círculo dourado?",o:["O quê","O como","O porquê"],c:2,e:"O propósito vem primeiro."},
+  {p:"Por que a motivação de dentro dura mais?",o:["Porque depende de prêmios","Porque sustenta o esforço quando fica difícil","Porque é mais fácil"],c:1,e:"Um motivo pessoal mantém a pessoa firme."},
+  {p:"Como descobrir o seu porquê?",o:["Copiar o de alguém famoso","Olhar para momentos de realização e ver o que têm em comum","Esperar a inspiração"],c:1,e:"Padrões nos momentos que mais te realizaram."}]},
+{id:"milagremanha",t:"O Milagre da Manhã",a:"Hal Elrod",y:2012,cat:"habitos",e:"🌅",c:"#E8A21E",
+ f:"Como você começa o dia influencia o dia inteiro: reserve um tempo para você antes de tudo.",
+ s:"Depois de passar por um acidente grave e uma crise financeira, o autor criou uma rotina matinal curta para se desenvolver todos os dias. O livro mostra como montar a sua, mesmo com pouco tempo.",
+ l:[{t:"Acordar com propósito",x:"Em vez de acordar no susto e já pegar o celular, acorde com intenção. Ir para a cama pensando no que você quer fazer de manhã ajuda a levantar com mais vontade."},
+  {t:"Os seis hábitos (SAVERS)",x:"Silêncio (oração, meditação ou respiração), afirmações (lembrar quem você quer ser), visualização (imaginar o dia dando certo), exercício, leitura e escrita (um diário). Cada um pode levar só alguns minutos."},
+  {t:"Cabe em pouco tempo",x:"Não precisa de uma hora. Há versões de 6 minutos: um minuto para cada hábito. O importante é a constância, não a duração."},
+  {t:"Os primeiros dias são os mais difíceis",x:"Acordar mais cedo parece insuportável no começo, fica mais fácil depois e, em algumas semanas, vira parte de quem você é. Persistir na fase difícil é o que faz o hábito pegar."},
+  {t:"Desenvolvimento pessoal leva a resultados",x:"A lógica do livro é que, ao se desenvolver um pouco todo dia, você se torna capaz de alcançar resultados melhores em todas as áreas. Ajuste o horário à sua realidade: o que importa é ter um tempo seu."}],
+ ap:{d:"Monte sua manhã no Prumo: um minuto de oração ou silêncio, um copo de água e 10 minutos de leitura. Tudo conta para a sua sequência.",go:"prayer",b:"Começar pela pausa"},
+ q:[{p:"O que significa o S de SAVERS?",o:["Sono","Silêncio","Salário"],c:1,e:"Silêncio: oração, meditação ou respiração."},
+  {p:"Quanto tempo precisa ter o milagre da manhã?",o:["No mínimo 2 horas","Pode caber em 6 minutos","Exatamente 1 hora"],c:1,e:"Constância vale mais que duração."},
+  {p:"Como são os primeiros dias acordando mais cedo?",o:["Os mais difíceis","Os mais fáceis","Iguais aos outros"],c:0,e:"Depois fica mais fácil e vira hábito."}]},
+{id:"trabalhofocado",t:"Trabalho Focado",a:"Cal Newport",y:2016,cat:"foco",e:"🔕",c:"#4B4F8C",
+ f:"A capacidade de se concentrar sem distrações está ficando rara e, por isso, valiosa.",
+ s:"O autor diferencia o trabalho focado, que exige concentração profunda e gera valor, do trabalho raso, feito no meio de distrações. Com celular e notificações o tempo todo, aprender a focar virou uma vantagem.",
+ l:[{t:"Trabalho focado x trabalho raso",x:"Responder mensagens e e-mails é trabalho raso: necessário, mas fácil de copiar e pouco valioso. Estudar, criar e resolver problemas difíceis é trabalho focado. É ele que faz você crescer."},
+  {t:"Foco é um músculo",x:"Quem vive pulando de uma tela para outra perde a capacidade de se concentrar. A boa notícia é que ela volta com treino: blocos curtos de foco total, aumentando aos poucos."},
+  {t:"Monte rituais",x:"Defina onde, quando e por quanto tempo você vai focar, e o que fica de fora (celular longe, notificações desligadas). Rituais tiram a decisão do caminho."},
+  {t:"Aceite o tédio",x:"Se a cada segundo livre você pega o celular, o cérebro desaprende a ficar com uma coisa só. Ficar um pouco entediado na fila treina a atenção."},
+  {t:"Use as redes com intenção",x:"Mantenha só as ferramentas que trazem benefício claro para o que você valoriza. O resto pode sair ou ter horário marcado."}],
+ ap:{d:"Use o modo foco dos Estudos com o celular longe: comece com 25 minutos e veja o tempo somar.",go:"study",b:"Abrir o modo foco"},
+ q:[{p:"Qual é exemplo de trabalho raso?",o:["Estudar um assunto difícil","Responder mensagens","Escrever um projeto"],c:1,e:"É necessário, mas fácil e pouco valioso."},
+  {p:"Como recuperar a capacidade de foco?",o:["Treinando com blocos de foco total","Usando mais telas","Fazendo várias coisas ao mesmo tempo"],c:0,e:"Foco é um músculo."},
+  {p:"Por que aceitar o tédio?",o:["Porque treina a atenção","Porque é divertido","Para dormir melhor"],c:0,e:"Pegar o celular a cada segundo enfraquece o foco."}]}];
+const RES_CATS=[["todos","Todos"],["dinheiro","💰 Dinheiro"],["habitos","🔁 Hábitos"],["foco","🎯 Foco"],["mente","🌱 Mente"]];
+
+/* ---------- Estudos › Resumos ----------
+   Livros em 5 minutos: lista com filtros, leitura com lições, ouvir com a voz do celular, quiz e "como aplicar no Prumo".
+   Ao concluir, registra o tempo de leitura nos Estudos (tipo livro). Progresso em S.study.res = {id:{done,quiz}}. */
+const RS={cat:"todos",open:null,quiz:{},speaking:false};
+const resWords=r=>[r.f,r.s,...r.l.map(x=>x.t+" "+x.x),r.ap.d].join(" ").split(/\s+/).length;
+const resMin=r=>Math.max(5,Math.round(resWords(r)/150));
+const resMine=()=>{S.study.res=S.study.res||{};return S.study.res};
+function resCover(r,big){const w=big?120:64,h=big?168:90;return `<div style="width:${w}px;height:${h}px;flex:none;border-radius:${big?12:8}px;background:linear-gradient(160deg,${r.c},color-mix(in srgb,${r.c} 60%,#1b1020));color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:${big?12:7}px;box-shadow:0 4px 12px rgba(0,0,0,.18)"><span style="font-size:${big?30:20}px;line-height:1">${r.e}</span><b style="font-size:${big?13:9}px;line-height:1.15;font-family:var(--f-display)">${esc(r.t)}</b></div>`}
+function resList(){const M=resMine();const L=RESUMOS.filter(r=>RS.cat==="todos"||r.cat===RS.cat);const done=RESUMOS.filter(r=>M[r.id]&&M[r.id].done).length;
+ return `<div class="stack" style="gap:12px"><div class="card row" style="gap:12px;align-items:center;background:linear-gradient(135deg,#EFE7FF,#FFF4EE);color:#2B1E24;border:0"><span style="font-size:34px">📖</span><div class="stack-s" style="gap:2px"><b>Livros em 5 minutos</b><span class="small" style="color:#6E5A64">As ideias principais de livros que mudam a forma de lidar com dinheiro, hábitos e foco. Leia ou ouça.</span>${done?`<span class="tiny" style="color:#6E5A64">Você já concluiu ${done} de ${RESUMOS.length}.</span>`:""}</div></div>
+ <div class="chips" style="flex-wrap:wrap">${RES_CATS.map(([k,n])=>`<button class="chip ${RS.cat===k?"on":""}" data-act="resCat" data-v="${k}">${n}</button>`).join("")}</div>
+ <div class="stack" style="gap:10px">${L.map(r=>{const m=M[r.id]||{};return `<button class="card row" data-act="resOpen" data-v="${r.id}" style="gap:12px;text-align:left;width:100%;align-items:center">${resCover(r)}<div class="grow stack-s" style="gap:3px;min-width:0"><b>${esc(r.t)}</b><span class="tiny muted">${esc(r.a)} · ${resMin(r)} min</span><span class="small" style="line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(r.f)}</span>${m.done?`<span class="tiny" style="color:var(--good);font-weight:700">✓ Concluído</span>`:""}</div></button>`}).join("")}</div>
+ <p class="tiny muted" style="margin:0;text-align:center;line-height:1.5">Resumos escritos pela equipe do Prumo com as ideias principais de cada livro. Para se aprofundar, leia a obra completa.</p></div>`}
+function resRead(r){const M=resMine();const m=M[r.id]||{};const qa=RS.quiz[r.id]||{};const allQ=r.q.every((_,i)=>qa[i]!=null);const ok=r.q.filter((q,i)=>qa[i]===q.c).length;
+ return `<div class="stack" style="gap:14px"><button class="btn ghost sm" data-act="resBack" style="align-self:flex-start">‹ Resumos</button>
+ <div class="row" style="gap:14px;align-items:flex-end">${resCover(r,true)}<div class="stack-s" style="gap:4px"><h2 style="margin:0;line-height:1.2">${esc(r.t)}</h2><span class="small muted">${esc(r.a)} · ${r.y}</span><span class="tiny muted">⏱️ ${resMin(r)} min de leitura</span></div></div>
+ <div class="row" style="gap:8px"><button class="btn line sm" data-act="resListen" data-v="${r.id}">${RS.speaking===r.id?"⏹ Parar":"🎧 Ouvir o resumo"}</button>${S.study.books&&vals(S.study.books).some(b=>b.title===r.t)?"":`<button class="btn ghost sm" data-act="resWant" data-v="${r.id}">+ Quero ler o livro</button>`}</div>
+ <div class="card" style="border-left:5px solid ${r.c}"><span class="tiny" style="font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${r.c}">Em uma frase</span><p style="margin:6px 0 0;font-weight:600;line-height:1.45">${esc(r.f)}</p></div>
+ <div class="stack-s" style="gap:4px"><b>Sobre o livro</b><p class="small" style="margin:0;line-height:1.6">${esc(r.s)}</p></div>
+ ${r.l.map((x,i)=>`<div class="card stack-s" style="gap:6px"><div class="row" style="gap:10px;align-items:center"><span style="width:28px;height:28px;border-radius:50%;background:${r.c};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">${i+1}</span><b style="line-height:1.3">${esc(x.t)}</b></div><p class="small" style="margin:0;line-height:1.6">${esc(x.x)}</p></div>`).join("")}
+ <div class="card stack-s" style="gap:8px;background:var(--pig-soft);border:1.5px solid var(--pig)"><b>🐷 Como aplicar no Prumo</b><span class="small" style="line-height:1.5">${esc(r.ap.d)}</span><button class="btn sm" data-act="resGo" data-v="${r.ap.go}" style="align-self:flex-start">${esc(r.ap.b)}</button></div>
+ <div class="stack" style="gap:10px"><b>Teste o que ficou</b>${r.q.map((q,i)=>{const a=qa[i];return `<div class="card stack-s" style="gap:8px"><span class="small" style="font-weight:600">${i+1}. ${esc(q.p)}</span>${q.o.map((o,j)=>{const st=a==null?"":j===q.c?"border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)":j===a?"border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)":"opacity:.6";return `<button class="btn line sm block" data-act="resAns" data-v="${r.id}|${i}|${j}" ${a!=null?"disabled":""} style="justify-content:flex-start;text-align:left;${st}">${esc(o)}</button>`}).join("")}${a!=null?`<span class="tiny" style="line-height:1.4">${a===q.c?"✅":"💡"} ${esc(q.e)}</span>`:""}</div>`}).join("")}
+ ${allQ?`<div class="banner ${ok===r.q.length?"good":"info"}"><span>Você acertou ${ok} de ${r.q.length}.${ok===r.q.length?" Mandou bem! 🎉":""}</span></div>`:""}</div>
+ ${m.done?`<div class="banner good"><span>✓ Você concluiu este resumo em ${ddmm(m.done)}.</span></div>`:`<button class="btn block" data-act="resDone" data-v="${r.id}">Concluí a leitura (+${resMin(r)} min nos Estudos)</button>`}
+ ${(()=>{const nx=RESUMOS.filter(x=>x.id!==r.id&&!(M[x.id]&&M[x.id].done));const n=nx.find(x=>x.cat===r.cat)||nx[0];return n?`<button class="card row" data-act="resOpen" data-v="${n.id}" style="gap:12px;text-align:left;width:100%;align-items:center">${resCover(n)}<div class="stack-s" style="gap:2px"><span class="tiny muted">Próximo resumo</span><b>${esc(n.t)}</b><span class="tiny muted">${esc(n.a)}</span></div></button>`:""})()}</div>`}
+function resView(){const r=RS.open&&RESUMOS.find(x=>x.id===RS.open);return r?resRead(r):resList()}
+A.resCat=el=>{RS.cat=el.dataset.v;render()};
+A.resOpen=el=>{RS.open=el.dataset.v;resStop();try{trackOnce("resumo:abriu:"+RS.open)}catch(e){}render();window.scrollTo(0,0)};
+A.resBack=()=>{RS.open=null;resStop();render();window.scrollTo(0,0)};
+A.resAns=el=>{const [id,i,j]=el.dataset.v.split("|");RS.quiz[id]=RS.quiz[id]||{};RS.quiz[id][+i]=+j;const r=RESUMOS.find(x=>x.id===id);if(r&&r.q.every((_,k)=>RS.quiz[id][k]!=null)){const m=resMine();m[id]=Object.assign({},m[id],{quiz:r.q.filter((q,k)=>RS.quiz[id][k]===q.c).length});commit()}else render()};
+A.resDone=el=>{const r=RESUMOS.find(x=>x.id===el.dataset.v);if(!r)return;const m=resMine();if(m[r.id]&&m[r.id].done)return;m[r.id]=Object.assign({},m[r.id],{done:today()});const id=rid();
+ S.study.logs[id]={id,date:today(),t:Date.now(),type:"livro",min:resMin(r),desc:`Resumo: ${r.t}`,src:"resumo"};markActive();commit();resStop();try{trackOnce("resumo:concluiu")}catch(e){}try{oinc()}catch(e){}toast(`📖 Resumo concluído! +${resMin(r)} min de leitura nos Estudos.`,4000)};
+A.resWant=el=>{const r=RESUMOS.find(x=>x.id===el.dataset.v);if(!r)return;const id=rid();S.study.books[id]={id,title:r.t,author:r.a,pages:0,page:0,status:"quero",added:today(),started:null,finished:null};commit();toast("Adicionado em Livros › Quero ler. 📚")};
+A.resGo=el=>{const g=el.dataset.v;resStop();window.scrollTo(0,0);
+ if(g==="curso"){UI.tab="study";UI.study="cursos";if(typeof CU!=="undefined"){CU.tab="prumo";CU.open=null}}
+ else if(g==="cofrinho"){UI.tab="fin";UI.fin="plano"}
+ else if(g==="fin"){UI.tab="fin";UI.fin="mes";UI.month=mkey()}
+ else if(g==="study"){UI.tab="study";UI.study="foco"}
+ else UI.tab=g;render()};
+/* ouvir com a voz do celular */
+function resStop(){if(RS.speaking){try{speechSynthesis.cancel()}catch(e){}RS.speaking=false}}
+A.resListen=el=>{const r=RESUMOS.find(x=>x.id===el.dataset.v);if(!r)return;if(RS.speaking){resStop();render();return}
+ if(!("speechSynthesis" in window)){toast("Seu aparelho não tem leitura em voz alta disponível.");return}
+ const parts=[`${r.t}, de ${r.a}.`,`Em uma frase: ${r.f}`,r.s,...r.l.map((x,i)=>`Lição ${i+1}: ${x.t}. ${x.x}`),`Como aplicar no Prumo: ${r.ap.d}`];
+ speechSynthesis.cancel();RS.speaking=r.id;let vv=null;try{vv=typeof alVoice==="function"?alVoice("pt"):null}catch(e){}
+ parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";if(vv)u.voice=vv;u.rate=1;if(i===parts.length-1)u.onend=()=>{if(RS.speaking===r.id){RS.speaking=false;render()}};speechSynthesis.speak(u)});
+ try{trackOnce("resumo:ouviu")}catch(e){}render()};
+/* aba nos Estudos (entre Livros e Podcasts) */
+{const _vs=viewStudy;viewStudy=function(){if(UI.study!=="resumos"){const h=_vs.apply(this,arguments);return h.replace(/(<button class="[^"]*" data-act="study" data-v="podcasts">)/,`<button class="" data-act="study" data-v="resumos">Resumos</button>$1`)}
+ UI.study="historico";let h=_vs.apply(this,arguments);UI.study="resumos";
+ h=h.replace(/<button class="on" data-act="study" data-v="historico">/,`<button class="" data-act="study" data-v="historico">`).replace(/(<button class="[^"]*" data-act="study" data-v="podcasts">)/,`<button class="on" data-act="study" data-v="resumos">Resumos</button>$1`);
+ const i=h.indexOf('<div class="subtabs">');const j=h.indexOf("</div>",i)+6;let body="";try{body=resView()}catch(e){console.warn(e);body=`<div class="card">Não deu para abrir os resumos agora.</div>`}return h.slice(0,j)+body+"</div>"}}
+{const _st=A.study;if(_st)A.study=function(el){if(el&&el.dataset&&el.dataset.v!=="resumos")resStop();return _st.apply(this,arguments)}}
 
 /* início */
 (function boot(){

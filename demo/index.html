@@ -8108,7 +8108,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.59";
+const PRUMO_V="2.60";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -8522,8 +8522,8 @@ function sqCelebrate(m){S.profile.sqDone=S.profile.sqDone||{};S.profile.sqDone[m
   <div class="stack-s" style="gap:4px"><h3 style="margin:0">${m.e} ${esc(m.n)}</h3><p class="small muted" style="margin:0;line-height:1.5">${esc(m.t)}</p></div>
   ${acc&&!S.pet.owned[acc.id]?`<button class="btn block" data-act="sqWear" data-v="${acc.id}">Vestir agora</button>`:`<button class="btn block" data-act="sqOk">Oba! 🐷</button>`}
   ${sqNext()?`<span class="tiny muted">Próximo prêmio: ${sqNext().e} ${esc(sqNext().n)} com ${sqNext().d} dias.</span>`:""}</div>`);
- try{if(S.profile.sounds!==false){stkOinc(1.1,2,.3);setTimeout(()=>stkTone([[523,0],[659,.1],[784,.2],[1047,.32]],"triangle",.3),650)}}catch(e){}
- try{pigSay("week",{force:true})}catch(e){}}
+ try{if(S.profile.oinc!==false)oinc()}catch(e){}
+ setTimeout(()=>{try{pigSay("week",{force:true})}catch(e){}},1300)}
 A.sqOk=()=>closeModal();
 A.sqWear=el=>{const a=ACCESSORIES.find(x=>x.id===el.dataset.v);closeModal();if(!a)return;UI.tab="home";render();setTimeout(()=>{try{wdGive(a,a.n+" conquistado!")}catch(e){S.pet.owned[a.id]=today();S.pet.equip[a.slot]=a.id;commit()}},350)};
 function sqCheck(){try{if(Store.demo&&!UI.sqTest)return;if(!S.profile||!S.profile.created||UI.needAuth)return;const b=sqBest();const done=S.profile.sqDone=S.profile.sqDone||{};
@@ -8738,7 +8738,7 @@ function cuCertModal(id,fresh){const c=cuC(id);const st=cuSt()[id]||{};const nm=
   <label class="field"><span>Nome no certificado</span><input id="cuName" value="${esc(nm)}" maxlength="80" placeholder="Seu nome completo"></label>
   <button class="btn block" data-act="cuIssue" data-v="${id}">${st.cert?"Ver certificado":"Gerar certificado"}</button>
   <span class="tiny muted">O certificado ganha um código que qualquer pessoa pode conferir em prumovidaemordem.com.br.</span></div>`);
- if(fresh)try{if(S.profile.sounds!==false){stkOinc(1.1,2,.3);setTimeout(()=>stkTone([[523,0],[659,.1],[784,.2],[1047,.32]],"triangle",.3),650)}}catch(e){}}
+ if(fresh)try{if(S.profile.oinc!==false)oinc()}catch(e){}}
 A.cuCert=el=>cuCertModal(el.dataset.v,false);
 A.cuIssue=async el=>{const id=el.dataset.v,c=cuC(id);const st=cuSt()[id]||{};const name=(($("#cuName")||{}).value||"").trim().replace(/\s+/g," ");
  if(name.length<3){toast("Escreva o seu nome completo.");return}

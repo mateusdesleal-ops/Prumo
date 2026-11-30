@@ -8118,7 +8118,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.85";
+const PRUMO_V="2.86";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10035,6 +10035,9 @@ const LP_FEAT=[
  {id:"fin",k:"R",t:"Seu dinheiro, sem planilha",img:"financas.jpg",img2:"previsao.jpg",
   d:"Anote um gasto em segundos e veja para onde o dinheiro vai, quanto ainda dá para gastar e o que vem pela frente.",
   l:["📸 <b>Foto do cupom ou PDF do comprovante</b>: o Prumo lê loja, valor, data e categoria, e separa o cupom por categoria","🎙️ <b>Falar para lançar</b>: diga “gastei 32 no Uber” e pronto","📲 <b>Apple Pay automático</b>: pagou com o celular ou o relógio, o gasto entra sozinho","🔮 <b>Previsão de 30 dias a 12 meses</b>: contas, faturas e salário juntos, com aviso se o saldo pode ficar negativo","💡 <b>O Prumo percebeu</b>: avisa quando uma categoria foge da sua média","⚙️ <b>Regras automáticas</b> de categoria e 🏷️ <b>etiquetas</b> para somar os gastos de um projeto","💳 <b>Cartões e parcelas</b>: cada compra na fatura certa, com o melhor dia de compra","🎯 <b>Limites por categoria</b> e <b>caçador de assinaturas</b> que acha o que se repete todo mês","🐷 <b>Cofrinhos</b> com modelos prontos (casa, bebê, viagem, reserva), plano de dívidas, “Posso comprar?” com o custo em horas de trabalho e destino do 13º","📈 <b>Carteira de investimentos</b> com cotação automática de ações, FIIs, ETFs e cripto","🏢 <b>Espaço da empresa</b> para MEI e CNPJ, separado do pessoal, com limite do MEI e lembrete do DAS","📊 Relatório em Excel e PDF e fechamento do mês para compartilhar","📥 Importa o extrato do banco (OFX ou CSV), sem pedir senha de banco"]},
+ {id:"whatsapp",k:"R",t:"Mande uma mensagem e pronto",img:"whatsapp.jpg",
+  d:"Ligue o seu WhatsApp ao Prumo e mande mensagens como se fosse para um amigo. Tudo entra no app sozinho.",
+  l:["💸 <b>Gastos e rendas</b>: “gastei 32 no Uber”, “recebi 500 de freela”","🏷️ <b>Categoria certa</b>: quando é óbvia, o Prumo já escolhe; quando não é, ele pergunta. Dá para escrever “#lazer” ou criar uma categoria nova pela conversa","✅ <b>Tarefas e compromissos</b>: “tarefa pagar o IPTU sexta”, “dentista amanhã 15h”","🛒 <b>Lista de compras</b> direto para a família, 🗒️ notas e 🐷 cofrinhos","❓ <b>Pergunte</b>: “quanto gastei com mercado?”, “fatura do Nubank”, “resumo”","↩️ Errou? Mande “desfazer”"]},
  {id:"agenda",k:"U",t:"Tempo e tarefas no lugar",img:"agenda.jpg",
   d:"Tire as coisas da cabeça e deixe o Prumo lembrar na hora certa.",
   l:["🗓️ <b>Meu dia</b>: compromissos, tarefas, remédios e contas do dia na ordem do horário","📅 Agenda, tarefas e projetos com lembretes no celular, com aviso quando dois horários batem","📝 <b>Notas e listas</b> com checklist, em pastas","⏱️ Modo foco para estudar ou trabalhar uma coisa de cada vez","🔒 Bloqueio de apps nos horários que você escolher (iPhone)","🔁 Remarque sem culpa o que ficou para trás"]},
@@ -10051,7 +10054,7 @@ const LP_FEAT=[
   d:"Um momento do dia para respirar, agradecer e lembrar por que você começou.",
   l:["🙏 Checklist diário de oração da sua tradição","🕊️ Orações para cada momento (ansiedade, gratidão, luto, decisões)","💗 Seu motivo sempre à vista na tela inicial"]}];
 const LP_CMP=[["💰","App de finanças","R$ 39,00/mês"],["✅","App de tarefas e agenda","R$ 24,90/mês"],["🏋️","App de treino em casa","R$ 14,90/mês"],["🧘","App de meditação","R$ 16,66/mês"],["📖","App de resumos de livros","R$ 59,90/mês"],["🙏","App de oração","R$ 20,83/mês"],["🔒","App de bloqueio de distrações","R$ 9,99/mês"]];
-const LP_ALL=["💰 Finanças do mês","💸 Pode gastar hoje","📸 Foto do cupom","📄 PDF do comprovante","🎙️ Gasto por voz","💳 Cartões e faturas","🧮 Parcelas","🔮 Próximos 30 dias","🎯 Limites por categoria","🔎 Caçador de assinaturas","🔁 Contas fixas","📉 Plano de dívidas","🛒 Posso comprar?","🐷 Cofrinhos","👧 Cofrinho dos filhos","🤝 Me devem","🎁 Destino do 13º","🏦 Contas e saldos","📈 Carteira com cotação automática","🏢 Espaço da empresa (MEI/CNPJ)","📥 Importar extrato","📊 Relatório Excel e PDF","📸 Fechamento do mês","🍕 Dividir a conta","💑 Finanças do casal","🧾 Orçamentos para clientes","🎉 Vaquinhas","📅 Agenda","☑️ Tarefas e projetos","🔔 Lembretes no celular","⏱️ Modo foco e timer","🔒 Bloqueio de apps","☔ Aviso de chuva","💧 Água","💊 Remédios","🏃 Exercícios","🔥 Treino guiado por voz","🧘 Meditação","🥗 Alimentação","⚖️ Peso","⌚ App Saúde do iPhone","📖 Resumos de livros","🎓 Cursos com certificado","📚 Leituras","🎧 Audiolivros","🎙️ Podcasts","🙏 Oração","💗 Seu motivo","🧭 Check-up PRUMO","🗓️ Resumo da semana","👥 Equipes","🏆 Desafios em grupo","📷 Mural da equipe","🔥 Sequência com prêmios","🐷 Porquinho com roupinhas","🖤 Modo Foco","✨ Figurinhas","📱 Widget do iPhone","🌙 Modo escuro","🧮 Calculadoras grátis","📈 Previsão de 12 meses","💡 Alertas personalizados","⚙️ Regras automáticas","🏷️ Etiquetas","⏱️ Compra em horas de trabalho","📝 Notas e listas","🗓️ Meu dia","⏰ Aviso de horário que bate","🎨 Cor de destaque","👨‍👩‍👧 Espaço da família","🛒 Lista de compras da família","🍲 Cardápio e receitas","🎂 Aniversários","🎒 Horários das crianças","📇 Contatos da família","📄 Documentos da família","📍 Cheguei em casa","📺 Tela da cozinha","📲 Apple Pay automático"];
+const LP_ALL=["💰 Finanças do mês","💸 Pode gastar hoje","📸 Foto do cupom","📄 PDF do comprovante","🎙️ Gasto por voz","💬 WhatsApp do Prumo","💳 Cartões e faturas","🧮 Parcelas","🔮 Próximos 30 dias","🎯 Limites por categoria","🔎 Caçador de assinaturas","🔁 Contas fixas","📉 Plano de dívidas","🛒 Posso comprar?","🐷 Cofrinhos","👧 Cofrinho dos filhos","🤝 Me devem","🎁 Destino do 13º","🏦 Contas e saldos","📈 Carteira com cotação automática","🏢 Espaço da empresa (MEI/CNPJ)","📥 Importar extrato","📊 Relatório Excel e PDF","📸 Fechamento do mês","🍕 Dividir a conta","💑 Finanças do casal","🧾 Orçamentos para clientes","🎉 Vaquinhas","📅 Agenda","☑️ Tarefas e projetos","🔔 Lembretes no celular","⏱️ Modo foco e timer","🔒 Bloqueio de apps","☔ Aviso de chuva","💧 Água","💊 Remédios","🏃 Exercícios","🔥 Treino guiado por voz","🧘 Meditação","🥗 Alimentação","⚖️ Peso","⌚ App Saúde do iPhone","📖 Resumos de livros","🎓 Cursos com certificado","📚 Leituras","🎧 Audiolivros","🎙️ Podcasts","🙏 Oração","💗 Seu motivo","🧭 Check-up PRUMO","🗓️ Resumo da semana","👥 Equipes","🏆 Desafios em grupo","📷 Mural da equipe","🔥 Sequência com prêmios","🐷 Porquinho com roupinhas","🖤 Modo Foco","✨ Figurinhas","📱 Widget do iPhone","🌙 Modo escuro","🧮 Calculadoras grátis","📈 Previsão de 12 meses","💡 Alertas personalizados","⚙️ Regras automáticas","🏷️ Etiquetas","⏱️ Compra em horas de trabalho","📝 Notas e listas","🗓️ Meu dia","⏰ Aviso de horário que bate","🎨 Cor de destaque","👨‍👩‍👧 Espaço da família","🛒 Lista de compras da família","🍲 Cardápio e receitas","🎂 Aniversários","🎒 Horários das crianças","📇 Contatos da família","📄 Documentos da família","📍 Cheguei em casa","📺 Tela da cozinha","📲 Apple Pay automático"];
 const LP_FAQ=[
  ["Quanto custa o Prumo?","Você testa tudo grátis por 7 dias. Depois, o Prumo custa R$ 9,90 por mês ou R$ 79,90 por ano. Se não gostar, é só cancelar antes do fim do teste e você não paga nada."],
  ["Preciso conectar minha conta do banco?","Não. Você anota pelo app (digitando, falando ou com a foto do comprovante) ou importa o extrato do banco em OFX ou CSV. O Prumo nunca pede a senha do seu banco."],
@@ -10579,27 +10582,48 @@ const AP_GEN=new Set(["cartao","card","visa","master","mastercard","elo","credit
 function apCard(name){const w=apNorm(name).split(/\s+/).filter(x=>x.length>=3&&!AP_GEN.has(x));if(!w.length)return null;try{return cardsList().find(c=>{const cn=apNorm(c.name);return w.some(x=>cn.includes(x))})||null}catch(e){return null}}
 function apLocalDate(iso){try{const d=new Date(iso);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}catch(e){return today()}}
 /* lança uma compra usando o próprio formulário de gasto (mesmas regras de cartão, fatura e avisos) */
-function apAdd(id,x){const m=document.getElementById("modal");if(m&&m.innerHTML.trim())return false;
+function apAdd(id,x){if(x.k&&AP_K[x.k]){try{return AP_K[x.k](x)}catch(e){console.warn("apAdd "+x.k,e);return {skip:true}}}
+ const m=document.getElementById("modal");if(m&&m.innerHTML.trim())return false;
  if(x.k==="renda")return apAddIncome(x);
  const desc=(x.loja||"Compra com Apple Pay").replace(/\s+/g," ").trim();const card=apCard(x.cartao);
  try{expenseForm();const set=(i,val)=>{const e=document.getElementById(i);if(e){e.value=val;e.dispatchEvent(new Event("input"))}};
   set("f_v",String(x.v).replace(".",","));set("f_desc",desc);set("f_date",apLocalDate(x.at));
-  const cat=guessCat(desc);const cb=document.querySelector(`#modal [data-act="pickCat"][data-v="${cat}"]`);if(cb)cb.click();
+  /* categoria escolhida no WhatsApp (se existir no app); senão, o palpite de sempre */
+  const xc=x.cat&&document.querySelector(`#modal [data-act="pickCat"][data-v="${x.cat}"]`);const cat=xc?x.cat:guessCat(desc);const cb=xc||document.querySelector(`#modal [data-act="pickCat"][data-v="${cat}"]`);if(cb)cb.click();
   if(card){const pb=document.querySelector(`#modal [data-act="pickPay"][data-v="${card.id}"]`);if(pb)pb.click()}
   const sb2=document.querySelector('#modal [data-act="saveExpense"]');if(!sb2){closeModal();return false}
   const ts=window.toast;window.toast=()=>{};try{sb2.click()}finally{window.toast=ts}
   if(document.getElementById("f_v")){closeModal();return false}
-  return {desc,v:x.v,cat,card,src:x.src}}catch(e){console.warn("apAdd",e);try{closeModal()}catch(_){}return false}}
+  return {desc,v:x.v,cat,card,src:x.src,label:`${desc} ${brl(x.v)} lançado em ${(CAT[cat]||CAT.outros).n}${card?" no "+card.name:""}`}}catch(e){console.warn("apAdd",e);try{closeModal()}catch(_){}return false}}
 /* renda vinda do WhatsApp */
 function apAddIncome(x){const desc=(x.loja||"Renda").replace(/\s+/g," ").trim();
  try{incomeForm(null,mkey());const set=(i,val)=>{const e=document.getElementById(i);if(e){e.value=val;e.dispatchEvent(new Event("input"))}};set("f_v",String(x.v).replace(".",","));set("f_desc",desc);set("f_date",apLocalDate(x.at));
   const sb2=document.querySelector('#modal [data-act="saveIncome"]');if(!sb2){closeModal();return false}const ts=window.toast;window.toast=()=>{};try{sb2.click()}finally{window.toast=ts}
-  if(document.getElementById("f_v")){closeModal();return false}return {desc,v:x.v,cat:"renda",card:null,renda:true,src:x.src}}catch(e){console.warn("apAddIncome",e);try{closeModal()}catch(_){}return false}}
-async function apRun(items){if(AP.run||TEAM||!apOn())return;const ids=Object.keys(items||{}).filter(k=>items[k]&&+items[k].v>0&&!AP.seen[k]).sort();if(!ids.length)return;AP.run=true;const done=[];
- try{for(const id of ids){if(AP.seen[id])continue;const r=apAdd(id,items[id]);if(!r)break;AP.seen[id]=1;delete AP.q[id];done.push(r);try{await Store.db.doc(apPath()).update({items:{[id]:null}})}catch(e){}}}finally{AP.run=false}
+  if(document.getElementById("f_v")){closeModal();return false}return {desc,v:x.v,cat:"renda",card:null,renda:true,src:x.src,label:`${desc} ${brl(x.v)} lançado nas rendas`}}catch(e){console.warn("apAddIncome",e);try{closeModal()}catch(_){}return false}}
+/* outros tipos que chegam pelo WhatsApp: tarefa, compromisso, nota, lista de compras e cofrinho (dados pessoais) */
+const AP_K={
+ tarefa:x=>{const title=String(x.title||"Tarefa").slice(0,120);const id=rid();if(!S.tasks||!S.tasks.items)S.tasks={...(S.tasks||{}),items:{}};
+  S.tasks.items[id]={id,title,kind:TASK_KINDS[x.kind]?x.kind:"pessoal",prio:"media",date:x.date||null,time:x.time||"",remind:0,cal:true,place:"",value:+x.value>0?+x.value:null,notes:"",subs:[],help:[],repeat:"",who:"",by:ME.uid,status:"todo",created:Date.now(),doneAt:null,resched:0,reschedLog:[]};
+  commit();try{trackOnce("wa:tarefa")}catch(e){}return {src:x.src,label:`tarefa “${title}” criada`,other:true}},
+ evento:x=>{const title=String(x.title||"Compromisso").slice(0,120);const id=rid();S.agenda.events[id]={id,title,date:x.date||today(),time:x.time||"",remind:x.time?30:0,repeat:"none",place:"",notes:""};
+  commit();try{trackOnce("wa:evento")}catch(e){}return {src:x.src,label:`“${title}” na agenda`,other:true}},
+ nota:x=>{const id=rid();const title=String(x.title||"").slice(0,120);notesS().items[id]={id,title,body:String(x.body||""),kind:"nota",items:[],folder:"",pin:false,upd:Date.now(),created:today()};
+  commit();try{trackOnce("wa:nota")}catch(e){}return {src:x.src,label:`nota “${title||"sem título"}” salva`,other:true}},
+ compra:x=>{const its=(x.items||[]).map(t=>String(t).trim()).filter(Boolean);const N=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g,"").trim();
+  let nt=Object.values(notesS().items).find(n=>n&&n.kind==="lista"&&N(n.title)==="lista de compras");
+  if(!nt){const id=rid();nt=notesS().items[id]={id,title:"Lista de compras",body:"",kind:"lista",items:[],folder:"",pin:true,upd:Date.now(),created:today()}}
+  nt.items=nt.items||[];let n=0;its.forEach(t=>{if(!nt.items.some(i=>!i.d&&N(i.t)===N(t))){nt.items.push({t,d:false});n++}});nt.upd=Date.now();
+  commit();try{trackOnce("wa:compras")}catch(e){}return {src:x.src,label:n?`${n} ${n===1?"item":"itens"} na lista de compras`:"os itens já estavam na lista de compras",other:true}},
+ cofre:x=>{const d=(typeof dreamsList==="function"?dreamsList():[]).find(z=>z.id===x.dr);const val=+x.v;if(!d||!(val>0))return {skip:true};
+  const id=rid(),date=apLocalDate(x.at);finPatch(mid(mkey(date)),{expenses:{[id]:{v:val,desc:`Cofrinho: ${d.name}`,cat:"sonho",date,dr:d.id,by:ME.uid,t:Date.now(),added:date}}});markActive();saveApp();render();
+  try{trackOnce("wa:cofrinho")}catch(e){}return {src:x.src,label:`${brl(val)} no cofrinho ${d.name}`,other:true}},
+};
+async function apRun(items){if(AP.run||TEAM||!apOn())return;const ids=Object.keys(items||{}).filter(k=>items[k]&&(+items[k].v>0||AP_K[items[k].k])&&!AP.seen[k]).sort();if(!ids.length)return;AP.run=true;const done=[];
+ try{for(const id of ids){if(AP.seen[id])continue;const r=apAdd(id,items[id]);if(!r)break;AP.seen[id]=1;delete AP.q[id];if(!r.skip)done.push(r);try{await Store.db.doc(apPath()).update({items:{[id]:null}})}catch(e){}}}finally{AP.run=false}
  if(done.length){try{trackOnce("applepay:lancou")}catch(e){}render();
   const src=done.every(d=>d.src==="wa")?"WhatsApp":done.some(d=>d.src==="wa")?"WhatsApp e Apple Pay":"Apple Pay";const ic=src==="Apple Pay"?"📲":"💬";
-  toast(done.length===1?`${ic} ${src}: ${done[0].desc} ${brl(done[0].v)} lançado${done[0].renda?" nas rendas":` em ${(CAT[done[0].cat]||CAT.outros).n}`}${done[0].card?" no "+done[0].card.name:""}.`:`${ic} ${done.length} lançamentos do ${src} entraram. Confira em Finanças.`,5000)}}
+  const allMoney=done.every(d=>!d.other);
+  toast(done.length===1?`${ic} ${src}: ${done[0].label}.`:`${ic} ${done.length} ${allMoney?"lançamentos":"itens"} do ${src} entraram.${allMoney?" Confira em Finanças.":""}`,5000)}}
 function apWatch(){if(AP.unsub||!apOn())return;try{AP.unsub=Store.db.doc(apPath()).onSnapshot(s=>{try{const d=s&&s.exists?s.data():(s&&s.data&&s.data())||null;AP.q=Object.assign({},(d&&d.items)||{});apRun(AP.q)}catch(e){}})}catch(e){}}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(apOn()&&S.profile&&S.profile.created){apWatch();if(!TEAM&&AP.q&&Object.keys(AP.q).length&&!AP.run)setTimeout(()=>apRun(AP.q),400)}}catch(e){}return x}}
 /* tela de configuração */
@@ -10929,10 +10953,10 @@ function waWatch(){if(WA.unsub||!waOn())return;try{WA.unsub=Store.db.doc(waPath(
 const waCode=()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";const a=new Uint32Array(6);crypto.getRandomValues(a);a.forEach(n=>s+=c[n%c.length]);return s};
 const waMask=p=>{const d=String(p||"").replace(/\D/g,"");return d?"•••• "+d.slice(-4):""};
 function waView(){const d=WA.d||{};if(d.linked&&d.phone)return `<div class="stack" style="gap:10px" id="wa_box"><div class="banner info"><span>✅ Conectado ao WhatsApp terminado em <b>${esc(waMask(d.phone))}</b>.</span></div>
- <p class="small" style="margin:0;line-height:1.5">Mande para o Prumo no WhatsApp:</p><div class="card flat small" style="padding:10px 12px;line-height:1.7">💸 “gastei 32 no Uber”<br>🛒 “mercado 154,90”<br>💳 “farmácia 40 no cartão Nubank”<br>💰 “recebi 500 de freela”<br>📊 “resumo”<br>↩️ “desfazer”</div>
+ <p class="small" style="margin:0;line-height:1.5">Mande para o Prumo no WhatsApp:</p><div class="card flat small" style="padding:10px 12px;line-height:1.7">💸 “gastei 32 no Uber”<br>🏷️ “pizza 60 #lazer” · “nova categoria Academia”<br>💳 “farmácia 40 no cartão Nubank”<br>💰 “recebi 500 de freela”<br>✅ “tarefa pagar o IPTU sexta”<br>📅 “dentista amanhã 15h”<br>🛒 “comprar leite, pão e café”<br>🗒️ “nota senha do wi-fi: 1234”<br>🐷 “guardei 100 na viagem”<br>❓ “quanto gastei com mercado?” · “fatura do Nubank”<br>📊 “resumo” · ↩️ “desfazer”</div>
  <a class="btn block" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener" style="text-decoration:none">Abrir o WhatsApp do Prumo</a><button class="btn ghost block" data-act="waOff">Desconectar este WhatsApp</button>
- <span class="tiny muted" style="line-height:1.5">O que você manda entra no app quando você abre o Prumo, com a categoria escolhida sozinha. Dá para editar como qualquer lançamento.</span></div>`;
- return `<div class="stack" style="gap:10px" id="wa_box"><p class="small" style="margin:0;line-height:1.5">Lance gastos e rendas mandando mensagem para o Prumo no WhatsApp, como se fosse para um amigo: “gastei 32 no Uber”. E peça o resumo do mês quando quiser.</p>
+ <span class="tiny muted" style="line-height:1.5">O que você manda entra no app quando você abre o Prumo. Quando a categoria é óbvia, o Prumo já escolhe; quando não é, ele pergunta. Com um espaço da família, a lista de compras vai direto para a casa toda.</span></div>`;
+ return `<div class="stack" style="gap:10px" id="wa_box"><p class="small" style="margin:0;line-height:1.5">Mande mensagem para o Prumo no WhatsApp, como se fosse para um amigo: gastos e rendas, tarefas, compromissos, lista de compras, notas e cofrinhos. E pergunte quanto já gastou ou quanto está a fatura.</p>
  ${d.code?`<div class="card flat stack-s" style="gap:6px;padding:12px;text-align:center"><span class="tiny muted">Seu código (vale 30 minutos)</span><b class="num" style="font-size:28px;letter-spacing:.12em">${esc(d.code)}</b></div>
   <a class="btn block" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("PRUMO "+d.code)}" target="_blank" rel="noopener" style="text-decoration:none">Mandar o código no WhatsApp</a><span class="tiny muted" style="line-height:1.5">Abra o WhatsApp pelo botão e só toque em enviar. Em segundos a conexão aparece aqui.</span>`
  :`<button class="btn block" data-act="waConnect">Conectar o meu WhatsApp</button>`}

@@ -8116,7 +8116,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.74";
+const PRUMO_V="2.75";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10029,6 +10029,112 @@ body.landing{padding-left:0!important}body.landing .app{max-width:none!important
 A.lpGo=el=>{const t=document.getElementById(el.dataset.v);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})};
 A.lpEnter=el=>{const m=el.dataset.v||"entrar";if(AUTH.mode!==m){AUTH.mode=m;AUTH.msg="";render()}try{trackOnce("site:"+m)}catch(e){}setTimeout(()=>{const c=document.getElementById("entrar");if(c)c.scrollIntoView({behavior:"smooth",block:"center"});const e=document.getElementById("a_email");if(e)e.focus({preventScroll:true})},60)};
 A.lpMode=el=>{LP.mode=el.dataset.v;try{trackOnce("site:modo:"+LP.mode)}catch(e){}const root=document.querySelector(".lp");if(root)root.classList.toggle("lp-foco",LP.mode==="foco");document.querySelectorAll(".lp-switch button").forEach(b=>b.classList.toggle("on",b.dataset.v===LP.mode));const m=document.getElementById("lpMode");if(m)m.innerHTML=lpModeHTML()};
+
+/* ---------- Disponível para gastar, fechamento do mês para compartilhar e relatório em Excel/PDF ---------- */
+/* ---- Disponível para gastar ----
+   livre = renda do mês − tudo já lançado no mês (pago ou a pagar) − o que falta guardar do plano de Futuro.
+   Por dia = livre ÷ dias que restam no mês (contando hoje). */
+function dispCalc(k){k=k||mkey();const t=totals(k,false);const inc=t.income||0;if(!inc)return{inc:0};
+ let pF=30;try{const pl=planFor(inc);const P=pl&&(pl.p||pl);if(P&&P.F!=null)pF=+P.F}catch(e){}
+ const planF=inc*pF/100,savedF=t.b.F||0,faltaF=Math.max(0,planF-savedF);
+ const livre=Math.round((inc-t.spent-faltaF)*100)/100;
+ const td=today(),[y,m]=k.split("-").map(Number),last=new Date(y,m,0).getDate();const dLeft=k===mkey()?last-(+td.slice(8,10))+1:last;
+ return{inc,spent:t.spent,faltaF,livre,dLeft,dia:livre>0?Math.floor(livre/dLeft*100)/100:0}}
+function dispCard(){try{if(TEAM||(typeof finScope==="function"&&finScope()==="t"))return"";const d=dispCalc();
+ if(!d.inc)return `<div class="card row" style="gap:12px;align-items:center"><span style="font-size:28px">💸</span><div class="grow stack-s" style="gap:2px"><b class="small">Quanto você pode gastar hoje?</b><span class="tiny muted">Lance a renda do mês e eu calculo, já guardando a parte do futuro.</span></div><button class="btn sm" data-act="addIncome" style="flex:none">Lançar renda</button></div>`;
+ const neg=d.livre<=0;
+ return `<button class="card row" data-act="dispInfo" style="gap:14px;align-items:center;width:100%;text-align:left;border-left:5px solid ${neg?"var(--bad)":"var(--money)"}"><span style="font-size:30px">${neg?"⚠️":"💸"}</span><div class="grow stack-s" style="gap:2px"><span class="tiny muted" style="font-weight:700;letter-spacing:.04em;text-transform:uppercase">${neg?"O mês passou do plano":"Pode gastar hoje"}</span><b class="num" style="font-size:24px;color:${neg?"var(--bad)":"var(--money)"}">${neg?brl0(-d.livre)+" acima":brl(d.dia)}</b><span class="tiny muted">${neg?"Segure os gastos livres até a próxima renda.":`${brl0(d.livre)} livres até o fim do mês · ${d.dLeft} ${d.dLeft===1?"dia":"dias"}`}</span></div><span class="tiny muted">›</span></button>`}catch(e){return""}}
+A.dispInfo=()=>{const d=dispCalc();openModal("Quanto posso gastar",`<div class="stack" style="gap:8px">
+ ${[["Renda do mês",brl(d.inc),""],["Já lançado no mês (pago ou a pagar)","− "+brl(d.spent),""],["Falta guardar para o futuro (plano)","− "+brl(d.faltaF),""],["Livre até o fim do mês",brl(d.livre),"b"]].map(([l,v,b])=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="small">${l}</span>${b?`<b>${v}</b>`:`<span class="small num">${v}</span>`}</div>`).join("")}
+ <div class="row between" style="padding:8px 0"><span class="small">Dividido pelos ${d.dLeft} dias que faltam</span><b style="color:var(--money)">${brl(Math.max(0,d.dia))} por dia</b></div>
+ <p class="tiny muted" style="margin:0;line-height:1.5">O valor muda conforme você lança gastos e rendas. Lance também as contas que ainda vão vencer no mês para o número ficar certinho.</p></div>`)};
+/* ---- Fechamento do mês (imagem para compartilhar) ---- */
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function fechData(k){const t=totals(k,false);const by={};t.expenses.forEach(e=>{const c=CAT[e.cat]||CAT.outros;if(c.b==="F")return;by[e.cat]=(by[e.cat]||0)+(+e.v||0)});const gNF=t.spent-(t.b.F||0);
+ const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,v])=>({n:(CAT[c]||CAT.outros).n,v,p:gNF>0?Math.round(v/gNF*100):0}));
+ const days=Object.keys(S.activity||{}).filter(d=>d.slice(0,7)===k).length;const [y,m]=k.split("-").map(Number);
+ return{k,mes:MESES[m-1],ano:y,inc:t.income,spent:gNF,saved:t.b.F||0,pSaved:t.income>0?Math.round((t.b.F||0)/t.income*100):0,sobra:t.income-t.spent,top,days}}
+async function fechImg(k,showVals){const f=fechData(k);const W=1080,H=1350;const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");try{await document.fonts.ready}catch(e){}
+ const foco=typeof focoOn==="function"&&focoOn();const acc=foco?"#2B1E24":"#D9577E";
+ const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,foco?"#F3F1F2":"#FFE3EB");gr.addColorStop(.55,foco?"#FAFAFA":"#FFF4EE");gr.addColorStop(1,foco?"#ECEAEB":"#EFE7FF");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ const T=(t,x,y,font,col,al)=>{g.font=font;g.fillStyle=col||"#2B1E24";g.textAlign=al||"left";g.fillText(t,x,y)};
+ const rr=(x,y,w,h,r,col)=>{g.fillStyle=col;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fill()};
+ T("Prumo",80,120,"700 52px Fredoka, Arial");{const lw=g.measureText("Prumo").width;g.fillStyle="#F28AA8";g.beginPath();g.ellipse(80+lw+18,104,14,11,0,0,Math.PI*2);g.fill()}
+ T("MEU FECHAMENTO DE",80,220,"800 34px Figtree, Arial",acc);T(`${f.mes.charAt(0).toUpperCase()+f.mes.slice(1)} ${f.ano}`,80,300,"700 86px Fredoka, Arial");
+ if(!foco){const img=new Image();await new Promise(ok=>{img.onload=ok;img.onerror=ok;try{img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(cuPigFlat())}catch(e){ok()}});try{g.drawImage(img,W-330,150,260,195)}catch(e){}}
+ // destaque
+ rr(80,360,W-160,250,36,"#FFFFFF");
+ if(showVals){T("Guardei",120,430,"600 36px Figtree, Arial","#6E5A64");T(brl0(f.saved),120,520,"700 84px Fredoka, Arial",foco?"#2B1E24":"#0E6B57");T(`${f.pSaved}% da renda`,120,575,"600 34px Figtree, Arial","#6E5A64")}
+ else{T("Guardei",120,430,"600 36px Figtree, Arial","#6E5A64");T(`${f.pSaved}% da renda`,120,525,"700 84px Fredoka, Arial",foco?"#2B1E24":"#0E6B57");T(f.sobra>=0?"e fechei o mês no azul 💙":"e já sei onde ajustar",120,580,"600 34px Figtree, Arial","#6E5A64")}
+ // números
+ const cards=showVals?[["Renda",brl0(f.inc)],["Gastos",brl0(f.spent)],["Dias com o Prumo",String(f.days)]]:[["Dias com o Prumo",String(f.days)],["Categorias no controle",String(Object.keys(CAT).length>0?Math.min(99,new Set(totals(f.k,false).expenses.map(e=>e.cat)).size):0)]];
+ const cw=(W-160-(cards.length-1)*24)/cards.length;cards.forEach(([l,v],i)=>{const x=80+i*(cw+24);rr(x,640,cw,170,30,"#FFFFFF");T(l,x+28,700,"600 28px Figtree, Arial","#6E5A64");T(v,x+28,775,"700 52px Fredoka, Arial")});
+ // onde mais gastei
+ rr(80,840,W-160,330,36,"#FFFFFF");T("Onde mais gastei",120,905,"700 38px Fredoka, Arial");
+ const cols=["#D9577E","#E8A21E","#3D6FD1"];f.top.forEach((c,i)=>{const y=965+i*72;T(c.n,120,y,"600 32px Figtree, Arial");T(showVals?`${brl0(c.v)} · ${c.p}%`:`${c.p}%`,W-120,y,"700 32px Figtree, Arial","#2B1E24","right");rr(120,y+14,W-240,14,7,"#F1E6EA");rr(120,y+14,Math.max(14,(W-240)*c.p/100),14,7,foco?"#2B1E24":cols[i])});
+ if(!f.top.length)T("Nenhum gasto lançado neste mês.",120,975,"500 30px Figtree, Arial","#6E5A64");
+ T("Organize sua vida no Prumo · começar é grátis",W/2,1250,"700 32px Figtree, Arial",acc,"center");T("prumovidaemordem.com.br",W/2,1298,"600 28px Figtree, Arial","#6E5A64","center");
+ return await new Promise(ok=>cv.toBlob(ok,"image/png"))}
+A.fechOpen=el=>{const k=(el&&el.dataset&&el.dataset.v)||UI.month||mkey();UI.fechK=k;UI.fechVals=false;openModal("Fechamento do mês",`<div class="stack" style="gap:12px"><p class="small muted" style="margin:0;line-height:1.5">Uma imagem bonita com o resumo do seu mês, para guardar ou compartilhar no WhatsApp e nos Stories.</p>
+ <label class="check"><input type="checkbox" id="fech_vals"><span class="small">Mostrar os valores em reais (sem marcar, mostra só porcentagens)</span></label>
+ <button class="btn block" data-act="fechMake">Gerar a imagem</button></div>`)};
+A.fechMake=async()=>{const vals=!!($("#fech_vals")&&$("#fech_vals").checked);const b=await fechImg(UI.fechK||mkey(),vals);try{trackOnce("fechamento:gerou")}catch(e){}closeModal();stkShareModal("Seu fechamento do mês",b,"Fechamento do mês no Prumo")};
+function fechHomeCard(){try{if(TEAM)return"";const d=+today().slice(8,10);if(d>6)return"";const k=shiftMonth(mkey(),-1);if((S.profile.fechSeen||"")===k)return"";if(!monthData(k).expenses.length)return"";const f=fechData(k);
+ return `<div class="card row" style="gap:12px;align-items:center;background:linear-gradient(135deg,#FFE3EB,#EFE7FF);color:#2B1E24;border:0"><span style="font-size:32px">📸</span><div class="grow stack-s" style="gap:4px"><b class="small">Seu fechamento de ${f.mes} está pronto</b><span class="tiny" style="color:#6E5A64">Você guardou ${f.pSaved}% da renda e usou o Prumo ${f.days} dias.</span><div class="row" style="gap:6px"><button class="btn sm" data-act="fechOpen" data-v="${k}">Ver e compartilhar</button><button class="btn ghost sm" data-act="fechLater" data-v="${k}">Depois</button></div></div></div>`}catch(e){return""}}
+A.fechLater=el=>{S.profile.fechSeen=el.dataset.v;commit()};
+/* ---- Relatório do mês: Excel (.xlsx) e PDF ---- */
+const repEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){const enc=new TextEncoder();const parts=[],cen=[];let off=0;
+ for(const [name,str] of files){const nb=enc.encode(name),db=enc.encode(str),cr=crc32(db);const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);h.setUint32(14,cr,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+  parts.push(new Uint8Array(h.buffer),nb,db);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,cr,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+db.length}
+ const cs=cen.reduce((a,b)=>a+b.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+function xlsxBlob(sheets){const col=i=>{let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+ const sheetXml=rows=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{const ref=col(ci)+(ri+1);if(typeof v==="number"&&isFinite(v))return `<c r="${ref}"${ri===0?' s="1"':""}><v>${v}</v></c>`;return `<c r="${ref}" t="inlineStr"${ri===0?' s="1"':""}><is><t xml:space="preserve">${repEsc(v)}</t></is></c>`}).join("")}</row>`).join("")}</sheetData></worksheet>`;
+ const files=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+  ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${repEsc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
+  ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+  ["xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>`],
+  ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(s.rows)])];
+ return zipStore(files)}
+function repRows(k){const t=totals(k,false);const r2=x=>Math.round((+x||0)*100)/100;const pay=e=>e.card?((cardById(e.card)||{}).name||"Cartão"):e.parc?"Parcelado":"Pix/débito/dinheiro";
+ const gastos=[["Data","Descrição","Categoria","Grupo","Forma de pagamento","Valor (R$)","Situação"]].concat(t.expenses.slice().sort((a,b)=>String(a.bought||a.date).localeCompare(String(b.bought||b.date))).map(e=>{const c=CAT[e.cat]||CAT.outros;return[ddmm(e.bought||e.date)+"/"+String(e.bought||e.date).slice(0,4),e.desc||c.n,c.n,BUCKETS[c.b].name,pay(e),r2(e.v),e.card?"No cartão":expLeft(e)>0.009?"A pagar":"Pago"]}));
+ const rendas=[["Data","Descrição","Valor (R$)"]].concat(t.incomes.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(x=>[ddmm(x.date)+"/"+String(x.date).slice(0,4),x.desc||"Renda",r2(x.v)]));
+ const by={};t.expenses.forEach(e=>{by[e.cat]=(by[e.cat]||0)+(+e.v||0)});const cats=[["Categoria","Grupo","Total (R$)","% dos gastos"]].concat(Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>{const C=CAT[c]||CAT.outros;return[C.n,BUCKETS[C.b].name,r2(v),t.spent>0?r2(v/t.spent*100):0]}));
+ const [y,m]=k.split("-").map(Number);const resumo=[["Prumo: relatório de "+MESES[m-1]+" de "+y,""],["Renda",r2(t.income)],["Gastos",r2(t.spent)],["Saldo",r2(t.income-t.spent)],["Necessidades",r2(t.b.N)],["Desejos",r2(t.b.D)],["Futuro (guardado)",r2(t.b.F)],["Gerado em",ddmm(today())+"/"+today().slice(0,4)]];
+ return{resumo,gastos,rendas,cats,mes:MESES[m-1],ano:y}}
+async function repDeliver(blob,name){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},2000)}catch(e){toast("Não foi possível salvar o arquivo.")}}
+let PDFLIB=null;
+function pdfLib(){if(PDFLIB)return PDFLIB;PDFLIB=new Promise((ok,ko)=>{if(window.PDFLib)return ok(window.PDFLib);const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";s.onload=()=>window.PDFLib?ok(window.PDFLib):ko(new Error("pdflib"));s.onerror=()=>{PDFLIB=null;ko(new Error("pdflib"))};document.head.appendChild(s)});return PDFLIB}
+async function repPdf(k){const L=await pdfLib();const R=repRows(k);const doc=await L.PDFDocument.create();const F=await doc.embedFont(L.StandardFonts.Helvetica),FB=await doc.embedFont(L.StandardFonts.HelveticaBold);
+ const clean=s=>String(s==null?"":s).normalize("NFC").replace(/[^ -ÿ]/g,"").replace(/\s+/g," ").trim();
+ const W=595,H=842,M=40;let pg=doc.addPage([W,H]),y=H-M;const pink=L.rgb(.85,.34,.49),ink=L.rgb(.17,.12,.14),mut=L.rgb(.48,.4,.44),line=L.rgb(.92,.86,.88);
+ const txt=(t,x,yy,sz,f,c)=>pg.drawText(clean(t),{x,y:yy,size:sz,font:f||F,color:c||ink});
+ const fit=(t,w,sz,f)=>{t=clean(t);let n=0;while(t.length>1&&(f||F).widthOfTextAtSize(t,sz)>w&&n++<200)t=t.slice(0,-2)+"…";return t};
+ const need=h=>{if(y-h<M){pg=doc.addPage([W,H]);y=H-M}};
+ txt("Prumo",M,y-6,22,FB,pink);txt("Relatório de "+R.mes+" de "+R.ano,M+80,y-4,14,FB);y-=34;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:1,color:line});y-=22;
+ R.resumo.slice(1,7).forEach(([l,v],i)=>{const x=M+(i%3)*((W-2*M)/3);if(i%3===0&&i)y-=44;txt(l,x,y,9,F,mut);txt(brl(v),x,y-16,13,FB)});y-=50;
+ const table=(title,rows,widths,numCols)=>{need(60);txt(title,M,y,13,FB,pink);y-=18;const draw=(r,head)=>{need(16);let x=M;r.forEach((v,i)=>{const s=typeof v==="number"?(numCols.includes(i)&&!String(rows[0][i]).includes("%")?brl(v):String(v).replace(".",",")):v;const w=widths[i];const t=fit(s,w-6,8.5,head?FB:F);const tw=(head?FB:F).widthOfTextAtSize(t,8.5);txt(t,numCols.includes(i)?x+w-6-tw:x,y,8.5,head?FB:F,head?mut:ink);x+=w});y-=13;if(!head)pg.drawLine({start:{x:M,y:y+9},end:{x:W-M,y:y+9},thickness:.4,color:line})};draw(rows[0],true);rows.slice(1).forEach(r=>draw(r,false));y-=16};
+ table("Por categoria",R.cats,[190,120,110,95],[2,3]);
+ table("Rendas",R.rendas,[90,315,110],[2]);
+ table("Gastos",R.gastos,[58,140,82,56,78,56,45],[5]);
+ const n=doc.getPageCount();doc.getPages().forEach((p,i)=>p.drawText(clean(`Gerado pelo Prumo em ${ddmm(today())}/${today().slice(0,4)} · página ${i+1} de ${n}`),{x:M,y:22,size:8,font:F,color:mut}));
+ return new Blob([await doc.save()],{type:"application/pdf"})}
+A.repOpen=el=>{const k=(el&&el.dataset&&el.dataset.v)||UI.month||mkey();UI.repK=k;const [y,m]=k.split("-").map(Number);
+ openModal("Relatório do mês",`<div class="stack" style="gap:10px"><p class="small muted" style="margin:0;line-height:1.5">Baixe o relatório de <b>${MESES[m-1]} de ${y}</b> com o resumo, os gastos por categoria, as rendas e todos os lançamentos.</p>
+ <button class="btn block" data-act="repXlsx">📊 Planilha (Excel)</button><button class="btn line block" data-act="repPdf">📄 PDF</button><button class="btn ghost block" data-act="fechOpen" data-v="${k}">📸 Imagem para compartilhar</button></div>`)};
+A.repXlsx=async()=>{const k=UI.repK||mkey();const R=repRows(k);const b=xlsxBlob([{name:"Resumo",rows:R.resumo},{name:"Gastos",rows:R.gastos},{name:"Rendas",rows:R.rendas},{name:"Por categoria",rows:R.cats}]);try{trackOnce("relatorio:xlsx")}catch(e){}await repDeliver(b,`prumo-${k}.xlsx`)};
+A.repPdf=async()=>{const k=UI.repK||mkey();toast("Montando o PDF…");try{const b=await repPdf(k);try{trackOnce("relatorio:pdf")}catch(e){}await repDeliver(b,`prumo-${k}.pdf`)}catch(e){console.warn(e);toast("Não deu para gerar o PDF agora. Confira a internet e tente de novo.")}};
+/* onde aparece */
+{const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);const c=fechHomeCard();return c?h.replace(/(<div class="card stack" id="prumoCard")/,c+"$1"):h}}
+{const _fm=finMonth;finMonth=function(){const h=_fm.apply(this,arguments);if(typeof finScope==="function"&&finScope()==="t")return h;const k=UI.month;let add=k===mkey()?dispCard():"";
+ add+=`<div class="grid2"><button class="btn line sm" data-act="repOpen" data-v="${k}">📊 Relatório (Excel/PDF)</button><button class="btn line sm" data-act="fechOpen" data-v="${k}">📸 Fechamento do mês</button></div>`;
+ return h.replace(/(<div class="searchbox"><input id="finQ")/,add+"$1")}}
+{const _vh2=viewHome;viewHome=function(){const h=_vh2.apply(this,arguments);if(TEAM)return h;let c="";try{if(dispCalc().inc)c=dispCard()}catch(e){}if(!c)return h;const r=h.replace(/(<div class="card stack" id="prumoCard")/,c+"$1");return r}}
 
 /* início */
 (function boot(){

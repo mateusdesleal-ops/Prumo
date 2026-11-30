@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.86";
+const PRUMO_V="2.87";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10613,6 +10613,11 @@ const AP_K={
   if(!nt){const id=rid();nt=notesS().items[id]={id,title:"Lista de compras",body:"",kind:"lista",items:[],folder:"",pin:true,upd:Date.now(),created:today()}}
   nt.items=nt.items||[];let n=0;its.forEach(t=>{if(!nt.items.some(i=>!i.d&&N(i.t)===N(t))){nt.items.push({t,d:false});n++}});nt.upd=Date.now();
   commit();try{trackOnce("wa:compras")}catch(e){}return {src:x.src,label:n?`${n} ${n===1?"item":"itens"} na lista de compras`:"os itens já estavam na lista de compras",other:true}},
+ apagar:x=>{const t=String(x.title||"");let ok=false;
+  if(x.what==="task"&&S.tasks&&S.tasks.items&&S.tasks.items[x.id]){delete S.tasks.items[x.id];ok=true}
+  else if(x.what==="ev"&&S.agenda.events[x.id]){delete S.agenda.events[x.id];ok=true}
+  else if(x.what==="note"&&notesS().items[x.id]){delete notesS().items[x.id];ok=true}
+  if(!ok)return {skip:true};commit();try{trackOnce("wa:apagou")}catch(e){}return {src:x.src,label:`“${t}” apagado`,other:true}},
  cofre:x=>{const d=(typeof dreamsList==="function"?dreamsList():[]).find(z=>z.id===x.dr);const val=+x.v;if(!d||!(val>0))return {skip:true};
   const id=rid(),date=apLocalDate(x.at);finPatch(mid(mkey(date)),{expenses:{[id]:{v:val,desc:`Cofrinho: ${d.name}`,cat:"sonho",date,dr:d.id,by:ME.uid,t:Date.now(),added:date}}});markActive();saveApp();render();
   try{trackOnce("wa:cofrinho")}catch(e){}return {src:x.src,label:`${brl(val)} no cofrinho ${d.name}`,other:true}},
@@ -10952,7 +10957,7 @@ function waWatch(){if(WA.unsub||!waOn())return;try{WA.unsub=Store.db.doc(waPath(
 const waCode=()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";const a=new Uint32Array(6);crypto.getRandomValues(a);a.forEach(n=>s+=c[n%c.length]);return s};
 const waMask=p=>{const d=String(p||"").replace(/\D/g,"");return d?"•••• "+d.slice(-4):""};
 function waView(){const d=WA.d||{};if(d.linked&&d.phone)return `<div class="stack" style="gap:10px" id="wa_box"><div class="banner info"><span>✅ Conectado ao WhatsApp terminado em <b>${esc(waMask(d.phone))}</b>.</span></div>
- <p class="small" style="margin:0;line-height:1.5">Mande para o Prumo no WhatsApp:</p><div class="card flat small" style="padding:10px 12px;line-height:1.7">💸 “gastei 32 no Uber”<br>🏷️ “pizza 60 #lazer” · “nova categoria Academia”<br>💳 “farmácia 40 no cartão Nubank”<br>💰 “recebi 500 de freela”<br>✅ “tarefa pagar o IPTU sexta”<br>📅 “dentista amanhã 15h”<br>🛒 “comprar leite, pão e café”<br>🗒️ “nota senha do wi-fi: 1234”<br>🐷 “guardei 100 na viagem”<br>❓ “quanto gastei com mercado?” · “fatura do Nubank”<br>📊 “resumo” · ↩️ “desfazer”</div>
+ <p class="small" style="margin:0;line-height:1.5">Mande para o Prumo no WhatsApp:</p><div class="card flat small" style="padding:10px 12px;line-height:1.7">💸 “gastei 32 no Uber”<br>🏷️ “pizza 60 #lazer” · “nova categoria Academia”<br>💳 “farmácia 40 no cartão Nubank”<br>💰 “recebi 500 de freela”<br>✅ “tarefa pagar o IPTU sexta”<br>📅 “dentista amanhã 15h”<br>🛒 “comprar leite, pão e café”<br>🗒️ “nota senha do wi-fi: 1234”<br>🐷 “guardei 100 na viagem”<br>❓ “quanto gastei com mercado?” · “fatura do Nubank”<br>🗑️ “apagar uber 32” · “apagar tarefa IPTU”<br>📊 “resumo” · ↩️ “desfazer”</div>
  <a class="btn block" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener" style="text-decoration:none">Abrir o WhatsApp do Prumo</a><button class="btn ghost block" data-act="waOff">Desconectar este WhatsApp</button>
  <span class="tiny muted" style="line-height:1.5">O que você manda entra no app quando você abre o Prumo. Quando a categoria é óbvia, o Prumo já escolhe; quando não é, ele pergunta. Com um espaço da família, a lista de compras vai direto para a casa toda.</span></div>`;
  return `<div class="stack" style="gap:10px" id="wa_box"><p class="small" style="margin:0;line-height:1.5">Mande mensagem para o Prumo no WhatsApp, como se fosse para um amigo: gastos e rendas, tarefas, compromissos, lista de compras, notas e cofrinhos. E pergunte quanto já gastou ou quanto está a fatura.</p>

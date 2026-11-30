@@ -10580,6 +10580,7 @@ function apCard(name){const w=apNorm(name).split(/\s+/).filter(x=>x.length>=3&&!
 function apLocalDate(iso){try{const d=new Date(iso);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}catch(e){return today()}}
 /* lança uma compra usando o próprio formulário de gasto (mesmas regras de cartão, fatura e avisos) */
 function apAdd(id,x){const m=document.getElementById("modal");if(m&&m.innerHTML.trim())return false;
+ if(x.k==="renda")return apAddIncome(x);
  const desc=(x.loja||"Compra com Apple Pay").replace(/\s+/g," ").trim();const card=apCard(x.cartao);
  try{expenseForm();const set=(i,val)=>{const e=document.getElementById(i);if(e){e.value=val;e.dispatchEvent(new Event("input"))}};
   set("f_v",String(x.v).replace(".",","));set("f_desc",desc);set("f_date",apLocalDate(x.at));
@@ -10588,11 +10589,17 @@ function apAdd(id,x){const m=document.getElementById("modal");if(m&&m.innerHTML.
   const sb2=document.querySelector('#modal [data-act="saveExpense"]');if(!sb2){closeModal();return false}
   const ts=window.toast;window.toast=()=>{};try{sb2.click()}finally{window.toast=ts}
   if(document.getElementById("f_v")){closeModal();return false}
-  return {desc,v:x.v,cat,card}}catch(e){console.warn("apAdd",e);try{closeModal()}catch(_){}return false}}
+  return {desc,v:x.v,cat,card,src:x.src}}catch(e){console.warn("apAdd",e);try{closeModal()}catch(_){}return false}}
+/* renda vinda do WhatsApp */
+function apAddIncome(x){const desc=(x.loja||"Renda").replace(/\s+/g," ").trim();
+ try{incomeForm(null,mkey());const set=(i,val)=>{const e=document.getElementById(i);if(e){e.value=val;e.dispatchEvent(new Event("input"))}};set("f_v",String(x.v).replace(".",","));set("f_desc",desc);set("f_date",apLocalDate(x.at));
+  const sb2=document.querySelector('#modal [data-act="saveIncome"]');if(!sb2){closeModal();return false}const ts=window.toast;window.toast=()=>{};try{sb2.click()}finally{window.toast=ts}
+  if(document.getElementById("f_v")){closeModal();return false}return {desc,v:x.v,cat:"renda",card:null,renda:true,src:x.src}}catch(e){console.warn("apAddIncome",e);try{closeModal()}catch(_){}return false}}
 async function apRun(items){if(AP.run||TEAM||!apOn())return;const ids=Object.keys(items||{}).filter(k=>items[k]&&+items[k].v>0&&!AP.seen[k]).sort();if(!ids.length)return;AP.run=true;const done=[];
  try{for(const id of ids){if(AP.seen[id])continue;const r=apAdd(id,items[id]);if(!r)break;AP.seen[id]=1;delete AP.q[id];done.push(r);try{await Store.db.doc(apPath()).update({items:{[id]:null}})}catch(e){}}}finally{AP.run=false}
  if(done.length){try{trackOnce("applepay:lancou")}catch(e){}render();
-  toast(done.length===1?`📲 Apple Pay: ${done[0].desc} ${brl(done[0].v)} lançado em ${(CAT[done[0].cat]||CAT.outros).n}${done[0].card?" no "+done[0].card.name:""}.`:`📲 ${done.length} compras do Apple Pay lançadas. Confira em Finanças.`,5000)}}
+  const src=done.every(d=>d.src==="wa")?"WhatsApp":done.some(d=>d.src==="wa")?"WhatsApp e Apple Pay":"Apple Pay";const ic=src==="Apple Pay"?"📲":"💬";
+  toast(done.length===1?`${ic} ${src}: ${done[0].desc} ${brl(done[0].v)} lançado${done[0].renda?" nas rendas":` em ${(CAT[done[0].cat]||CAT.outros).n}`}${done[0].card?" no "+done[0].card.name:""}.`:`${ic} ${done.length} lançamentos do ${src} entraram. Confira em Finanças.`,5000)}}
 function apWatch(){if(AP.unsub||!apOn())return;try{AP.unsub=Store.db.doc(apPath()).onSnapshot(s=>{try{const d=s&&s.exists?s.data():(s&&s.data&&s.data())||null;AP.q=Object.assign({},(d&&d.items)||{});apRun(AP.q)}catch(e){}})}catch(e){}}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(apOn()&&S.profile&&S.profile.created){apWatch();if(!TEAM&&AP.q&&Object.keys(AP.q).length&&!AP.run)setTimeout(()=>apRun(AP.q),400)}}catch(e){}return x}}
 /* tela de configuração */
@@ -10909,6 +10916,33 @@ A.teamType=el=>{const id=el.dataset.v;UI.teamType=id;if(id==="familia"){A.famNew
   school:{c1:{id:"c1",who:"Pedro",what:"Escola",day:parseDate(today()).getDay(),start:"07:30",end:"12:00",wk:"all"},c2:{id:"c2",who:"Pedro",what:"Natação",day:parseDate(today()).getDay(),start:"17:00",end:"18:00",place:"Clube",wk:"all"}},
   contacts:{k1:{id:"k1",name:"Dra. Paula",role:"Pediatra",phone:"(11) 99999-0000"}},docs:{d1:{id:"d1",title:"Carteira de vacinação",who:"Pedro",exp:""}},
   chat:{m1:{id:"m1",by:"m_ana",t:"Comprei o presente da vó 🎁",at:now-36e5},m2:{id:"m2",by:"demo",t:"Ótimo! Eu busco o Pedro na natação.",at:now-30e5}},loc:{m_ana:{txt:"🏠 Cheguei em casa",at:now-12e5}}}}}}
+
+/* ---------- WhatsApp do Prumo: ligar o número da pessoa à conta ----------
+   O app grava um código em data/users/{uid}/wa ({code}); a pessoa manda "PRUMO CÓDIGO" para o WhatsApp do Prumo
+   e a função "whatsapp" liga o número ({phone, linked}). Gastos e rendas mandados por lá entram pela mesma fila do Apple Pay. */
+const WA_NUM="554488059426";
+const WA={d:null,unsub:null};
+const waPath=()=>`data/users/${ME.uid}/wa`;
+const waOn=()=>!!(Store.cloud&&!Store.demo&&typeof ME!=="undefined"&&ME&&ME.uid);
+function waWatch(){if(WA.unsub||!waOn())return;try{WA.unsub=Store.db.doc(waPath()).onSnapshot(s=>{const was=WA.d&&WA.d.linked;WA.d=s&&s.exists?s.data():null;if(!was&&WA.d&&WA.d.linked){toast("💬 WhatsApp conectado! Mande “gastei 30 no mercado” para testar.",5000);const m=document.getElementById("modal");if(m&&m.querySelector("#wa_box"))A.waOpen()}render()})}catch(e){}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(waOn()&&S.profile&&S.profile.created)waWatch()}catch(e){}return x}}
+const waCode=()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";const a=new Uint32Array(6);crypto.getRandomValues(a);a.forEach(n=>s+=c[n%c.length]);return s};
+const waMask=p=>{const d=String(p||"").replace(/\D/g,"");return d?"•••• "+d.slice(-4):""};
+function waView(){const d=WA.d||{};if(d.linked&&d.phone)return `<div class="stack" style="gap:10px" id="wa_box"><div class="banner info"><span>✅ Conectado ao WhatsApp terminado em <b>${esc(waMask(d.phone))}</b>.</span></div>
+ <p class="small" style="margin:0;line-height:1.5">Mande para o Prumo no WhatsApp:</p><div class="card flat small" style="padding:10px 12px;line-height:1.7">💸 “gastei 32 no Uber”<br>🛒 “mercado 154,90”<br>💳 “farmácia 40 no cartão Nubank”<br>💰 “recebi 500 de freela”<br>📊 “resumo”<br>↩️ “desfazer”</div>
+ <a class="btn block" href="https://wa.me/${WA_NUM}" target="_blank" rel="noopener" style="text-decoration:none">Abrir o WhatsApp do Prumo</a><button class="btn ghost block" data-act="waOff">Desconectar este WhatsApp</button>
+ <span class="tiny muted" style="line-height:1.5">O que você manda entra no app quando você abre o Prumo, com a categoria escolhida sozinha. Dá para editar como qualquer lançamento.</span></div>`;
+ return `<div class="stack" style="gap:10px" id="wa_box"><p class="small" style="margin:0;line-height:1.5">Lance gastos e rendas mandando mensagem para o Prumo no WhatsApp, como se fosse para um amigo: “gastei 32 no Uber”. E peça o resumo do mês quando quiser.</p>
+ ${d.code?`<div class="card flat stack-s" style="gap:6px;padding:12px;text-align:center"><span class="tiny muted">Seu código (vale 30 minutos)</span><b class="num" style="font-size:28px;letter-spacing:.12em">${esc(d.code)}</b></div>
+  <a class="btn block" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent("PRUMO "+d.code)}" target="_blank" rel="noopener" style="text-decoration:none">Mandar o código no WhatsApp</a><span class="tiny muted" style="line-height:1.5">Abra o WhatsApp pelo botão e só toque em enviar. Em segundos a conexão aparece aqui.</span>`
+ :`<button class="btn block" data-act="waConnect">Conectar o meu WhatsApp</button>`}
+ <span class="tiny muted" style="line-height:1.5">O WhatsApp do Prumo só lê o que você manda para ele. Ele não vê as suas outras conversas.</span></div>`}
+A.waOpen=()=>{if(!waOn()){toast("Entre com a sua conta para usar o WhatsApp do Prumo.");return}waWatch();try{trackOnce("wa:abriu")}catch(e){}openModal("WhatsApp do Prumo",waView())};
+A.waConnect=async()=>{const code=waCode();try{await Store.db.doc(waPath()).set({code,at:new Date().toISOString(),linked:false,phone:null});WA.d={code};try{trackOnce("wa:codigo")}catch(e){}openModal("WhatsApp do Prumo",waView())}catch(e){toast("Não consegui gerar o código agora. Confira a internet.")}};
+A.waOff=async()=>{try{await Store.db.doc(waPath()).set({linked:false,phone:null,code:null,at:new Date().toISOString()});WA.d={};closeModal();toast("WhatsApp desconectado.")}catch(e){toast("Não consegui desconectar agora.")}};
+/* no Perfil, logo depois da cor de destaque */
+{const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);if(!waOn())return h;const d=WA.d||{};const card=`<div class="card row between" style="gap:12px;align-items:center"><span style="font-size:28px">💬</span><div class="grow stack-s" style="gap:2px"><b class="small">WhatsApp do Prumo</b><span class="tiny muted">${d.linked?"Conectado · mande gastos por mensagem":"Lance gastos mandando mensagem"}</span></div><button class="btn ${d.linked?"ghost":""} sm" data-act="waOpen">${d.linked?"Ver":"Conectar"}</button></div>`;
+ const i=h.indexOf('<div class="card');return i>=0?h.slice(0,i)+card+h.slice(i):card+h}}
 
 /* início */
 (function boot(){

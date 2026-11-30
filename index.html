@@ -658,11 +658,12 @@ const appPath=()=>`data/users/${ME.uid}/app`;
    O Prumo pessoal continua igual. Quando a pessoa entra numa equipe, as partes compartilhadas
    (agenda/tarefas e finanças/orçamentos) passam a mostrar os dados da equipe. */
 let TEAM=null,PERS=null;const TFIN={},TD={},TOBJ=new WeakSet();
-const TFEATS=[["agenda","Calendário","Compromissos da equipe, com lembretes"],["tasks","Tarefas","Quadro de tarefas com responsável"],["fin","Finanças","Entradas, gastos, cartões, contas fixas e dívidas (com vaquinha)"],["quotes","Orçamentos","Orçamentos da equipe enviados por link ou PDF"],["vaq","Vaquinha","Dividir despesas e ver quem já pagou a sua parte"],["proj","Projetos","Projetos com etapas, prazos e um responsável por etapa"],["desafios","Desafios","Desafios em grupo com check-in diário, fotos e ranking"]];
+const TFEATS=[["agenda","Calendário","Compromissos da equipe, com lembretes"],["tasks","Tarefas","Quadro de tarefas com responsável"],["fin","Finanças","Entradas, gastos, cartões, contas fixas e dívidas (com vaquinha)"],["quotes","Orçamentos","Orçamentos da equipe enviados por link ou PDF"],["vaq","Vaquinha","Dividir despesas e ver quem já pagou a sua parte"],["proj","Projetos","Projetos com etapas, prazos e um responsável por etapa"],["desafios","Desafios","Desafios em grupo com check-in diário, fotos e ranking"],["fam","Família","Lista de compras, cardápio e receitas, aniversários, horários das crianças, contatos, documentos, recados e “cheguei”"]];
 const teamHas=f=>!!(TEAM&&TEAM.features&&TEAM.features[f]);
 const TPARTS=[{keys:["agenda","tasks","projects"],path:"agenda",on:()=>teamHas("agenda")||teamHas("tasks")||teamHas("proj"),def:()=>({agenda:{events:{}},tasks:{items:{},doneTotal:0},projects:{items:{}}})},
  {keys:["quotes"],path:"fin/quotes",on:()=>teamHas("quotes"),def:()=>({quotes:{items:{},cfg:{},tpl:{},seq:0}})},
- {keys:["challenges"],path:"chal",on:()=>teamHas("desafios"),def:()=>({challenges:{items:{}}})}];
+ {keys:["challenges"],path:"chal",on:()=>teamHas("desafios"),def:()=>({challenges:{items:{}}})},
+ {keys:["fam"],path:"fam",on:()=>teamHas("fam"),def:()=>({fam:{shop:{},recipes:{},meals:{},bdays:{},school:{},contacts:{},docs:{},chat:{},loc:{}}})}];
 const teamPart=p=>!!(TEAM&&p.on()&&TD[p.path]);
 const teamAg=()=>!!((teamHas("agenda")||teamHas("tasks")||teamHas("proj"))&&TD.agenda);
 function teamSwap(){
@@ -2699,18 +2700,18 @@ function render(){
  $("#tabs").hidden=false;
  renderTabs();
  syncSubs();
- if(TEAM){if(!["home","profile","admin"].includes(UI.tab)&&!(UI.tab==="fin"&&(teamHas("fin")||teamHas("quotes")))&&!(UI.tab==="agenda"&&teamAg())&&!(UI.tab==="vaq"&&teamHas("vaq"))&&!(UI.tab==="chal"&&teamHas("desafios")))UI.tab="home";
+ if(TEAM){if(!["home","profile","admin"].includes(UI.tab)&&!(UI.tab==="fin"&&(teamHas("fin")||teamHas("quotes")))&&!(UI.tab==="agenda"&&teamAg())&&!(UI.tab==="vaq"&&teamHas("vaq"))&&!(UI.tab==="chal"&&teamHas("desafios"))&&!(UI.tab==="fam"&&teamHas("fam")))UI.tab="home";
   if(UI.tab==="fin"&&!teamHas("fin"))UI.fin="orc";}
  if(UI.tab==="agenda"){const subs=AG_SUBS();if(subs.length&&!subs.some(x=>x[0]===(UI.agendaSub||"cal")))UI.agendaSub=subs[0][0]}
  document.body.classList.toggle("team-env",!!TEAM);
  if(UI.tab!=="fin")UI.finOpen=false;if(UI.tab!=="home")UI.homeFinOpen=false;
- const views={home:()=>TEAM&&typeof viewTeamHome==="function"?viewTeamHome():viewHome(),vaq:()=>typeof viewVaq==="function"?viewVaq():viewHome(),chal:()=>typeof viewChal==="function"?viewChal():viewHome(),fin:()=>finLocked()?finLockView():viewFin(),study:viewStudy,ex:viewEx,agenda:viewAgenda,prayer:viewPrayer,learn:viewLearn,pig:viewPig,profile:viewProfile,admin:viewAdmin};
+ const views={home:()=>TEAM&&typeof viewTeamHome==="function"?viewTeamHome():viewHome(),vaq:()=>typeof viewVaq==="function"?viewVaq():viewHome(),chal:()=>typeof viewChal==="function"?viewChal():viewHome(),fam:()=>typeof viewFam==="function"?viewFam():viewHome(),fin:()=>finLocked()?finLockView():viewFin(),study:viewStudy,ex:viewEx,agenda:viewAgenda,prayer:viewPrayer,learn:viewLearn,pig:viewPig,profile:viewProfile,admin:viewAdmin};
  const sy=window.scrollY;
  wardrobePrepare();
  app.innerHTML=header()+envBar()+(views[UI.tab]||views.home)();
  window.scrollTo(0,sy);
  if(UI.wdPending)setTimeout(wardrobePlay,250);
- const fab={home:null,vaq:"addVaq",chal:UI.chalOpen?"chalCheckin":"addChal",fin:(TEAM&&!teamHas("fin"))||finLocked()?null:"addExpense",study:"addStudy",ex:UI.ex==="medit"?null:UI.ex==="comida"?"addFood":"addEx",agenda:UI.agendaSub==="tasks"?"addTask":UI.agendaSub==="proj"?(UI.projOpen?"projAddStep":"addProject"):"addEvent"}[UI.tab];
+ const fab={home:null,fam:typeof famFab==="function"?famFab():null,vaq:"addVaq",chal:UI.chalOpen?"chalCheckin":"addChal",fin:(TEAM&&!teamHas("fin"))||finLocked()?null:"addExpense",study:"addStudy",ex:UI.ex==="medit"?null:UI.ex==="comida"?"addFood":"addEx",agenda:UI.agendaSub==="tasks"?"addTask":UI.agendaSub==="proj"?(UI.projOpen?"projAddStep":"addProject"):"addEvent"}[UI.tab];
  const f=$("#fab");f.hidden=!fab;f.dataset.act=fab||"";f.innerHTML=I.plus;
  f.setAttribute("aria-label",{fin:"Adicionar gasto",study:"Registrar estudo",ex:UI.ex==="comida"?"Adicionar alimento":"Registrar exercício",agenda:UI.agendaSub==="tasks"?"Nova tarefa":UI.agendaSub==="proj"?(UI.projOpen?"Nova etapa":"Novo projeto"):"Novo compromisso"}[UI.tab]||"Adicionar");
  renderTFull();tickTimer();
@@ -2718,6 +2719,7 @@ function render(){
 function renderTabs(){const t=[["home","Início",I.home],["fin","Finanças",I.money],["study","Estudos",I.book],["ex","Saúde",I.heart.replace('fill="currentColor"','fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"')],["agenda","Agenda",I.cal]];if(S.profile.prayer)t.push(["prayer","Oração",I.candle]);
  if(TEAM){for(let i=t.length-1;i>=0;i--){const id=t[i][0];if(!(id==="home"||(id==="fin"&&(teamHas("fin")||teamHas("quotes")))||(id==="agenda"&&teamAg())))t.splice(i,1)}t[0]=["home",TEAM.name.length>10?"Equipe":esc(TEAM.name),I.people];
   const fi=t.findIndex(x=>x[0]==="fin");if(fi>=0&&!teamHas("fin"))t[fi]=["fin","Orçamentos",I.money];if(teamHas("vaq"))t.splice(fi>=0?fi+1:1,0,["vaq","Vaquinha",I.split||I.people]);
+  if(teamHas("fam"))t.splice(1,0,["fam","Família",I.home]);
   if(teamHas("desafios"))t.push(["chal","Desafios",I.flame]);
   const ai=t.findIndex(x=>x[0]==="agenda");if(ai>=0){const sb=AG_SUBS();if(sb.length===1)t[ai]=["agenda",sb[0][1],I.cal]}}
  $("#tabs").innerHTML=`<div class="tabs-in" style="grid-template-columns:repeat(${t.length},1fr)">${t.map(([id,n,ic])=>`<button class="tab ${UI.tab===id||((UI.tab==="pig"||UI.tab==="learn")&&id==="home")?"on":""}" data-act="tab" data-v="${id}" aria-label="${n}">${ic}<span>${n}</span></button>`).join("")}</div>`}
@@ -8115,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.81";
+const PRUMO_V="2.82";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10531,6 +10533,254 @@ A.pwBack=()=>{UI.tab="home";window.scrollTo(0,0);render()};
 /* depois de assinar, confere o plano de novo (o servidor libera em segundos) */
 {const _pb=A.plusBuy;A.plusBuy=async function(){const r=await _pb.apply(this,arguments);if(pwGated())setTimeout(()=>plusLoad(true),3000);return r}}
 (function(){const st=document.createElement("style");st.textContent="body.pw-on #tabs{display:none!important}body.pw-on .demo-bar{display:none}";document.head.appendChild(st)})();
+
+/* ---------- Família: módulo das equipes (feature "fam") ----------
+   Uma aba "Família" na equipe, com: lista de compras compartilhada, cardápio da semana e receitas,
+   recados (conversa), aniversários, horários das crianças, contatos importantes, documentos,
+   "cheguei" (avisar onde está, só quando a pessoa toca) e o modo tela da cozinha.
+   Dados em teams/{id}/fam (S.fam enquanto a equipe está aberta). Arquivos de documentos no espaço "familia". */
+const FM_SUBS=[["shop","🛒 Compras"],["menu","🍲 Cardápio"],["chat","💬 Recados"],["bday","🎂 Aniversários"],["school","🎒 Horários"],["contacts","📇 Contatos"],["docs","📄 Documentos"],["loc","📍 Cheguei"]];
+function FM(){if(!S.fam||typeof S.fam!=="object")S.fam={};const f=S.fam;["shop","recipes","meals","bdays","school","contacts","docs","chat","loc"].forEach(k=>{if(!f[k]||typeof f[k]!=="object")f[k]={}});return f}
+const fmNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim();
+const fmAgo=ts=>{const m=Math.round((Date.now()-ts)/60000);if(m<1)return"agora";if(m<60)return`há ${m} min`;const h=Math.round(m/60);if(h<24)return`há ${h} h`;const d=Math.round(h/24);return d===1?"ontem":`há ${d} dias`};
+const fmHM=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+function famFab(){if(!TEAM||!teamHas("fam"))return null;return {menu:"fmRecipeNew",bday:"fmBdayNew",school:"fmSchoolNew",contacts:"fmContactNew",docs:"fmDocNew"}[UI.famSub||"shop"]||null}
+function fmSave(){try{markActive()}catch(e){}commit()}
+/* recebe as mudanças de outras pessoas da família em tempo real */
+{const _ts=teamSubscribe;teamSubscribe=function(){const r=_ts.apply(this,arguments);try{if(TEAM&&TD.fam&&!Store.demo){const id=TEAM.id;
+ TUNSUB.push(Store.db.doc(`teams/${id}/fam`).onSnapshot(s=>{if(tPending||!TEAM||TEAM.id!==id)return;const before=Object.keys((TD.fam&&TD.fam.fam&&TD.fam.fam.chat)||{}).length;teamApply("fam",s.exists?s.data():{});
+  try{const ch=TD.fam.fam.chat||{};const L=Object.values(ch).sort((a,b)=>a.at-b.at);const last=L[L.length-1];if(L.length>before&&last&&last.by!==ME.uid&&!(UI.tab==="fam"&&(UI.famSub||"shop")==="chat"))toast(`💬 ${teamNick(last.by)}: ${String(last.t).slice(0,80)}`,4000)}catch(e){}
+  render()},e=>console.warn(e)))}}catch(e){console.warn(e)}return r}}
+/* ---------------- tela ---------------- */
+function viewFam(){if(!TEAM||!teamHas("fam")){UI.tab="home";return viewHome()}FM();const sub=UI.famSub||"shop";
+ const body={shop:fmShopView,menu:fmMenuView,chat:fmChatView,bday:fmBdayView,school:fmSchoolView,contacts:fmContactsView,docs:fmDocsView,loc:fmLocView}[sub]||fmShopView;
+ return `<div class="stack"><div class="row between" style="gap:8px;align-items:center"><h1 style="margin:0">Família</h1><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="fmMsgEvent" title="Criar compromisso a partir de uma mensagem">📩</button><button class="btn line sm" data-act="fmKitchen">📺 Tela da cozinha</button></div></div>
+ <div class="chips" style="flex-wrap:wrap;gap:6px">${FM_SUBS.map(([id,n])=>`<button class="chip ${sub===id?"on":""}" data-act="fmSub" data-v="${id}">${n}${id==="shop"&&fmShopPending().length?` <b>${fmShopPending().length}</b>`:""}</button>`).join("")}</div>
+ ${body()}</div>`}
+A.fmSub=el=>{UI.famSub=el.dataset.v;render();if(UI.famSub==="chat")setTimeout(()=>{const b=document.getElementById("fmChatEnd");if(b)b.scrollIntoView({block:"end"})},50)};
+{const _tb=A.tab;A.tab=function(el){if(el&&el.dataset&&el.dataset.v==="fam"){try{trackOnce("familia:abriu")}catch(e){}}return _tb.apply(this,arguments)}}
+/* ---------------- compras ---------------- */
+const fmShopList=()=>Object.values(FM().shop).filter(x=>x&&x.t);
+const fmShopPending=()=>{try{return fmShopList().filter(x=>!x.done)}catch(e){return[]}};
+function fmShopAdd(t,from){t=String(t||"").replace(/\s+/g," ").trim().slice(0,80);if(!t)return false;const n=fmNorm(t);if(fmShopPending().some(x=>fmNorm(x.t)===n))return false;const id=rid();FM().shop[id]={id,t,by:ME.uid,at:Date.now(),done:false,from:from||""};return true}
+function fmShopView(){const P=fmShopPending().sort((a,b)=>a.at-b.at),D=fmShopList().filter(x=>x.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+ const row=x=>`<div class="item" style="gap:10px"><input type="checkbox" ${x.done?"checked":""} data-act="fmShopTog" data-v="${x.id}" aria-label="Comprado" style="width:24px;height:24px;flex:none;accent-color:var(--pig-deep)"><span class="grow small" style="${x.done?"text-decoration:line-through;opacity:.55":""}">${esc(x.t)}${x.from?` <span class="tiny muted">· ${esc(x.from)}</span>`:""}</span><span class="tiny muted" title="Quem colocou">${esc(teamNick(x.by).split(" ")[0])}</span><button class="btn ghost sm" data-act="fmShopDel" data-v="${x.id}" aria-label="Tirar da lista">✕</button></div>`;
+ return `<div class="card stack" style="gap:10px"><div class="row" style="gap:8px"><input id="fm_shop" class="grow" placeholder="Adicionar item (ex.: leite, 2 kg de arroz)" maxlength="80" onkeydown="if(event.key==='Enter'){event.preventDefault();A.fmShopNew()}"><button class="btn sm" data-act="fmShopNew">Adicionar</button></div>
+ <span class="tiny muted">Toda a família vê a mesma lista na hora. Quem está no mercado marca o que já pegou.</span></div>
+ ${P.length?`<div class="card list">${P.map(row).join("")}</div>`:`<div class="card empty">A lista está vazia. Adicione o que está faltando em casa${Object.keys(FM().recipes).length?" ou mande os ingredientes do cardápio":""}.</div>`}
+ ${D.length?`<div class="row between"><span class="label">No carrinho (${D.length})</span><button class="btn ghost sm" data-act="fmShopClear">Limpar comprados</button></div><div class="card list">${D.slice(0,30).map(row).join("")}</div>`:""}`}
+Object.assign(A,{
+ fmShopNew:()=>{const i=document.getElementById("fm_shop");if(!i)return;const parts=String(i.value).split(/[,;\n]/).map(s=>s.trim()).filter(Boolean);let n=0;parts.forEach(p=>{if(fmShopAdd(p))n++});if(!parts.length)return;if(!n)toast("Esse item já está na lista.");fmSave();setTimeout(()=>{const j=document.getElementById("fm_shop");if(j)j.focus()},60)},
+ fmShopTog:el=>{const x=FM().shop[el.dataset.v];if(!x)return;x.done=!x.done;x.doneAt=x.done?Date.now():null;x.doneBy=x.done?ME.uid:null;fmSave()},
+ fmShopDel:el=>{delete FM().shop[el.dataset.v];fmSave()},
+ fmShopClear:()=>{for(const [k,x] of Object.entries(FM().shop))if(x&&x.done)delete FM().shop[k];fmSave();toast("Lista limpa.")}});
+/* ---------------- cardápio e receitas ---------------- */
+const FM_MEALS=[["alm","Almoço"],["jan","Jantar"]];
+function fmMonday(off){const d=parseDate(today());const wd=(d.getDay()+6)%7;return addDays(today(),-wd+7*(off||0))}
+function fmMenuView(){const off=UI.fmWeek||0;const mon=fmMonday(off);const days=[0,1,2,3,4,5,6].map(i=>addDays(mon,i));const M=FM().meals;const R=FM().recipes;
+ const slot=(d,m)=>{const x=M[d+"_"+m];const r=x&&x.r&&R[x.r];const txt=r?r.title:x&&x.t||"";return `<button class="card flat" data-act="fmMeal" data-v="${d}_${m}" style="padding:8px 10px;text-align:left;min-height:44px;cursor:pointer;${txt?"":"opacity:.6"}"><span class="tiny muted" style="display:block">${m==="alm"?"Almoço":"Jantar"}</span><span class="small">${txt?esc(txt)+(r?" 📖":""):"+ escolher"}</span></button>`};
+ const recs=Object.values(R).filter(r=>r&&r.title).sort((a,b)=>a.title.localeCompare(b.title));
+ return `<div class="card stack" style="gap:10px"><div class="row between" style="align-items:center"><button class="btn ghost sm" data-act="fmWeek" data-v="-1" aria-label="Semana anterior">‹</button><b class="small">${off===0?"Esta semana":off===1?"Próxima semana":off===-1?"Semana passada":"Semana de "+ddmm(mon)}</b><button class="btn ghost sm" data-act="fmWeek" data-v="1" aria-label="Próxima semana">›</button></div>
+ ${days.map(d=>{const dt=parseDate(d);return `<div class="stack-s" style="gap:6px"><b class="small" style="${d===today()?"color:var(--pig-deep)":""}">${DOW[dt.getDay()]}, ${ddmm(d)}${d===today()?" · hoje":""}</b><div class="grid2" style="gap:8px">${slot(d,"alm")}${slot(d,"jan")}</div></div>`}).join("")}
+ <button class="btn block" data-act="fmMenuShop">🛒 Mandar ingredientes da semana para a lista</button></div>
+ <div class="row between"><span class="label">Receitas da família (${recs.length})</span><button class="btn ghost sm" data-act="fmRecipeNew">+ Receita</button></div>
+ ${recs.length?`<div class="card list">${recs.map(r=>`<button class="item" data-act="fmRecipe" data-v="${r.id}" style="width:100%;text-align:left;background:none;border:0;cursor:pointer"><span style="font-size:20px">📖</span><span class="grow"><b class="small">${esc(r.title)}</b><span class="tiny muted" style="display:block">${(r.ing||[]).length} ingredientes${r.serv?` · ${esc(String(r.serv))} porções`:""}</span></span><span class="muted">›</span></button>`).join("")}</div>`:`<div class="card empty">Guarde as receitas da família: a lasanha da vó, o bolo de aniversário… Dá para colar a receita inteira de um site ou mensagem.</div>`}`}
+function fmParseRecipe(txt){const L=String(txt||"").split(/\r?\n/).map(s=>s.trim());let mode="",title="";const ing=[],prep=[];
+ for(const l of L){if(!l)continue;const n=fmNorm(l);if(/^ingredientes?:?$/.test(n)){mode="i";continue}if(/^(modo de (preparo|fazer)|preparo|como fazer|instrucoes):?$/.test(n)){mode="p";continue}
+  if(!mode&&!title){title=l.replace(/^#+\s*/,"").slice(0,80);continue}if(mode==="i"||(!mode&&/^[-•*]|^\d+[\s/]/.test(l)))ing.push(l.replace(/^[-•*]\s*/,""));else prep.push(l.replace(/^\d+[.)]\s*/,""))}
+ return{title,ing,prep:prep.join("\n")}}
+function fmRecipeForm(r){r=r||{};openModal(r.id?"Editar receita":"Nova receita",`<div class="stack" style="gap:10px">
+ ${r.id?"":`<details class="card flat" style="padding:10px 12px"><summary class="small" style="cursor:pointer"><b>Colar receita pronta</b> (de um site ou mensagem)</summary><textarea id="fr_paste" rows="5" placeholder="Cole aqui a receita inteira…" style="width:100%;margin-top:8px"></textarea><button type="button" class="btn sm" data-act="fmRecipePaste" style="margin-top:6px">Separar título, ingredientes e preparo</button></details>`}
+ <label class="field"><span>Nome</span><input id="fr_title" maxlength="80" value="${esc(r.title||"")}" placeholder="Ex.: Lasanha da vó"></label>
+ <label class="field"><span>Porções (opcional)</span><input id="fr_serv" inputmode="numeric" maxlength="6" value="${esc(r.serv||"")}"></label>
+ <label class="field"><span>Ingredientes (um por linha)</span><textarea id="fr_ing" rows="6" placeholder="500 g de macarrão&#10;1 molho de tomate">${esc((r.ing||[]).join("\n"))}</textarea></label>
+ <label class="field"><span>Modo de preparo</span><textarea id="fr_prep" rows="6">${esc(r.prep||"")}</textarea></label>
+ <label class="field"><span>Link da receita (opcional)</span><input id="fr_url" inputmode="url" value="${esc(r.url||"")}" placeholder="https://…"></label>
+ <button class="btn block" data-act="fmRecipeSave" data-v="${r.id||""}">Salvar receita</button>${r.id?`<button class="btn danger block" data-act="fmRecipeDel" data-v="${r.id}">Apagar receita</button>`:""}</div>`)}
+Object.assign(A,{
+ fmWeek:el=>{UI.fmWeek=(UI.fmWeek||0)+(+el.dataset.v);render()},
+ fmRecipeNew:()=>fmRecipeForm(),
+ fmRecipePaste:()=>{const p=fmParseRecipe(v("fr_paste"));const set=(i,x)=>{const e=document.getElementById(i);if(e&&x)e.value=x};set("fr_title",p.title);set("fr_ing",p.ing.join("\n"));set("fr_prep",p.prep);toast(p.ing.length?`Encontrei ${p.ing.length} ingredientes. Confira antes de salvar.`:"Não achei a lista de ingredientes. Ajuste à mão.")},
+ fmRecipeSave:el=>{const title=v("fr_title").trim();if(!title){toast("Dê um nome para a receita.");return}const id=el.dataset.v||rid();const url=v("fr_url").trim();
+  FM().recipes[id]={id,title,serv:v("fr_serv").trim(),ing:v("fr_ing").split(/\n/).map(s=>s.replace(/^[-•*]\s*/,"").trim()).filter(Boolean).slice(0,60),prep:v("fr_prep").trim().slice(0,6000),url:/^https?:\/\//i.test(url)?url:"",by:(FM().recipes[id]||{}).by||ME.uid,at:Date.now()};
+  closeModal();fmSave();toast("Receita salva.")},
+ fmRecipeDel:el=>{delete FM().recipes[el.dataset.v];for(const [k,x] of Object.entries(FM().meals))if(x&&x.r===el.dataset.v)delete FM().meals[k];closeModal();fmSave()},
+ fmRecipe:el=>{const r=FM().recipes[el.dataset.v];if(!r)return;openModal(r.title,`<div class="stack" style="gap:10px">${r.serv?`<span class="small muted">${esc(String(r.serv))} porções</span>`:""}
+  <div class="stack-s" style="gap:4px"><b class="small">Ingredientes</b>${(r.ing||[]).map(x=>`<span class="small">• ${esc(x)}</span>`).join("")||`<span class="small muted">Sem ingredientes.</span>`}</div>
+  ${r.prep?`<div class="stack-s" style="gap:4px"><b class="small">Modo de preparo</b><span class="small" style="white-space:pre-wrap;line-height:1.5">${esc(r.prep)}</span></div>`:""}
+  ${r.url?`<a class="small" href="${esc(r.url)}" target="_blank" rel="noopener">Abrir a receita original ↗</a>`:""}
+  <button class="btn block" data-act="fmRecipeShop" data-v="${r.id}">🛒 Ingredientes para a lista de compras</button><div class="grid2"><button class="btn ghost" data-act="fmRecipeEdit" data-v="${r.id}">Editar</button><button class="btn ghost" data-act="closeModal">Fechar</button></div></div>`)},
+ fmRecipeEdit:el=>fmRecipeForm(FM().recipes[el.dataset.v]),
+ fmRecipeShop:el=>{const r=FM().recipes[el.dataset.v];if(!r)return;let n=0;(r.ing||[]).forEach(x=>{if(fmShopAdd(x,r.title))n++});closeModal();fmSave();toast(n?`${n} ${n===1?"ingrediente foi":"ingredientes foram"} para a lista.`:"Os ingredientes já estavam na lista.")},
+ fmMeal:el=>{const k=el.dataset.v;const x=FM().meals[k]||{};const recs=Object.values(FM().recipes).filter(r=>r&&r.title).sort((a,b)=>a.title.localeCompare(b.title));const [d,m]=k.split("_");
+  openModal(`${m==="alm"?"Almoço":"Jantar"} de ${DOW[parseDate(d).getDay()]}, ${ddmm(d)}`,`<div class="stack" style="gap:10px">${recs.length?`<label class="field"><span>Receita da família</span><select id="fm_mr"><option value="">(nenhuma)</option>${recs.map(r=>`<option value="${r.id}" ${x.r===r.id?"selected":""}>${esc(r.title)}</option>`).join("")}</select></label>`:""}
+  <label class="field"><span>${recs.length?"Ou escreva o prato":"O que vai ter?"}</span><input id="fm_mt" maxlength="60" value="${esc(x.t||"")}" placeholder="Ex.: Arroz, feijão e frango"></label>
+  <button class="btn block" data-act="fmMealSave" data-v="${k}">Salvar</button>${x.r||x.t?`<button class="btn ghost block" data-act="fmMealClear" data-v="${k}">Deixar vazio</button>`:""}</div>`)},
+ fmMealSave:el=>{const r=(document.getElementById("fm_mr")||{}).value||"";const t=v("fm_mt").trim();if(!r&&!t){delete FM().meals[el.dataset.v]}else FM().meals[el.dataset.v]={r,t};closeModal();fmSave()},
+ fmMealClear:el=>{delete FM().meals[el.dataset.v];closeModal();fmSave()},
+ fmMenuShop:()=>{const mon=fmMonday(UI.fmWeek||0);let n=0,rs=0;for(let i=0;i<7;i++){const d=addDays(mon,i);for(const [m] of FM_MEALS){const x=FM().meals[d+"_"+m];const r=x&&x.r&&FM().recipes[x.r];if(!r)continue;rs++;(r.ing||[]).forEach(g=>{if(fmShopAdd(g,r.title))n++})}}
+  if(!rs){toast("Escolha receitas da família nas refeições da semana para mandar os ingredientes.",4500);return}fmSave();toast(n?`${n} ${n===1?"ingrediente foi":"ingredientes foram"} para a lista de compras.`:"Os ingredientes já estavam na lista.",4000)}});
+/* ---------------- recados ---------------- */
+function fmChatView(){const L=Object.values(FM().chat).filter(x=>x&&x.t).sort((a,b)=>a.at-b.at).slice(-120);let lastDay="";
+ return `<div class="card stack" style="gap:8px;padding:12px">${L.length?L.map(x=>{const me=x.by===ME.uid;const day=new Date(x.at).toDateString();const sep=day!==lastDay?`<div class="tiny muted" style="text-align:center;margin:6px 0">${(()=>{lastDay=day;const d=new Date(x.at);return d.toDateString()===new Date().toDateString()?"Hoje":String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")})()}</div>`:"";
+  return sep+`<div style="display:flex;justify-content:${me?"flex-end":"flex-start"}"><div style="max-width:82%;background:${me?"var(--pig-soft)":"var(--surface-2,#f3eef0)"};border-radius:16px;padding:8px 12px">${me?"":`<b class="tiny" style="display:block;color:var(--pig-deep)">${esc(teamNick(x.by))}</b>`}<span class="small" style="white-space:pre-wrap;word-break:break-word">${esc(x.t)}</span><span class="tiny muted" style="display:block;text-align:right">${fmHM(x.at)}</span></div></div>`}).join(""):`<div class="empty small">Recados da família: “comprei pão”, “vou chegar tarde”, “quem busca a Bia?”.</div>`}<span id="fmChatEnd"></span></div>
+ <div class="row" style="gap:8px;position:sticky;bottom:calc(var(--tabs-h,64px) + 8px)"><textarea id="fm_msg" rows="1" class="grow" maxlength="1000" placeholder="Escreva um recado…" style="resize:none" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();A.fmSend()}"></textarea><button class="btn" data-act="fmSend">Enviar</button></div>`}
+A.fmSend=()=>{const i=document.getElementById("fm_msg");const t=String(i&&i.value||"").trim();if(!t)return;const C=FM().chat;const id=Date.now().toString(36)+rid().slice(0,4);C[id]={id,by:ME.uid,t:t.slice(0,1000),at:Date.now()};
+ const ks=Object.values(C).sort((a,b)=>a.at-b.at);if(ks.length>300)ks.slice(0,ks.length-300).forEach(x=>delete C[x.id]);fmSave();setTimeout(()=>{const b=document.getElementById("fmChatEnd");if(b)b.scrollIntoView({block:"end"});const j=document.getElementById("fm_msg");if(j)j.focus()},60)};
+/* ---------------- aniversários ---------------- */
+function fmNextBday(b){const [mm,dd]=b.d.split("-").map(Number);const t=parseDate(today());let y=t.getFullYear();let nd=new Date(y,mm-1,dd);if(nd<new Date(t.getFullYear(),t.getMonth(),t.getDate()))nd=new Date(++y,mm-1,dd);const days=Math.round((nd-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);return{days,age:b.y?y-b.y:null,date:`${y}-${String(mm).padStart(2,"0")}-${String(dd).padStart(2,"0")}`}}
+const fmBdays=()=>Object.values(FM().bdays).filter(b=>b&&b.name&&/^\d{2}-\d{2}$/.test(b.d||"")).map(b=>({...b,...fmNextBday(b)})).sort((a,b)=>a.days-b.days);
+function fmBdayView(){const L=fmBdays();return L.length?`<div class="card list">${L.map(b=>`<button class="item" data-act="fmBdayEdit" data-v="${b.id}" style="width:100%;text-align:left;background:none;border:0;cursor:pointer;${b.days===0?"background:var(--pig-soft)":""}"><span style="font-size:22px">${b.days===0?"🎉":"🎂"}</span><span class="grow"><b class="small">${esc(b.name)}</b>${b.rel?` <span class="tiny muted">· ${esc(b.rel)}</span>`:""}<span class="tiny muted" style="display:block">${ddmm(b.date)}${b.age!=null?` · ${b.days===0?"faz":"vai fazer"} ${b.age} ${b.age===1?"ano":"anos"}`:""}</span></span><span class="small" style="font-weight:700;color:${b.days<=7?"var(--pig-deep)":"var(--muted)"}">${b.days===0?"Hoje!":b.days===1?"Amanhã":`em ${b.days} dias`}</span></button>`).join("")}</div>`
+ :`<div class="card empty">Coloque os aniversários da família e dos amigos. O Prumo mostra quem faz anos primeiro, a idade e pode lembrar na agenda.</div>`}
+function fmBdayForm(b){b=b||{};const ymd=b.d?`${b.y||2000}-${b.d}`:"";openModal(b.id?"Aniversário":"Novo aniversário",`<div class="stack" style="gap:10px">
+ <label class="field"><span>Nome</span><input id="fb_n" maxlength="50" value="${esc(b.name||"")}" placeholder="Ex.: Vó Maria"></label>
+ <label class="field"><span>Parentesco ou relação (opcional)</span><input id="fb_r" maxlength="30" value="${esc(b.rel||"")}" placeholder="Ex.: avó, amiga da escola"></label>
+ <label class="field"><span>Data de nascimento</span><input id="fb_d" type="date" value="${ymd}"></label>
+ <label class="check" style="align-items:center"><input type="checkbox" id="fb_noy" ${b.d&&!b.y?"checked":""}><span class="small">Não sei o ano (não mostra a idade)</span></label>
+ ${teamAg()?`<label class="check" style="align-items:center"><input type="checkbox" id="fb_ag" ${b.ev||!b.id?"checked":""}><span class="small">Lembrar na agenda da família todo ano</span></label>`:""}
+ <button class="btn block" data-act="fmBdaySave" data-v="${b.id||""}">Salvar</button>${b.id?`<button class="btn danger block" data-act="fmBdayDel" data-v="${b.id}">Apagar</button>`:""}</div>`)}
+Object.assign(A,{
+ fmBdayNew:()=>fmBdayForm(),fmBdayEdit:el=>fmBdayForm(FM().bdays[el.dataset.v]),
+ fmBdaySave:el=>{const name=v("fb_n").trim(),dt=v("fb_d");if(!name||!dt){toast("Preencha o nome e a data.");return}const id=el.dataset.v||rid();const old=FM().bdays[id]||{};const noy=$("#fb_noy").checked;
+  const b={id,name,rel:v("fb_r").trim(),d:dt.slice(5),y:noy?null:+dt.slice(0,4),ev:old.ev||null};const ag=document.getElementById("fb_ag");
+  try{if(teamAg()&&ag){if(ag.checked){const evId=b.ev||("bd_"+id);const nx=fmNextBday(b);S.agenda.events[evId]={id:evId,title:`🎂 Aniversário de ${name}`,date:nx.date,time:"",remind:1440,repeat:"yearly",place:"",notes:b.rel||""};b.ev=evId}else if(b.ev){delete S.agenda.events[b.ev];b.ev=null}}}catch(e){}
+  FM().bdays[id]=b;closeModal();fmSave();toast("Aniversário salvo.")},
+ fmBdayDel:el=>{const b=FM().bdays[el.dataset.v];try{if(b&&b.ev&&S.agenda&&S.agenda.events)delete S.agenda.events[b.ev]}catch(e){}delete FM().bdays[el.dataset.v];closeModal();fmSave()}});
+/* ---------------- horários (escola, atividades) ---------------- */
+const FM_DOW=[1,2,3,4,5,6,0];
+const fmWeekAB=()=>{const d=parseDate(today());const j=new Date(d.getFullYear(),0,4);const w=Math.ceil(((d-j)/864e5+((j.getDay()+6)%7)+1)/7);return w%2?"A":"B"};
+const fmSchool=()=>Object.values(FM().school).filter(x=>x&&x.what);
+function fmSchoolView(){const all=fmSchool();const who=[...new Set(all.map(x=>x.who).filter(Boolean))].sort();const f=UI.fmWho&&who.includes(UI.fmWho)?UI.fmWho:"";const ab=fmWeekAB();
+ const L=all.filter(x=>!f||x.who===f);const has=L.some(x=>x.wk&&x.wk!=="all");
+ const td=parseDate(today()).getDay();const hoje=L.filter(x=>+x.day===td&&(!x.wk||x.wk==="all"||x.wk===ab)).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+ const line=x=>`<button class="item" data-act="fmSchoolEdit" data-v="${x.id}" style="width:100%;text-align:left;background:none;border:0;cursor:pointer"><span class="tiny num" style="width:86px;flex:none">${esc(x.start||"")}${x.end?"–"+esc(x.end):""}</span><span class="grow small"><b>${esc(x.what)}</b>${x.who&&!f?` · ${esc(x.who)}`:""}${x.place?` <span class="tiny muted">· ${esc(x.place)}</span>`:""}${x.wk&&x.wk!=="all"?` <span class="pill" style="padding:1px 6px;font-size:10px">sem. ${x.wk}</span>`:""}</span></button>`;
+ if(!all.length)return `<div class="card empty">Cadastre a grade da escola, o inglês, a natação, o futebol… Dá para separar por filho e por semana A/B (atividades em semanas alternadas).</div>`;
+ return `${who.length>1?`<div class="chips" style="flex-wrap:wrap"><button class="chip ${!f?"on":""}" data-act="fmWho" data-v="">Todos</button>${who.map(w=>`<button class="chip ${f===w?"on":""}" data-act="fmWho" data-v="${esc(w)}">${esc(w)}</button>`).join("")}</div>`:""}
+ <div class="card stack" style="gap:6px"><b class="small">Hoje${has?` · semana ${ab}`:""}</b>${hoje.length?`<div class="list">${hoje.map(line).join("")}</div>`:`<span class="small muted">Nada marcado para hoje.</span>`}</div>
+ ${FM_DOW.map(d=>{const it=L.filter(x=>+x.day===d).sort((a,b)=>String(a.start).localeCompare(String(b.start)));return it.length?`<div class="stack-s" style="gap:4px"><span class="label">${["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][d]}</span><div class="card list">${it.map(line).join("")}</div></div>`:""}).join("")}`}
+function fmSchoolForm(x){x=x||{day:1,wk:"all"};const who=[...new Set(fmSchool().map(y=>y.who).filter(Boolean))];openModal(x.id?"Editar horário":"Novo horário",`<div class="stack" style="gap:10px">
+ <label class="field"><span>De quem</span><input id="fs_who" list="fs_whos" maxlength="30" value="${esc(x.who||UI.fmWho||"")}" placeholder="Ex.: Pedro"><datalist id="fs_whos">${who.map(w=>`<option value="${esc(w)}">`).join("")}</datalist></label>
+ <label class="field"><span>Aula ou atividade</span><input id="fs_what" maxlength="50" value="${esc(x.what||"")}" placeholder="Ex.: Matemática, Natação"></label>
+ <label class="field"><span>Dia da semana</span><select id="fs_day">${FM_DOW.map(d=>`<option value="${d}" ${+x.day===d?"selected":""}>${["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][d]}</option>`).join("")}</select></label>
+ <div class="grid2"><label class="field"><span>Começa</span><input id="fs_s" type="time" value="${esc(x.start||"")}"></label><label class="field"><span>Termina</span><input id="fs_e" type="time" value="${esc(x.end||"")}"></label></div>
+ <label class="field"><span>Onde (opcional)</span><input id="fs_p" maxlength="40" value="${esc(x.place||"")}" placeholder="Ex.: Sala 5, Clube"></label>
+ <label class="field"><span>Repete</span><select id="fs_wk"><option value="all" ${!x.wk||x.wk==="all"?"selected":""}>Toda semana</option><option value="A" ${x.wk==="A"?"selected":""}>Só na semana A</option><option value="B" ${x.wk==="B"?"selected":""}>Só na semana B</option></select><span class="tiny muted">Esta semana é a semana ${fmWeekAB()}.</span></label>
+ <button class="btn block" data-act="fmSchoolSave" data-v="${x.id||""}">Salvar</button>${x.id?`<button class="btn danger block" data-act="fmSchoolDel" data-v="${x.id}">Apagar</button>`:""}</div>`)}
+Object.assign(A,{
+ fmWho:el=>{UI.fmWho=el.dataset.v;render()},fmSchoolNew:()=>fmSchoolForm(),fmSchoolEdit:el=>fmSchoolForm(FM().school[el.dataset.v]),
+ fmSchoolSave:el=>{const what=v("fs_what").trim();if(!what){toast("Escreva a aula ou atividade.");return}const id=el.dataset.v||rid();FM().school[id]={id,who:v("fs_who").trim(),what,day:+v("fs_day"),start:v("fs_s"),end:v("fs_e"),place:v("fs_p").trim(),wk:v("fs_wk")};closeModal();fmSave()},
+ fmSchoolDel:el=>{delete FM().school[el.dataset.v];closeModal();fmSave()}});
+/* ---------------- contatos ---------------- */
+function fmContactsView(){const L=Object.values(FM().contacts).filter(x=>x&&x.name).sort((a,b)=>(a.role||"").localeCompare(b.role||"")||a.name.localeCompare(b.name));
+ const tel=p=>String(p||"").replace(/[^\d+]/g,"");const wa=p=>{let d=String(p||"").replace(/\D/g,"");if(d.length<=11)d="55"+d;return d};
+ return L.length?`<div class="card list">${L.map(x=>`<div class="item" style="gap:10px"><button data-act="fmContactEdit" data-v="${x.id}" class="grow" style="text-align:left;background:none;border:0;cursor:pointer;padding:0"><b class="small">${esc(x.name)}</b>${x.role?` <span class="tiny muted">· ${esc(x.role)}</span>`:""}<span class="tiny muted" style="display:block">${esc(x.phone||"")}${x.notes?" · "+esc(x.notes):""}</span></button>${x.phone?`<a class="btn ghost sm" href="tel:${tel(x.phone)}" aria-label="Ligar">📞</a><a class="btn ghost sm" href="https://wa.me/${wa(x.phone)}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>`:""}</div>`).join("")}</div>`
+ :`<div class="card empty">Pediatra, escola, babá, vizinho, encanador, plano de saúde… Os contatos que a família toda precisa ter à mão.</div>`}
+function fmContactForm(x){x=x||{};openModal(x.id?"Contato":"Novo contato",`<div class="stack" style="gap:10px">
+ <label class="field"><span>Nome</span><input id="fc_n" maxlength="50" value="${esc(x.name||"")}" placeholder="Ex.: Dra. Paula"></label>
+ <label class="field"><span>Quem é</span><input id="fc_r" maxlength="30" list="fc_roles" value="${esc(x.role||"")}" placeholder="Ex.: pediatra"><datalist id="fc_roles">${["Pediatra","Escola","Babá","Vizinho","Encanador","Eletricista","Plano de saúde","Farmácia","Emergência"].map(r=>`<option value="${r}">`).join("")}</datalist></label>
+ <label class="field"><span>Telefone</span><input id="fc_p" inputmode="tel" maxlength="20" value="${esc(x.phone||"")}" placeholder="(11) 99999-9999"></label>
+ <label class="field"><span>Observação (opcional)</span><input id="fc_o" maxlength="80" value="${esc(x.notes||"")}" placeholder="Ex.: atende só de manhã"></label>
+ <button class="btn block" data-act="fmContactSave" data-v="${x.id||""}">Salvar</button>${x.id?`<button class="btn danger block" data-act="fmContactDel" data-v="${x.id}">Apagar</button>`:""}</div>`)}
+Object.assign(A,{
+ fmContactNew:()=>fmContactForm(),fmContactEdit:el=>fmContactForm(FM().contacts[el.dataset.v]),
+ fmContactSave:el=>{const name=v("fc_n").trim();if(!name){toast("Escreva o nome.");return}const id=el.dataset.v||rid();FM().contacts[id]={id,name,role:v("fc_r").trim(),phone:v("fc_p").trim(),notes:v("fc_o").trim()};closeModal();fmSave()},
+ fmContactDel:el=>{delete FM().contacts[el.dataset.v];closeModal();fmSave()}});
+/* ---------------- documentos ---------------- */
+const fmSt=()=>sb&&sb.storage.from("familia");
+function fmDocsView(){const L=Object.values(FM().docs).filter(x=>x&&x.title).sort((a,b)=>(a.who||"").localeCompare(b.who||"")||a.title.localeCompare(b.title));
+ const soon=x=>{if(!x.exp)return"";const d=Math.round((parseDate(x.exp)-parseDate(today()))/864e5);return d<0?`<span class="tiny" style="color:var(--bad);font-weight:700">venceu em ${ddmm(x.exp)}</span>`:d<=60?`<span class="tiny" style="color:var(--warn);font-weight:700">vence em ${d} dias</span>`:`<span class="tiny muted">válido até ${ddmm(x.exp)}</span>`};
+ return `${L.length?`<div class="card list">${L.map(x=>`<button class="item" data-act="fmDoc" data-v="${x.id}" style="width:100%;text-align:left;background:none;border:0;cursor:pointer"><span style="font-size:22px">${x.file?(String(x.file.mime||"").includes("pdf")?"📕":"🖼️"):"📄"}</span><span class="grow"><b class="small">${esc(x.title)}</b>${x.who?` <span class="tiny muted">· ${esc(x.who)}</span>`:""}<span style="display:block">${soon(x)||(x.num?`<span class="tiny muted">nº ${esc(x.num)}</span>`:"")}</span></span><span class="muted">›</span></button>`).join("")}</div>`
+ :`<div class="card empty">RG, CPF, carteira de vacinação, certidões, plano de saúde, contrato do aluguel… Guardados num lugar só, com aviso de vencimento.</div>`}
+ <span class="tiny muted" style="line-height:1.5">Só quem é da família no Prumo vê os documentos. Para números muito sensíveis, prefira guardar só a foto.</span>`}
+function fmDocForm(x){x=x||{};openModal(x.id?"Documento":"Novo documento",`<div class="stack" style="gap:10px">
+ <label class="field"><span>Documento</span><input id="fd_t" maxlength="50" list="fd_ts" value="${esc(x.title||"")}" placeholder="Ex.: Carteira de vacinação"><datalist id="fd_ts">${["RG","CPF","CNH","Certidão de nascimento","Carteira de vacinação","Cartão do SUS","Plano de saúde","Passaporte","Título de eleitor","Contrato do aluguel"].map(r=>`<option value="${r}">`).join("")}</datalist></label>
+ <label class="field"><span>De quem</span><input id="fd_w" maxlength="30" value="${esc(x.who||"")}" placeholder="Ex.: Bia"></label>
+ <div class="grid2"><label class="field"><span>Número (opcional)</span><input id="fd_n" maxlength="40" value="${esc(x.num||"")}"></label><label class="field"><span>Validade (opcional)</span><input id="fd_e" type="date" value="${esc(x.exp||"")}"></label></div>
+ <label class="field"><span>${x.file?"Trocar o arquivo":"Foto ou PDF (opcional)"}</span><input id="fd_f" type="file" accept="image/*,application/pdf"></label>${x.file?`<span class="tiny muted">Arquivo atual: ${esc(x.file.name||"arquivo")}</span>`:""}
+ <label class="field"><span>Observação (opcional)</span><input id="fd_o" maxlength="80" value="${esc(x.notes||"")}"></label>
+ <button class="btn block" data-act="fmDocSave" data-v="${x.id||""}">Salvar</button>${x.id?`<button class="btn danger block" data-act="fmDocDel" data-v="${x.id}">Apagar</button>`:""}</div>`)}
+async function fmUpload(id,file){if(!fmSt()||Store.demo)throw new Error("Envio de arquivos indisponível na demonstração.");let blob=file,mime=file.type||"application/octet-stream",ext=(file.name.split(".").pop()||"bin").toLowerCase().slice(0,5);
+ if(/^image\//.test(mime)&&typeof phCompress==="function"){blob=await phCompress(file);mime="image/jpeg";ext="jpg"}if(blob.size>10*1024*1024)throw new Error("O arquivo passa de 10 MB.");
+ const path=`${TEAM.id}/${id}/${Date.now().toString(36)}.${ext}`;const {error}=await fmSt().upload(path,blob,{contentType:mime,upsert:false});if(error)throw error;return{path,mime,name:file.name.slice(0,60)}}
+Object.assign(A,{
+ fmDocNew:()=>fmDocForm(),fmDoc:el=>{const x=FM().docs[el.dataset.v];if(!x)return;openModal(x.title,`<div class="stack" style="gap:10px"><span class="small">${x.who?esc(x.who)+" · ":""}${x.num?"nº "+esc(x.num):""}${x.exp?" · válido até "+ddmm(x.exp):""}</span>${x.notes?`<span class="small muted">${esc(x.notes)}</span>`:""}
+  ${x.file?`<button class="btn block" data-act="fmDocOpen" data-v="${x.id}">Abrir ${String(x.file.mime||"").includes("pdf")?"o PDF":"a foto"}</button>`:""}<div class="grid2"><button class="btn ghost" data-act="fmDocEdit" data-v="${x.id}">Editar</button><button class="btn ghost" data-act="closeModal">Fechar</button></div></div>`)},
+ fmDocEdit:el=>fmDocForm(FM().docs[el.dataset.v]),
+ fmDocOpen:async el=>{const x=FM().docs[el.dataset.v];if(!x||!x.file)return;const w=window.open("","_blank");try{const r=await fmSt().createSignedUrl(x.file.path,300);if(r.error)throw r.error;if(w)w.location=r.data.signedUrl;else location.href=r.data.signedUrl}catch(e){if(w)w.close();toast("Não consegui abrir o arquivo agora.")}},
+ fmDocSave:async el=>{const title=v("fd_t").trim();if(!title){toast("Escreva qual é o documento.");return}const id=el.dataset.v||rid();const old=FM().docs[id]||{};const f=(document.getElementById("fd_f")||{}).files;let file=old.file||null;
+  if(f&&f[0]){el.disabled=true;el.textContent="Enviando…";try{file=await fmUpload(id,f[0]);if(old.file)try{await fmSt().remove([old.file.path])}catch(e){}}catch(e){el.disabled=false;el.textContent="Salvar";toast((e&&e.message)||"Não consegui enviar o arquivo.",5000);return}}
+  FM().docs[id]={id,title,who:v("fd_w").trim(),num:v("fd_n").trim(),exp:v("fd_e")||"",notes:v("fd_o").trim(),file,by:old.by||ME.uid};closeModal();fmSave();toast("Documento guardado.")},
+ fmDocDel:async el=>{const x=FM().docs[el.dataset.v];if(x&&x.file)try{await fmSt().remove([x.file.path])}catch(e){}delete FM().docs[el.dataset.v];closeModal();fmSave()}});
+/* ---------------- cheguei ---------------- */
+function fmLocView(){const L=FM().loc;const mem=teamMembers();
+ return `<div class="card stack" style="gap:10px"><b>Avise a família</b><div class="grid2" style="gap:8px"><button class="btn" data-act="fmLoc" data-v="🏠 Cheguei em casa">🏠 Cheguei em casa</button><button class="btn line" data-act="fmLoc" data-v="🚗 Saí, a caminho">🚗 Saí, a caminho</button><button class="btn line" data-act="fmLoc" data-v="🏫 Cheguei na escola/trabalho">🏫 Cheguei</button><button class="btn line" data-act="fmLocGps">📍 Mandar onde estou</button></div>
+ <div class="row" style="gap:8px"><input id="fm_loct" class="grow" maxlength="60" placeholder="Ou escreva: “no mercado, chego 19h”"><button class="btn sm" data-act="fmLocTxt">Avisar</button></div>
+ <span class="tiny muted" style="line-height:1.5">O Prumo só envia quando você toca. Ninguém é rastreado em segundo plano.</span></div>
+ <div class="card list">${mem.map(m=>{const x=L[m.uid];return `<div class="item" style="gap:10px"><span class="avatar">${teamInitials(m.uid)}</span><span class="grow"><b class="small">${esc(teamNick(m.uid))}</b><span class="tiny muted" style="display:block">${x?`${esc(x.txt)} · ${fmAgo(x.at)}`:"Ainda não avisou"}</span></span>${x&&x.lat?`<a class="btn ghost sm" href="https://maps.google.com/?q=${x.lat},${x.lng}" target="_blank" rel="noopener">Ver no mapa</a>`:""}</div>`}).join("")}</div>`}
+function fmLocSet(txt,pos){FM().loc[ME.uid]={txt:String(txt).slice(0,60),at:Date.now(),lat:pos?+pos.lat.toFixed(5):null,lng:pos?+pos.lng.toFixed(5):null};
+ const id=Date.now().toString(36)+rid().slice(0,4);FM().chat[id]={id,by:ME.uid,t:txt+(pos?" (localização enviada)":""),at:Date.now()};fmSave();toast("A família foi avisada.")}
+Object.assign(A,{
+ fmLoc:el=>fmLocSet(el.dataset.v),
+ fmLocTxt:()=>{const t=v("fm_loct").trim();if(!t){toast("Escreva o aviso.");return}fmLocSet("📍 "+t)},
+ fmLocGps:()=>{if(!navigator.geolocation){toast("Este aparelho não informa a localização.");return}toast("Pegando a sua localização…");navigator.geolocation.getCurrentPosition(p=>fmLocSet("📍 Estou aqui",{lat:p.coords.latitude,lng:p.coords.longitude}),()=>toast("Sem permissão de localização. Libere nos ajustes para usar."),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}});
+/* ---------------- compromisso a partir de mensagem ---------------- */
+function fmParseMsg(txt){const s=String(txt||"");const n=fmNorm(s);const td=parseDate(today());let date="",time="";
+ let m=n.match(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/);if(m){let y=m[3]?+m[3]:td.getFullYear();if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&d<td)d.setFullYear(y+1);date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+ if(!date){const MES=["janeiro","fevereiro","marco","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];const r=n.match(new RegExp("\\b(\\d{1,2}) de ("+MES.join("|")+")"));if(r){const d=new Date(td.getFullYear(),MES.indexOf(r[2]),+r[1]);if(d<td)d.setFullYear(d.getFullYear()+1);date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}}
+ if(!date){if(/\bamanha\b/.test(n))date=addDays(today(),1);else if(/\bhoje\b/.test(n))date=today();else{const W=["domingo","segunda","terca","quarta","quinta","sexta","sabado"];const r=n.match(/\b(domingo|segunda|terca|quarta|quinta|sexta|sabado)\b/);if(r){let k=(W.indexOf(r[1])-td.getDay()+7)%7||7;date=addDays(today(),k)}else{const r2=n.match(/\bdia (\d{1,2})\b/);if(r2){const d=new Date(td.getFullYear(),td.getMonth(),+r2[1]);if(d<td)d.setMonth(d.getMonth()+1);date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}}}}
+ const t=n.match(/\b(\d{1,2})[:h](\d{2})\b/)||n.match(/\b(?:as|a partir das|das)\s*(\d{1,2})\s*h?\b/)||n.match(/\b(\d{1,2})\s*h(?:oras|rs)?\b/);if(t){const h=+t[1],mi=t[2]?+t[2]:0;if(h<24&&mi<60)time=String(h).padStart(2,"0")+":"+String(mi).padStart(2,"0")}
+ const first=s.split(/\n/).map(x=>x.trim()).filter(Boolean)[0]||"";const title=first.replace(/[*_~]/g,"").slice(0,60);const place=(s.match(/(?:local|endereço|onde)\s*:\s*(.+)/i)||[])[1]||"";return{date,time,title,place:place.trim().slice(0,60),notes:s.slice(0,500)}}
+A.fmMsgEvent=()=>openModal("Compromisso a partir de mensagem",`<div class="stack" style="gap:10px"><p class="small muted" style="margin:0;line-height:1.5">Cole o convite, o recado da escola ou o e-mail. O Prumo encontra a data, a hora e o título e abre o compromisso para você conferir.</p><textarea id="fm_mtxt" rows="7" placeholder="Ex.: Festa de aniversário da Laura, sábado 14/12 às 15h, no Buffet Alegria"></textarea><button class="btn block" data-act="fmMsgGo">Criar compromisso</button></div>`);
+A.fmMsgGo=()=>{const p=fmParseMsg(v("fm_mtxt"));if(!p.title){toast("Cole o texto da mensagem.");return}closeModal();UI.tab=teamAg()?"agenda":UI.tab;UI.agendaSub="cal";
+ setTimeout(()=>{eventForm(null,p.date||today());const set=(i,x)=>{const e=document.getElementById(i);if(e&&x){e.value=x;e.dispatchEvent(new Event("input"))}};set("v_title",p.title);set("v_date",p.date);set("v_time",p.time);set("v_place",p.place);set("v_notes",p.notes);toast(p.date?"Confira os dados e salve.":"Não achei a data. Escolha antes de salvar.",4000)},50);try{trackOnce("familia:msg")}catch(e){}};
+/* ---------------- tela da cozinha (tablet na parede) ---------------- */
+function fmKitchenHTML(){const now=new Date();const td=today();const ev=(()=>{try{return eventsOn(td).filter(e=>e.id!=="prumo_daily").sort((a,b)=>(a.time||"").localeCompare(b.time||""))}catch(e){return[]}})();
+ const M=FM().meals,R=FM().recipes;const meal=k=>{const x=M[td+"_"+k];const r=x&&x.r&&R[x.r];return r?r.title:x&&x.t||""};const bd=fmBdays().filter(b=>b.days<=14).slice(0,4);const shop=fmShopPending().slice(0,10);const msgs=Object.values(FM().chat).sort((a,b)=>b.at-a.at).slice(0,3);
+ const sch=fmSchool().filter(x=>+x.day===now.getDay()&&(!x.wk||x.wk==="all"||x.wk===fmWeekAB())).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+ const box=(t,c)=>`<div style="background:var(--surface);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;min-width:0"><b style="font-size:20px">${t}</b>${c}</div>`;const li=x=>`<div style="font-size:18px;line-height:1.35">${x}</div>`;
+ return `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px"><div><div class="num" style="font-size:72px;font-weight:800;line-height:1">${fmHM(now)}</div><div style="font-size:22px;color:var(--muted)">${["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][now.getDay()]}, ${now.getDate()} de ${MONTHS[now.getMonth()].toLowerCase()}</div></div><div style="text-align:right">${logoHTML(34)}<div style="font-size:16px;color:var(--muted);margin-top:4px">${esc(TEAM.name)}</div><button class="btn ghost" data-act="fmKitchenClose" style="margin-top:10px">Sair</button></div></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px">
+  ${box("🗓️ Hoje",ev.length?ev.slice(0,7).map(e=>li(`<b>${e.time||"—"}</b> ${esc(e.title)}`)).join(""):li('<span style="color:var(--muted)">Nada na agenda</span>'))}
+  ${box("🍲 Cardápio",li(`<b>Almoço:</b> ${esc(meal("alm")||"—")}`)+li(`<b>Jantar:</b> ${esc(meal("jan")||"—")}`))}
+  ${sch.length?box("🎒 Horários de hoje",sch.slice(0,6).map(x=>li(`<b>${esc(x.start||"")}</b> ${esc(x.who?x.who+": ":"")}${esc(x.what)}`)).join("")):""}
+  ${box(`🛒 Faltando (${fmShopPending().length})`,shop.length?shop.map(x=>li("• "+esc(x.t))).join(""):li('<span style="color:var(--muted)">Nada faltando</span>'))}
+  ${bd.length?box("🎂 Aniversários",bd.map(b=>li(`<b>${b.days===0?"Hoje":b.days===1?"Amanhã":ddmm(b.date)}</b> ${esc(b.name)}${b.age!=null?` (${b.age})`:""}`)).join("")):""}
+  ${msgs.length?box("💬 Recados",msgs.map(x=>li(`<b>${esc(teamNick(x.by).split(" ")[0])}:</b> ${esc(String(x.t).slice(0,90))}`)).join("")):""}
+ </div>`}
+let FMK=null;
+A.fmKitchen=async()=>{try{trackOnce("familia:cozinha")}catch(e){}let o=document.getElementById("fmKitchen");if(!o){o=document.createElement("div");o.id="fmKitchen";o.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--bg);padding:28px 32px;overflow:auto";document.body.appendChild(o)}
+ const draw=()=>{if(!TEAM||!teamHas("fam")){A.fmKitchenClose();return}o.innerHTML=fmKitchenHTML()};draw();clearInterval(FMK);FMK=setInterval(draw,30000);
+ try{if(navigator.wakeLock)UI.fmWake=await navigator.wakeLock.request("screen")}catch(e){}try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){}};
+A.fmKitchenClose=()=>{clearInterval(FMK);FMK=null;const o=document.getElementById("fmKitchen");if(o)o.remove();try{UI.fmWake&&UI.fmWake.release()}catch(e){}UI.fmWake=null;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}};
+/* redesenha a tela da cozinha quando algo muda */
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{const o=document.getElementById("fmKitchen");if(o&&TEAM&&teamHas("fam"))o.innerHTML=fmKitchenHTML()}catch(e){}return x}}
+/* ---------------- criar a equipe da família ---------------- */
+A.famNew=()=>{if(!Store.cloud&&!Store.demo){toast("Para criar o espaço da família, entre com uma conta.");return}openModal("Espaço da família",`<div class="stack" style="gap:10px"><p class="small" style="margin:0;line-height:1.5">Um lugar da casa, junto com o seu Prumo pessoal: lista de compras que todos veem na hora, cardápio da semana e receitas, recados, aniversários, horários das crianças, contatos, documentos, agenda e tarefas da família.</p>
+ <div class="card flat stack-s" style="gap:6px;padding:10px 12px"><b class="small">Por que é diferente de uma equipe de amigos ou de trabalho?</b><span class="tiny muted" style="line-height:1.5">Com amigos, o foco é dividir contas e marcar encontros. No trabalho, é entregar tarefas e projetos. Em casa, o dia a dia é outro: o que falta no mercado, o que tem para o jantar, quem busca as crianças, quando é o aniversário da vó, onde está a carteira de vacinação. Por isso o espaço da família ganha uma aba própria só com isso, e uma tela para deixar no tablet da cozinha.</span><span class="tiny muted" style="line-height:1.5">Cada um continua com o seu Prumo pessoal: as suas finanças, saúde e estudos não aparecem para a família.</span></div>
+ <label class="field"><span>Nome</span><input id="fam_name" maxlength="60" placeholder="Ex.: Família Silva, Casa da Ana"></label>
+ <label class="check" style="align-items:center"><input type="checkbox" id="fam_fin"><span class="small">Incluir finanças da casa (contas e gastos em comum)</span></label>
+ <p class="tiny muted" style="margin:0">Depois é só convidar a família pelo e-mail que cada um usa no Prumo.</p><button class="btn block" data-act="famCreate">Criar espaço da família</button></div>`)};
+A.famCreate=async()=>{const name=v("fam_name").trim();if(!name){toast("Dê um nome para o espaço da família.");return}const f={agenda:true,tasks:true,fin:!!$("#fam_fin").checked,quotes:false,vaq:true,proj:false,desafios:true,fam:true};
+ const id=await trpc("team_create",{p_name:name,p_features:f,p_nick:fullNick()});if(!id)return;closeModal();try{trackOnce("familia:criou")}catch(e){}await teamsLoad();teamEnter(id);UI.tab="fam";render();toast(`Pronto! Convide a família em ${name} › Gerenciar.`,5000)};
+/* tipos de espaço: amigos, trabalho e família (cada um liga módulos diferentes) */
+const TEAM_TYPES=[["amigos","👫","Amigos","Rachar a conta do churrasco e da viagem, marcar os encontros e fazer desafios juntos.",{agenda:true,vaq:true,desafios:true}],
+ ["trabalho","💼","Trabalho","Tarefas com responsável, projetos com etapas, orçamentos para clientes e as finanças do negócio.",{agenda:true,tasks:true,proj:true,quotes:true,fin:true}],
+ ["familia","👨‍👩‍👧","Família","A rotina da casa: lista de compras, cardápio, aniversários, horários das crianças, documentos, recados e “cheguei”, além da agenda e das tarefas.",null]];
+function teamTypesHTML(){return `<div class="stack-s" style="gap:8px"><b class="small">Para quem é esta equipe?</b><span class="tiny muted" style="line-height:1.45">Cada tipo já vem com o que costuma ser útil. Amigos dividem contas, quem trabalha junto organiza entregas, e a família cuida da rotina da casa. Depois dá para ligar ou desligar qualquer módulo.</span>
+ ${TEAM_TYPES.map(([id,ic,n,d])=>`<button type="button" class="card flat row" data-act="teamType" data-v="${id}" style="gap:12px;align-items:flex-start;text-align:left;cursor:pointer;padding:10px 12px;border:2px solid ${UI.teamType===id?"var(--pig-deep)":"transparent"}"><span style="font-size:26px;line-height:1">${ic}</span><span class="stack-s" style="gap:2px"><b class="small">${n}</b><span class="tiny muted" style="line-height:1.4">${d}</span></span></button>`).join("")}</div>`}
+A.teamType=el=>{const id=el.dataset.v;UI.teamType=id;if(id==="familia"){A.famNew();return}const t=TEAM_TYPES.find(x=>x[0]===id);
+ document.querySelectorAll("#modal .tf_feat").forEach(c=>{c.checked=!!t[4][c.dataset.k]});document.querySelectorAll('#modal [data-act="teamType"]').forEach(b=>b.style.borderColor=b.dataset.v===id?"var(--pig-deep)":"transparent");
+ const n=document.getElementById("tf_name");if(n&&!n.value){n.placeholder=id==="amigos"?"Ex.: Rachas da faculdade":"Ex.: Studio Lima, Equipe de vendas";n.focus()}};
+{const _tn=teamNewView;teamNewView=function(){UI.teamType=null;const r=_tn.apply(this,arguments);try{const st=document.querySelector("#modal .sheet .stack");if(st&&!st.querySelector('[data-act="teamType"]'))st.insertAdjacentHTML("afterbegin",teamTypesHTML())}catch(e){}return r}}
+/* na demonstração, uma família de exemplo */
+{const _dt=demoTeams;demoTeams=function(){_dt.apply(this,arguments);if(!TEAMS.some(t=>t.id==="demo-fam"))TEAMS.push({id:"demo-fam",name:"Família Silva",owner:"demo",features:{agenda:true,tasks:true,vaq:true,desafios:true,fam:true},members:[{uid:"demo",nick:"José Silva",email:"jose@exemplo.com"},{uid:"m_ana",nick:"Ana Silva",email:"ana@exemplo.com",pig:{pet:true,equip:{head:"laco"},mood:"feliz",score:88}}],invites:[]});TCOUNT["demo-fam"]=2}}
+{const _dd=demoTeamData;demoTeamData=function(){_dd.apply(this,arguments);if(!TEAM||TEAM.id!=="demo-fam")return;const D=n=>addDays(today(),n),now=Date.now();
+ TD.fam={fam:{shop:{s1:{id:"s1",t:"Leite",by:"m_ana",at:now-3e6},s2:{id:"s2",t:"Pão de forma",by:"demo",at:now-2e6},s3:{id:"s3",t:"Banana",by:"m_ana",at:now-1e6,done:true,doneAt:now-5e5}},
+  recipes:{r1:{id:"r1",title:"Lasanha da vó",serv:"6",ing:["500 g de massa de lasanha","500 g de carne moída","2 sachês de molho de tomate","300 g de muçarela","200 g de presunto"],prep:"Refogue a carne com o molho. Monte camadas de massa, molho, presunto e queijo. Forno a 200 °C por 40 minutos.",by:"m_ana"}},
+  meals:{[today()+"_alm"]:{r:"r1"},[today()+"_jan"]:{t:"Sopa de legumes"}},bdays:{b1:{id:"b1",name:"Vó Maria",rel:"avó",d:D(9).slice(5),y:1952}},
+  school:{c1:{id:"c1",who:"Pedro",what:"Escola",day:parseDate(today()).getDay(),start:"07:30",end:"12:00",wk:"all"},c2:{id:"c2",who:"Pedro",what:"Natação",day:parseDate(today()).getDay(),start:"17:00",end:"18:00",place:"Clube",wk:"all"}},
+  contacts:{k1:{id:"k1",name:"Dra. Paula",role:"Pediatra",phone:"(11) 99999-0000"}},docs:{d1:{id:"d1",title:"Carteira de vacinação",who:"Pedro",exp:""}},
+  chat:{m1:{id:"m1",by:"m_ana",t:"Comprei o presente da vó 🎁",at:now-36e5},m2:{id:"m2",by:"demo",t:"Ótimo! Eu busco o Pedro na natação.",at:now-30e5}},loc:{m_ana:{txt:"🏠 Cheguei em casa",at:now-12e5}}}}}}
 
 /* início */
 (function boot(){

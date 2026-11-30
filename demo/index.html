@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <base href="../">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="description" content="Prumo: Vida em ordem. Organize o dinheiro, os estudos, a saúde e a agenda.">
+<meta name="description" content="Prumo: Vida em ordem. Dinheiro, rotina, saúde, estudos e fé num app só: anote gastos falando ou com a foto do cupom, veja os próximos 30 dias, lembretes de remédios, resumos de livros e muito mais. Começar é grátis.">
+<meta property="og:title" content="Prumo: Vida em ordem">
+<meta property="og:description" content="Dinheiro, rotina, saúde, estudos e fé num app só. Começar é grátis.">
+<meta property="og:image" content="https://prumovidaemordem.com.br/img/site/inicio.jpg">
+<meta property="og:url" content="https://prumovidaemordem.com.br/">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://prumovidaemordem.com.br/">
 <meta name="theme-color" content="#FBF6F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#171114" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="demo/manifest.webmanifest">
@@ -8110,7 +8116,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.72";
+const PRUMO_V="2.73";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -9889,6 +9895,126 @@ A.resListen=el=>{const r=RESUMOS.find(x=>x.id===el.dataset.v);if(!r)return;if(RS
  h=h.replace(/<button class="on" data-act="study" data-v="historico">/,`<button class="" data-act="study" data-v="historico">`).replace(/(<button class="[^"]*" data-act="study" data-v="podcasts">)/,`<button class="on" data-act="study" data-v="resumos">Resumos</button>$1`);
  const i=h.indexOf('<div class="subtabs">');const j=h.indexOf("</div>",i)+6;let body="";try{body=resView()}catch(e){console.warn(e);body=`<div class="card">Não deu para abrir os resumos agora.</div>`}return h.slice(0,j)+body+"</div>"}}
 {const _st=A.study;if(_st)A.study=function(el){if(el&&el.dataset&&el.dataset.v!=="resumos")resStop();return _st.apply(this,arguments)}}
+
+/* ---------- Site (página inicial para quem ainda não entrou) ----------
+   Na web, quem não está logado vê o site completo do Prumo, com a área de entrar/criar conta no topo.
+   No app do iPhone (Capacitor) e na demonstração continua só a tela de login de sempre.
+   Inclui uma prévia interativa: Modo Porquinho x Modo Foco (troca as telas e as cores da própria página). */
+const LP={mode:"pig",shot:0};
+const lpNative=()=>{try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}};
+const lpOn=()=>!lpNative()&&!/\/demo\//.test(location.pathname)&&!/[?&]demo\b/.test(location.search);
+const LP_IMG="/img/site/";
+const lpPhone=(src,alt,cls)=>`<figure class="lp-phone ${cls||""}"><img src="${LP_IMG}${src}" alt="${esc(alt)}" loading="lazy" width="390" height="844"></figure>`;
+const LP_FEAT=[
+ {id:"fin",k:"R",t:"Seu dinheiro, sem planilha",img:"financas.jpg",img2:"previsao.jpg",
+  d:"Anote um gasto em segundos e veja para onde o dinheiro vai, quanto ainda dá para gastar e o que vem pela frente.",
+  l:["📸 <b>Foto do cupom ou PDF do comprovante</b>: o Prumo lê loja, valor, data e categoria, e separa o cupom por categoria","🎙️ <b>Falar para lançar</b>: diga “gastei 32 no Uber” e pronto","🔮 <b>Próximos 30 dias</b>: contas, faturas e salário juntos, com aviso se o saldo pode ficar negativo","💳 <b>Cartões e parcelas</b>: cada compra na fatura certa, com o melhor dia de compra","🎯 <b>Limites por categoria</b> e <b>caçador de assinaturas</b> que acha o que se repete todo mês","🐷 <b>Cofrinhos</b> para cada sonho, plano de dívidas, “Posso comprar?” e destino do 13º","📥 Importa o extrato do banco (OFX ou CSV), sem pedir senha de banco"]},
+ {id:"agenda",k:"U",t:"Tempo e tarefas no lugar",img:"agenda.jpg",
+  d:"Tire as coisas da cabeça e deixe o Prumo lembrar na hora certa.",
+  l:["📅 Agenda, tarefas e projetos com lembretes no celular","⏱️ Modo foco para estudar ou trabalhar uma coisa de cada vez","🔒 Bloqueio de apps nos horários que você escolher (iPhone)","🔁 Remarque sem culpa o que ficou para trás"]},
+ {id:"saude",k:"O",t:"Corpo e rotina em dia",img:"saude.jpg",
+  d:"Pequenos passos todo dia, sem complicação.",
+  l:["💧 Copos de água, 💊 remédios com lembrete e 🏃 exercícios","🔥 <b>Desafio Prumo</b>: 28 dias de treinos em casa guiados por voz, com todo mundo junto","🧘 Meditações e respiração","⌚ Lê seus treinos e passos do app Saúde do iPhone"]},
+ {id:"estudos",k:"M",t:"Mente que não para de crescer",img:"estudos.jpg",
+  d:"Leitura, cursos e conteúdo bom para todo dia.",
+  l:["📖 <b>Resumos de livros</b> em 5 minutos, para ler ou ouvir, com quiz","🎓 Cursos de finanças com <b>certificado</b> e cursos gratuitos do YouTube","🎧 Audiolivros e podcasts","📚 Registro de leituras e tempo de estudo"]},
+ {id:"oracao",k:"P",t:"Pausa, fé e propósito",img:"oracao.jpg",
+  d:"Um momento do dia para respirar, agradecer e lembrar por que você começou.",
+  l:["🙏 Checklist diário de oração da sua tradição","🕊️ Orações para cada momento (ansiedade, gratidão, luto, decisões)","💗 Seu motivo sempre à vista na tela inicial"]}];
+const LP_FAQ=[
+ ["O Prumo é gratuito?","Sim, começar é grátis. Você cria a conta em menos de um minuto e já usa finanças, agenda, saúde, estudos e oração. Alguns recursos extras fazem parte do Prumo Plus, mas tudo o que é essencial funciona sem pagar nada."],
+ ["Preciso conectar minha conta do banco?","Não. Você anota pelo app (digitando, falando ou com a foto do comprovante) ou importa o extrato do banco em OFX ou CSV. O Prumo nunca pede a senha do seu banco."],
+ ["Funciona no iPhone e no Android?","No iPhone há o app na App Store. Em qualquer aparelho, inclusive Android e computador, o Prumo funciona direto no navegador, neste site, e dá para colocar o ícone na tela inicial."],
+ ["Meus dados ficam seguros?","Seus dados ficam guardados na sua conta, com conexão segura, seguindo a LGPD. Não há anúncios no app. Você pode baixar uma cópia ou apagar sua conta quando quiser."],
+ ["Achei o porquinho fofo demais. Dá para usar de um jeito mais sério?","Dá. No Modo Foco o porquinho sai de cena, os sons e a chuva de moedas desligam e as cores ficam sóbrias. É só trocar no Perfil, quando quiser."],
+ ["Dá para usar com meu marido, esposa ou família?","Sim. Dá para dividir as finanças da casa com outra pessoa e criar equipes para desafios de leitura, exercício e metas em grupo."],
+ ["O que é o Método PRUMO?","São cinco áreas que andam juntas: Propósito, Recursos, Uso do tempo, Mente e Organismo. Quando uma fica para trás, puxa as outras. O Prumo te ajuda a cuidar de todas um pouco por dia."]];
+function lpModeHTML(){const pig=LP.mode==="pig";const shots=pig?[["porquinho.jpg","O porquinho do Prumo"],["inicio.jpg","Tela inicial no Modo Porquinho"]]:[["foco_inicio.jpg","Tela inicial no Modo Foco"],["foco_financas.jpg","Finanças no Modo Foco"]];
+ return `<div class="lp-mode-ph">${shots.map(([s,a])=>lpPhone(s,a)).join("")}</div>
+ <div class="lp-mode-tx"><h3>${pig?"🐷 Modo Porquinho":"🖤 Modo Foco"}</h3><p>${pig?"Um mascote que cresce com você, ganha roupinhas a cada sequência de dias, comemora suas conquistas e manda recados para te animar. Organizar a vida fica mais leve, e até divertido.":"Para quem prefere algo mais sério: sem mascote, sem sons, sem chuva de moedas e com cores sóbrias. Todos os recursos continuam lá, num visual limpo e direto ao ponto."}</p>
+ <ul>${(pig?["Roupinhas e prêmios por dias seguidos","Sons e comemorações","Recados do porquinho"]:["Sem mascote","Sem sons e sem animações","Visual sóbrio em grafite"]).map(x=>`<li>${x}</li>`).join("")}</ul><p class="lp-note">Você troca quando quiser, no Perfil.</p></div>`}
+function lpHTML(authCard){const pig=LP.mode==="pig";
+ return `<div class="lp ${pig?"":"lp-foco"}" id="lpTop">
+ <header class="lp-nav"><a class="lp-logo" href="#lpTop" data-act="lpGo" data-v="lpTop">${logoHTML(30)}</a>
+  <nav class="lp-links"><a href="#metodo" data-act="lpGo" data-v="metodo">Método</a><a href="#recursos" data-act="lpGo" data-v="recursos">Recursos</a><a href="#modos" data-act="lpGo" data-v="modos">Modo Foco</a><a href="#perguntas" data-act="lpGo" data-v="perguntas">Perguntas</a></nav>
+  <button class="lp-btn sm" data-act="lpEnter" data-v="entrar">Entrar</button></header>
+ <section class="lp-hero"><div class="lp-hero-tx">
+  <span class="lp-eyebrow">Vida em ordem, um pouco por dia</span>
+  <h1>Dinheiro, rotina, saúde, estudos e fé <span>num app só.</span></h1>
+  <p class="lp-lead">O Prumo junta tudo o que pesa na sua cabeça num lugar simples: anote gastos falando ou com a foto do cupom, veja o que vence nos próximos 30 dias, lembre dos remédios, leia um resumo de livro e cuide da sua fé. Com um porquinho que comemora cada passo, ou no Modo Foco, sem mascote.</p>
+  <div class="lp-cta"><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar minha conta grátis</button><button class="lp-btn ghost" data-act="howVideo">▶ Ver como funciona</button></div>
+  <div class="lp-trust"><span>✓ Começar é grátis</span><span>✓ Sem anúncios</span><span>✓ Sem senha de banco</span></div>
+  <a class="lp-store" href="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965" target="_blank" rel="noopener"> Baixar na App Store</a>
+ </div><div class="lp-auth" id="entrar">${authCard}</div></section>
+ <section class="lp-strip">${lpPhone("inicio.jpg","Tela inicial","s1")}${lpPhone("financas.jpg","Finanças","s2")}${lpPhone("saude.jpg","Desafio Prumo","s3")}</section>
+ <section class="lp-sec" id="metodo"><span class="lp-eyebrow">O Método PRUMO</span><h2>Cinco áreas que andam juntas</h2><p class="lp-sub">Quando uma área da vida fica para trás, ela puxa as outras. O Prumo mostra como está o seu equilíbrio e sugere por onde começar, com um check-up de 1 minuto no cadastro.</p>
+  <div class="lp-prumo">${PRUMO.map(a=>`<div class="lp-area" style="--c:${a.c}"><b>${a.k}</b><span class="n">${esc(a.n)}</span><span class="d">${esc(a.a)}</span></div>`).join("")}</div></section>
+ <section class="lp-sec" id="recursos"><span class="lp-eyebrow">Recursos</span><h2>Tudo o que você precisa, sem complicar</h2>
+  ${LP_FEAT.map((f,i)=>{const a=PRUMO.find(x=>x.k===f.k);return `<div class="lp-feat ${i%2?"rev":""}" id="f_${f.id}"><div class="lp-feat-ph">${lpPhone(f.img,f.t)}${f.img2?lpPhone(f.img2,f.t+" (previsão)","back"):""}</div><div class="lp-feat-tx"><span class="lp-tag" style="--c:${a?a.c:"var(--pig-deep)"}">${f.k} · ${esc(a?a.n:"")}</span><h3>${esc(f.t)}</h3><p>${esc(f.d)}</p><ul>${f.l.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>`}).join("")}</section>
+ <section class="lp-sec lp-modes" id="modos"><span class="lp-eyebrow">Do seu jeito</span><h2>Divertido ou sério? Você escolhe.</h2><p class="lp-sub">Toque para ver como fica cada modo. A página inteira muda junto.</p>
+  <div class="lp-switch" role="tablist"><button class="${pig?"on":""}" data-act="lpMode" data-v="pig">🐷 Modo Porquinho</button><button class="${pig?"":"on"}" data-act="lpMode" data-v="foco">🖤 Modo Foco</button></div>
+  <div class="lp-mode" id="lpMode">${lpModeHTML()}</div></section>
+ <section class="lp-sec"><div class="lp-cards">
+  <div class="lp-card"><span>👥</span><h3>Junto é mais fácil</h3><p>Divida as finanças da casa, crie equipes com amigos e participe de desafios de leitura, exercício e metas.</p></div>
+  <div class="lp-card"><span>🔥</span><h3>Sequência com prêmios</h3><p>Abra o Prumo todo dia e ganhe roupinhas para o porquinho. A constância vira hábito sem você perceber.</p></div>
+  <div class="lp-card"><span>🧾</span><h3>Para quem trabalha por conta</h3><p>Monte orçamentos bonitos para seus clientes, com Pix e WhatsApp, direto do app.</p></div>
+  <div class="lp-card"><span>🔐</span><h3>Seus dados são seus</h3><p>Sem anúncios, sem senha de banco, seguindo a LGPD. Baixe uma cópia ou apague sua conta quando quiser.</p></div></div></section>
+ <section class="lp-sec" id="perguntas"><span class="lp-eyebrow">Perguntas frequentes</span><h2>Ficou alguma dúvida?</h2><div class="lp-faq">${LP_FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></section>
+ <section class="lp-final"><div class="lp-final-pig">${typeof pigSVG==="function"?pigSVG({score:95,mood:"feliz",equip:{},env:0,mini:true}):"🐷"}</div><h2>Comece hoje. Leva menos de 1 minuto.</h2><p>Coloque sua vida no prumo, um pouco por dia.</p><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar minha conta grátis</button></section>
+ <footer class="lp-foot"><div>${logoHTML(24)}<span>Vida em ordem</span></div><nav><a href="/calculadoras/">Calculadoras grátis</a><a href="privacidade.html">Privacidade</a><a href="/certificado/">Validar certificado</a><a href="https://instagram.com/prumovidaemordem" target="_blank" rel="noopener">Instagram</a><a href="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965" target="_blank" rel="noopener">App Store</a></nav></footer>
+ </div>`}
+/* estilos do site */
+(function(){const st=document.createElement("style");st.textContent=`
+body.landing{padding-left:0!important}body.landing .app{max-width:none!important;padding:0!important}body.landing .toasts{padding-left:0!important}
+.lp{--lp-acc:var(--pig-deep);--lp-soft:var(--pig-soft);--lp-grad:linear-gradient(135deg,#FFE3EB 0%,#FFF4EE 55%,#EFE7FF 100%);color:var(--ink);font-family:var(--f-body);overflow-x:clip}
+.lp.lp-foco{--lp-acc:#2B1E24;--lp-soft:#F1ECEE;--lp-grad:linear-gradient(135deg,#F3F1F2 0%,#FAFAFA 60%,#ECEAEB 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lp{--lp-grad:linear-gradient(135deg,#2A1820,#1C1418 60%,#221A2C)}:root:not([data-theme="light"]) .lp.lp-foco{--lp-acc:#E9E3E6;--lp-grad:linear-gradient(135deg,#1E1C1D,#151415)}}
+:root[data-theme="dark"] .lp{--lp-grad:linear-gradient(135deg,#2A1820,#1C1418 60%,#221A2C)}
+.lp h1,.lp h2,.lp h3{font-family:var(--f-display);line-height:1.12;margin:0;letter-spacing:-.01em}
+.lp-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px max(16px,calc((100vw - 1160px)/2));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.lp-logo{text-decoration:none;color:inherit;display:flex;align-items:center}.lp-links{display:flex;gap:22px;margin-left:auto}.lp-links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15px}.lp-links a:hover{color:var(--ink)}
+@media (max-width:760px){.lp-links{display:none}.lp-nav .lp-btn{margin-left:auto}}
+.lp-btn{border:0;border-radius:14px;padding:15px 22px;font:inherit;font-weight:700;font-size:16px;background:var(--lp-acc);color:#fff;cursor:pointer;transition:transform .15s}.lp-btn:hover{transform:translateY(-1px)}.lp-btn.sm{padding:10px 16px;font-size:14px}.lp-btn.ghost{background:transparent;color:var(--lp-acc);border:2px solid var(--lp-acc)}
+.lp-foco .lp-btn:not(.ghost){color:var(--bg)}
+.lp-hero{background:var(--lp-grad);display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:56px max(16px,calc((100vw - 1160px)/2)) 64px}
+@media (max-width:900px){.lp-hero{grid-template-columns:1fr;gap:28px;padding-top:32px}}
+.lp-eyebrow{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--lp-acc);margin-bottom:12px}
+.lp-hero h1{font-size:clamp(34px,5.4vw,58px)}.lp-hero h1 span{color:var(--lp-acc)}
+.lp-lead{font-size:clamp(16px,1.6vw,19px);line-height:1.6;color:var(--muted);margin:18px 0 24px;max-width:620px}
+.lp-cta{display:flex;gap:12px;flex-wrap:wrap}.lp-trust{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;font-size:14px;font-weight:600;color:var(--muted)}
+.lp-store{display:inline-flex;margin-top:18px;background:#111;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:10px 16px;font-size:14px}
+.lp-auth{background:var(--surface);border-radius:24px;box-shadow:0 24px 60px rgba(43,30,36,.14);padding:22px 18px;border:1px solid var(--line)}.lp-auth .onb{max-width:none!important;padding:0!important;min-height:0!important}
+.lp-strip{display:flex;justify-content:center;gap:clamp(10px,3vw,36px);padding:0 16px;margin-top:-28px;position:relative}
+.lp-phone{margin:0;border-radius:34px;overflow:hidden;background:#111;padding:8px;box-shadow:0 30px 60px rgba(43,30,36,.22);width:clamp(150px,22vw,250px);flex:none}
+.lp-phone img{display:block;width:100%;height:auto;border-radius:27px;aspect-ratio:390/844;object-fit:cover;object-position:top}
+.lp-strip .s1,.lp-strip .s3{transform:translateY(34px)}@media (max-width:560px){.lp-strip .s3{display:none}.lp-phone{width:42vw}}
+.lp-sec{padding:72px max(16px,calc((100vw - 1160px)/2)) 0;text-align:center}.lp-sec h2{font-size:clamp(28px,4vw,42px)}.lp-sub{max-width:680px;margin:14px auto 0;color:var(--muted);font-size:17px;line-height:1.6}
+.lp-prumo{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:32px}@media (max-width:760px){.lp-prumo{grid-template-columns:repeat(2,1fr)}.lp-prumo .lp-area:last-child{grid-column:1/-1}}
+.lp-area{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 12px;display:flex;flex-direction:column;gap:6px;align-items:center;border-top:5px solid var(--c)}
+.lp-area b{font-family:var(--f-display);font-size:46px;line-height:1;color:var(--c)}.lp-area .n{font-weight:800}.lp-area .d{font-size:14px;color:var(--muted)}
+.lp-feat{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;text-align:left;margin-top:64px}.lp-feat.rev .lp-feat-ph{order:2}
+@media (max-width:860px){.lp-feat{grid-template-columns:1fr;gap:24px;margin-top:48px}.lp-feat.rev .lp-feat-ph{order:0}}
+.lp-feat-ph{display:flex;justify-content:center;position:relative;min-height:200px;isolation:isolate}.lp-feat-ph .lp-phone:first-child{position:relative;z-index:1}.lp-feat-ph .back{position:absolute;left:50%;top:30px;transform:translateX(-8%) rotate(7deg) scale(.82);z-index:0;opacity:.95}.lp-feat.rev .lp-feat-ph .back{transform:translateX(-92%) rotate(-7deg) scale(.82)}@media (max-width:560px){.lp-feat-ph .back{display:none}}
+.lp-feat-ph .lp-phone{width:clamp(200px,26vw,280px)}
+.lp-tag{display:inline-block;font-size:13px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:999px;padding:5px 12px;margin-bottom:12px}
+.lp-feat h3{font-size:clamp(26px,3vw,36px)}.lp-feat p{color:var(--muted);font-size:17px;line-height:1.6;margin:12px 0}.lp-feat ul,.lp-mode-tx ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.lp-feat li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;line-height:1.45;font-size:15px}
+.lp-switch{display:inline-flex;background:var(--surface2);border-radius:999px;padding:5px;margin-top:24px;gap:4px}.lp-switch button{border:0;background:transparent;font:inherit;font-weight:700;padding:11px 20px;border-radius:999px;cursor:pointer;color:var(--muted)}.lp-switch button.on{background:var(--lp-acc);color:#fff}.lp-foco .lp-switch button.on{color:var(--bg)}
+.lp-mode{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;text-align:left;margin-top:36px}@media (max-width:860px){.lp-mode{grid-template-columns:1fr}}
+.lp-mode-ph{display:flex;gap:16px;justify-content:center}.lp-mode-ph .lp-phone{width:clamp(140px,19vw,230px)}.lp-mode-ph .lp-phone:last-child{transform:translateY(30px)}
+.lp-mode-tx h3{font-size:30px}.lp-mode-tx p{color:var(--muted);font-size:17px;line-height:1.6}.lp-mode-tx li::before{content:"✓ ";color:var(--lp-acc);font-weight:800}.lp-note{font-size:14px!important}
+.lp-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:left}@media (max-width:900px){.lp-cards{grid-template-columns:1fr 1fr}}@media (max-width:520px){.lp-cards{grid-template-columns:1fr}}
+.lp-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px}.lp-card>span{font-size:30px}.lp-card h3{font-size:21px;margin:10px 0 6px}.lp-card p{margin:0;color:var(--muted);line-height:1.55;font-size:15px}
+.lp-faq{max-width:760px;margin:28px auto 0;text-align:left;display:flex;flex-direction:column;gap:10px}.lp-faq details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}.lp-faq summary{font-weight:700;cursor:pointer;font-size:16px}.lp-faq p{color:var(--muted);line-height:1.6;margin:10px 0 0}
+.lp-final{margin:80px max(16px,calc((100vw - 1160px)/2)) 0;background:var(--lp-grad);border-radius:32px;padding:44px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}.lp-final p{color:var(--muted);margin:0 0 8px;font-size:17px}.lp-final-pig{width:130px}.lp-foco .lp-final-pig{display:none}
+.lp-foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;padding:36px max(16px,calc((100vw - 1160px)/2)) calc(40px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:14px}.lp-foot>div{display:flex;align-items:center;gap:10px}.lp-foot nav{display:flex;gap:18px;flex-wrap:wrap}.lp-foot a{color:var(--muted)}
+`;document.head.appendChild(st)})();
+/* liga o site no lugar da tela de login (só na web) */
+{const _va=viewAuth;viewAuth=function(){const card=_va.apply(this,arguments);if(!lpOn()||UI.needAuth==="offline"||UI.podOffline||AUTH.mode==="codigo")return card;return lpHTML(card)}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{document.body.classList.toggle("landing",!!(UI.needAuth&&UI.needAuth!=="pending"&&lpOn()&&AUTH.mode!=="codigo"))}catch(e){}return x}}
+A.lpGo=el=>{const t=document.getElementById(el.dataset.v);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})};
+A.lpEnter=el=>{const m=el.dataset.v||"entrar";if(AUTH.mode!==m){AUTH.mode=m;AUTH.msg="";render()}try{trackOnce("site:"+m)}catch(e){}setTimeout(()=>{const c=document.getElementById("entrar");if(c)c.scrollIntoView({behavior:"smooth",block:"center"});const e=document.getElementById("a_email");if(e)e.focus({preventScroll:true})},60)};
+A.lpMode=el=>{LP.mode=el.dataset.v;try{trackOnce("site:modo:"+LP.mode)}catch(e){}const root=document.querySelector(".lp");if(root)root.classList.toggle("lp-foco",LP.mode==="foco");document.querySelectorAll(".lp-switch button").forEach(b=>b.classList.toggle("on",b.dataset.v===LP.mode));const m=document.getElementById("lpMode");if(m)m.innerHTML=lpModeHTML()};
 
 /* início */
 (function boot(){

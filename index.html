@@ -5458,7 +5458,7 @@ Object.assign(A,{
   AUTH.busy=true;render();let r;try{r=await sb.auth.verifyOtp({email:AUTH.email,token:code,type:"signup"});if(r.error)r=await sb.auth.verifyOtp({email:AUTH.email,token:code,type:"email"})}catch(e){r={error:e}}
   AUTH.busy=false;if(r.error){AUTH.ok=false;AUTH.msg="Código inválido ou vencido. Confira ou peça um novo.";render();return}AUTH.msg="";AUTH.mode="entrar"},
  authResend:async()=>{if(!AUTH.email)return;try{const r=await sb.auth.resend({type:"signup",email:AUTH.email,options:{emailRedirectTo:location.href.split("#")[0]}});AUTH.ok=!r.error;AUTH.msg=r.error?(/seconds|rate/i.test(String(r.error.message))?"Espere um minutinho antes de pedir outro e-mail.":"Não deu certo agora. Tente de novo."):"Enviamos de novo. Olhe também no spam."}catch(e){AUTH.ok=false;AUTH.msg="Sem conexão agora."}render()},
- howVideo:()=>openModal("Como o Prumo funciona",`<div class="stack"><video src="como-funciona.mp4?v=2" poster="como-funciona.jpg" controls playsinline preload="auto" style="width:100%;max-height:68vh;border-radius:16px;background:#000;object-fit:contain"></video>
+ howVideo:()=>openModal("Como o Prumo funciona",`<div class="stack"><video src="${innerWidth<760&&innerHeight>innerWidth?"como-funciona-vertical.mp4?v=3":"como-funciona.mp4?v=3"}" poster="${innerWidth<760&&innerHeight>innerWidth?"como-funciona-vertical.jpg?v=3":"como-funciona.jpg?v=3"}" controls playsinline preload="auto" style="width:100%;max-height:68vh;border-radius:16px;background:#000;object-fit:contain"></video>
   ${Store.cloud||Store.demo?`<button class="btn ghost block" data-act="closeModal">Fechar</button>`:`<p class="tiny muted" style="text-align:center">Gostou? Crie sua conta: leva menos de 1 minuto e é gratuito.</p><button class="btn block" data-act="howCreate">Criar minha conta</button>`}</div>`,()=>{const vd=document.querySelector(".sheet video");if(vd){vd.volume=.7;vd.addEventListener("ended",()=>{if(Store.cloud&&S.profile.created&&!S.profile.videoSeen){S.profile.videoSeen=today();saveApp()}});const p=vd.play();if(p&&p.catch)p.catch(()=>{vd.muted=true;vd.play().catch(()=>{})})}}),
  howCreate:()=>{closeModal();AUTH.mode="criar";AUTH.msg="";render();setTimeout(()=>{const e=document.getElementById("a_email");if(e)e.focus()},50)},
  authLocal:()=>{UI.needAuth=true;render()},
@@ -8115,7 +8115,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.78";
+const PRUMO_V="2.79";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -9921,7 +9921,7 @@ const LP_FEAT=[
   d:"Um momento do dia para respirar, agradecer e lembrar por que você começou.",
   l:["🙏 Checklist diário de oração da sua tradição","🕊️ Orações para cada momento (ansiedade, gratidão, luto, decisões)","💗 Seu motivo sempre à vista na tela inicial"]}];
 const LP_CMP=[["💰","App de finanças","R$ 39,00/mês"],["✅","App de tarefas e agenda","R$ 24,90/mês"],["🏋️","App de treino em casa","R$ 14,90/mês"],["🧘","App de meditação","R$ 16,66/mês"],["📖","App de resumos de livros","R$ 59,90/mês"],["🙏","App de oração","R$ 20,83/mês"],["🔒","App de bloqueio de distrações","R$ 9,99/mês"]];
-const LP_ALL=["💰 Finanças do mês","💸 Pode gastar hoje","📸 Foto do cupom","📄 PDF do comprovante","🎙️ Gasto por voz","💳 Cartões e faturas","🧮 Parcelas","🔮 Próximos 30 dias","🎯 Limites por categoria","🔎 Caçador de assinaturas","🔁 Contas fixas","📉 Plano de dívidas","🛒 Posso comprar?","🐷 Cofrinhos","👧 Cofrinho dos filhos","🤝 Me devem","🎁 Destino do 13º","🏦 Contas e saldos","📈 Carteira com cotação automática","🏢 Espaço da empresa (MEI/CNPJ)","📥 Importar extrato","📊 Relatório Excel e PDF","📸 Fechamento do mês","🍕 Dividir a conta","💑 Finanças do casal","🧾 Orçamentos para clientes","🎉 Vaquinhas","📅 Agenda","☑️ Tarefas e projetos","🔔 Lembretes no celular","⏱️ Modo foco e timer","🔒 Bloqueio de apps","☔ Aviso de chuva","💧 Água","💊 Remédios","🏃 Exercícios","🔥 Treino guiado por voz","🧘 Meditação","🥗 Alimentação","⚖️ Peso","⌚ App Saúde do iPhone","📖 Resumos de livros","🎓 Cursos com certificado","📚 Leituras","🎧 Audiolivros","🎙️ Podcasts","🙏 Oração","💗 Seu motivo","🧭 Check-up PRUMO","🗓️ Resumo da semana","👥 Equipes","🏆 Desafios em grupo","📷 Mural da equipe","🔥 Sequência com prêmios","🐷 Porquinho com roupinhas","🖤 Modo Foco","✨ Figurinhas","📱 Widget do iPhone","🌙 Modo escuro","🧮 Calculadoras grátis"];
+const LP_ALL=["💰 Finanças do mês","💸 Pode gastar hoje","📸 Foto do cupom","📄 PDF do comprovante","🎙️ Gasto por voz","💳 Cartões e faturas","🧮 Parcelas","🔮 Próximos 30 dias","🎯 Limites por categoria","🔎 Caçador de assinaturas","🔁 Contas fixas","📉 Plano de dívidas","🛒 Posso comprar?","🐷 Cofrinhos","👧 Cofrinho dos filhos","🤝 Me devem","🎁 Destino do 13º","🏦 Contas e saldos","📈 Carteira com cotação automática","🏢 Espaço da empresa (MEI/CNPJ)","📥 Importar extrato","📊 Relatório Excel e PDF","📸 Fechamento do mês","🍕 Dividir a conta","💑 Finanças do casal","🧾 Orçamentos para clientes","🎉 Vaquinhas","📅 Agenda","☑️ Tarefas e projetos","🔔 Lembretes no celular","⏱️ Modo foco e timer","🔒 Bloqueio de apps","☔ Aviso de chuva","💧 Água","💊 Remédios","🏃 Exercícios","🔥 Treino guiado por voz","🧘 Meditação","🥗 Alimentação","⚖️ Peso","⌚ App Saúde do iPhone","📖 Resumos de livros","🎓 Cursos com certificado","📚 Leituras","🎧 Audiolivros","🎙️ Podcasts","🙏 Oração","💗 Seu motivo","🧭 Check-up PRUMO","🗓️ Resumo da semana","👥 Equipes","🏆 Desafios em grupo","📷 Mural da equipe","🔥 Sequência com prêmios","🐷 Porquinho com roupinhas","🖤 Modo Foco","✨ Figurinhas","📱 Widget do iPhone","🌙 Modo escuro","🧮 Calculadoras grátis","📈 Previsão de 12 meses","💡 Alertas personalizados","⚙️ Regras automáticas","🏷️ Etiquetas","⏱️ Compra em horas de trabalho","📝 Notas e listas","🗓️ Meu dia","⏰ Aviso de horário que bate","🎨 Cor de destaque"];
 const LP_FAQ=[
  ["O Prumo é gratuito?","Sim, começar é grátis. Você cria a conta em menos de um minuto e já usa finanças, agenda, saúde, estudos e oração. Para ter tudo liberado, o Prumo Plus custa R$ 9,90 por mês ou R$ 79,90 por ano, e você cancela quando quiser."],
  ["Preciso conectar minha conta do banco?","Não. Você anota pelo app (digitando, falando ou com a foto do comprovante) ou importa o extrato do banco em OFX ou CSV. O Prumo nunca pede a senha do seu banco."],
@@ -9968,7 +9968,7 @@ function lpHTML(authCard){const pig=LP.mode==="pig";
   <div class="lp-card"><span>🔐</span><h3>Seus dados são seus</h3><p>Sem anúncios, sem senha de banco, seguindo a LGPD. Baixe uma cópia ou apague sua conta quando quiser.</p></div></div></section>
  <section class="lp-sec" id="perguntas"><span class="lp-eyebrow">Perguntas frequentes</span><h2>Ficou alguma dúvida?</h2><div class="lp-faq">${LP_FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></section>
  <section class="lp-final"><div class="lp-final-pig">${typeof pigSVG==="function"?pigSVG({score:95,mood:"feliz",equip:{},env:0,mini:true}):"🐷"}</div><h2>Comece hoje. Leva menos de 1 minuto.</h2><p>Coloque sua vida no prumo, um pouco por dia.</p><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar minha conta grátis</button></section>
- <footer class="lp-foot"><div>${logoHTML(24)}<span>Vida em ordem</span></div><nav><a href="/calculadoras/">Calculadoras grátis</a><a href="privacidade.html">Privacidade</a><a href="/certificado/">Validar certificado</a><a href="https://instagram.com/prumovidaemordem" target="_blank" rel="noopener">Instagram</a><a href="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965" target="_blank" rel="noopener">App Store</a></nav></footer>
+ <footer class="lp-foot"><div>${logoHTML(24)}<span>Vida em ordem</span></div><nav><a href="/calculadoras/">Calculadoras grátis</a><a href="/comparar/organizze">Prumo ou Organizze</a><a href="/comparar/mobills">Prumo ou Mobills</a><a href="/comparar/planilha">Prumo ou planilha</a><a href="privacidade.html">Privacidade</a><a href="/certificado/">Validar certificado</a><a href="https://instagram.com/prumovidaemordem" target="_blank" rel="noopener">Instagram</a><a href="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965" target="_blank" rel="noopener">App Store</a></nav></footer>
  </div>`}
 /* estilos do site */
 (function(){const st=document.createElement("style");st.textContent=`
@@ -10221,6 +10221,218 @@ A.pjLimSave=()=>{const v2=parseMoney(v("pj_lim"));if(!v2){toast("Informe o limit
 /* onde aparece */
 {const _fm=finMonth;finMonth=function(){const h=_fm.apply(this,arguments);const add=TEAM?pjMeiCard():(UI.month===mkey()?pjInvite():"");return add?h.replace(/(<div class="searchbox"><input id="finQ")/,add+"$1"):h}}
 {const _tn=teamNewView;teamNewView=function(){const r=_tn.apply(this,arguments);try{const b=document.querySelector('#modal [data-act="teamCreate"]');if(b&&!document.querySelector('#modal [data-act="pjNew"]'))b.insertAdjacentHTML("afterend",`<button class="btn ghost block" data-act="pjNew">🏢 É uma empresa minha (CNPJ ou MEI)? Criar espaço da empresa</button>`)}catch(e){}return r}}
+
+/* ---------- Finanças: regras automáticas, etiquetas, "O Prumo percebeu", modelos de cofrinho,
+   previsão de 3/6/12 meses e "quantas horas de trabalho custa" ----------
+   Regras: meta.rules = {id:{t:"uber",cat:"transporte"}}. Valem antes do palpite pelo histórico (guessCat).
+   Etiquetas: escritas na própria descrição com # (ex.: "Hotel #viagem-praia"). Nada novo no banco.
+   Alertas: compara o mês atual com a média dos 3 meses anteriores. S.profile.insOff[mês] esconde no mês. */
+const rulesList=()=>Object.entries(meta().rules||{}).filter(([,r])=>r&&r.t&&r.cat).map(([id,r])=>({id,...r}));
+const ruNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim();
+function ruleCat(desc){const d=ruNorm(desc);if(!d)return null;for(const r of rulesList()){const t=ruNorm(r.t);if(t&&d.includes(t)&&CAT[r.cat])return r.cat}return null}
+{const _gc=guessCat;guessCat=function(desc){return ruleCat(desc)||_gc.apply(this,arguments)}}
+function rulesView(){const L=rulesList();try{syncCats()}catch(e){}
+ return `<div class="stack" style="gap:10px"><p class="small muted" style="margin:0;line-height:1.5">Quando a descrição de um gasto tiver a palavra, o Prumo já escolhe a categoria. Vale para o que você digita, fala, fotografa ou importa do banco.</p>
+ ${L.length?`<div class="list">${L.map(r=>`<div class="item"><span class="grow small">“${esc(r.t)}” <span class="muted">vai para</span> <b>${esc((CAT[r.cat]||CAT.outros).n)}</b></span><button class="btn ghost sm" data-act="ruleDel" data-v="${r.id}" aria-label="Apagar regra">✕</button></div>`).join("")}</div>`:`<div class="card flat small muted" style="padding:12px">Nenhuma regra ainda. Ex.: tudo que tiver “Uber” vai para Transporte.</div>`}
+ <div class="card flat stack" style="gap:8px;padding:12px"><b class="small">Nova regra</b><label class="field"><span>Se a descrição tiver</span><input id="ru_t" maxlength="40" placeholder="Ex.: uber, ifood, drogasil"></label>
+ <label class="field"><span>Usar a categoria</span><select id="ru_c">${["N","D","F"].map(b=>`<optgroup label="${BUCKETS[b].name}">${CATS.filter(c=>c.b===b).map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join("")}</optgroup>`).join("")}</select></label>
+ <button class="btn sm" data-act="ruleAdd">Criar regra</button></div>
+ <button class="btn line sm" data-act="ruleApply" style="align-self:flex-start">Aplicar as regras aos gastos deste mês</button></div>`}
+function ruleSet(t,cat){t=String(t||"").trim().slice(0,40);if(t.length<2||!CAT[cat])return false;const ex=rulesList().find(r=>ruNorm(r.t)===ruNorm(t));finPatch("meta",{rules:{[ex?ex.id:rid()]:{t,cat}}});saveApp();return true}
+Object.assign(A,{
+ rulesOpen:()=>{try{trackOnce("regras:abriu")}catch(e){}openModal("Regras automáticas",rulesView())},
+ ruleAdd:()=>{if(!ruleSet(v("ru_t"),v("ru_c"))){toast("Escreva uma palavra com pelo menos 2 letras.");return}toast("Regra criada.");openModal("Regras automáticas",rulesView())},
+ ruleDel:el=>{finPatch("meta",{rules:{[el.dataset.v]:null}});saveApp();openModal("Regras automáticas",rulesView())},
+ ruleApply:()=>{const k=mkey();let n=0;const p={};for(const e of monthData(k).expenses){if(e.dr||e.debtId||e.sub)continue;const c=ruleCat(e.desc);if(c&&c!==e.cat){p[e.id]={cat:c};n++}}
+  if(n){finPatch(mid(k),{expenses:p});saveApp()}closeModal();toast(n?`${n} ${n===1?"gasto mudou":"gastos mudaram"} de categoria.`:"Os gastos deste mês já estão de acordo com as regras.");render()}});
+/* no formulário de gasto: "sempre usar esta categoria" e etiquetas já usadas */
+const TAG_RE=/#([\p{L}\d][\p{L}\d_-]{0,29})/gu;
+function tagsOf(desc){return [...String(desc||"").matchAll(TAG_RE)].map(m=>m[1].toLowerCase())}
+function tagIndex(){const T={};for(const k of allMonths())for(const e of monthData(k).expenses)for(const t of new Set(tagsOf(e.desc))){(T[t]=T[t]||{t,s:0,n:0,items:[],last:""});T[t].s+=+e.v||0;T[t].n++;T[t].items.push(e);if((e.date||"")>T[t].last)T[t].last=e.date||""}
+ return Object.values(T).sort((a,b)=>b.last.localeCompare(a.last))}
+{const _ef=expenseForm;expenseForm=function(e){const r=_ef.apply(this,arguments);try{const m=document.getElementById("modal");const d=m.querySelector("#f_desc");if(!d)return r;
+ const tags=tagIndex().slice(0,8);const lab=d.closest("label");
+ lab.insertAdjacentHTML("afterend",`<div class="stack-s" style="gap:6px;margin-top:-4px">${tags.length?`<div class="chips" style="flex-wrap:wrap">${tags.map(t=>`<button type="button" class="chip" data-act="tagPut" data-v="${esc(t.t)}" style="min-height:28px;padding:2px 10px;font-size:12px">#${esc(t.t)}</button>`).join("")}</div>`:""}<span class="tiny muted">Dica: use # para agrupar gastos de um projeto, como #viagem-praia ou #reforma.</span>
+  <label class="check hide" id="f_rulewrap" style="align-items:center"><input type="checkbox" id="f_rule"><span class="small" id="f_rulelab"></span></label></div>`);
+ const upd=()=>{const w=m.querySelector("#f_rulewrap");if(!w)return;const t=ruKey(d.value);const c=v("f_cat");w.classList.toggle("hide",!t||!CAT[c]||ruleCat(d.value)===c);m.querySelector("#f_rulelab").textContent=t?`Sempre usar ${(CAT[c]||CAT.outros).n} quando tiver “${t}”`:""};
+ d.addEventListener("input",upd);m.addEventListener("click",ev=>{if(ev.target.closest('[data-act="pickCat"]'))setTimeout(upd,0)});UI._ruUpd=upd}catch(x){console.warn(x)}return r}}
+const ruKey=desc=>String(desc||"").replace(TAG_RE,"").replace(/\d+([.,]\d+)?/g,"").replace(/\s+/g," ").trim().split(" ").slice(0,3).join(" ").slice(0,40);
+A.tagPut=el=>{const d=document.getElementById("f_desc");if(!d)return;const t="#"+el.dataset.v;if(!d.value.includes(t))d.value=(d.value.trim()+" "+t).trim();d.dispatchEvent(new Event("input"))};
+{const _se=A.saveExpense;A.saveExpense=function(){let rule=null;try{const cb=document.getElementById("f_rule");if(cb&&cb.checked&&!document.getElementById("f_rulewrap").classList.contains("hide"))rule=[ruKey(v("f_desc")),v("f_cat")]}catch(e){}
+ const r=_se.apply(this,arguments);if(rule&&!document.getElementById("f_v")){try{if(ruleSet(rule[0],rule[1]))setTimeout(()=>toast(`Regra criada: “${rule[0]}” vai para ${(CAT[rule[1]]||CAT.outros).n}.`,4000),700)}catch(e){}}return r}}
+/* relatório de etiquetas */
+A.tagsOpen=()=>{const T=tagIndex();try{trackOnce("tags:abriu")}catch(e){}
+ openModal("Etiquetas",T.length?`<div class="stack" style="gap:8px"><p class="small muted" style="margin:0">Quanto você gastou em cada projeto, somando todos os meses.</p><div class="list">${T.map(t=>`<button class="item" data-act="tagOne" data-v="${esc(t.t)}" style="width:100%;text-align:left;background:none;border:0;cursor:pointer"><span class="grow"><b class="small">#${esc(t.t)}</b><span class="tiny muted" style="display:block">${t.n} ${t.n===1?"gasto":"gastos"} · último em ${ddmm(t.last)}</span></span><span class="amount">${brl(t.s)}</span></button>`).join("")}</div></div>`
+ :`<div class="stack"><p class="small" style="line-height:1.5">Etiquetas juntam gastos de um mesmo projeto, mesmo em categorias e meses diferentes. Ex.: passagem, hotel e passeios da viagem.</p><p class="small" style="line-height:1.5">Para usar, escreva # na descrição do gasto: <b>Hotel #viagem-praia</b>. Depois é só voltar aqui para ver o total.</p><button class="btn block" data-act="closeModal">Entendi</button></div>`)};
+A.tagOne=el=>{const t=tagIndex().find(x=>x.t===el.dataset.v);if(!t)return;const it=t.items.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));const by={};it.forEach(e=>{const n=(CAT[e.cat]||CAT.outros).n;by[n]=(by[n]||0)+(+e.v||0)});
+ openModal("#"+t.t,`<div class="stack" style="gap:10px"><div class="row between"><span class="small muted">Total</span><b class="num" style="font-size:22px">${brl(t.s)}</b></div>
+ <div class="stack-s" style="gap:4px">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,s])=>`<div class="row between small"><span>${esc(n)}</span><span class="num">${brl0(s)}</span></div>`).join("")}</div>
+ <div class="list">${it.map(e=>`<div class="item"><span class="small" style="width:44px;flex:none;color:var(--muted)">${ddmm(e.date)}</span><span class="grow small" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.desc||"")}</span><span class="amount small">${brl(+e.v||0)}</span></div>`).join("")}</div>
+ <button class="btn ghost block" data-act="tagsOpen">Voltar às etiquetas</button></div>`)};
+/* ---- "O Prumo percebeu": alertas personalizados ---- */
+function insights(k){k=k||mkey();if(k!==mkey())return[];const d=+today().slice(8,10);const dim=+dayIn(k,31).slice(8,10);const p=d/dim;const out=[];
+ const prev=[1,2,3].map(i=>shiftMonth(k,-i)).filter(m=>monthData(m).expenses.length>=5);
+ const t=totals(k,false);
+ if(t.income>0&&p<=.6&&t.spent/t.income>=.7)out.push({k:"warn",t:`Você já usou ${Math.round(t.spent/t.income*100)}% da renda e o mês ainda está em ${Math.round(p*100)}%. Vale segurar os desejos até o próximo salário.`});
+ if(prev.length>=2&&p>=.2){const cur={},avg={};for(const e of monthData(k).expenses){const c=CAT[e.cat];if(!c||c.b==="F"||e.dr)continue;cur[e.cat]=(cur[e.cat]||0)+(+e.v||0)}
+  for(const m of prev)for(const e of monthData(m).expenses){const c=CAT[e.cat];if(!c||c.b==="F"||e.dr)continue;avg[e.cat]=(avg[e.cat]||0)+(+e.v||0)/prev.length}
+  const ups=[];for(const [c,s] of Object.entries(cur)){const a=avg[c]||0;if(a<40)continue;if(s>a*1.25&&s-a>=40)ups.push({c,s,a,r:s/a})}
+  ups.sort((x,y)=>(y.s-y.a)-(x.s-x.a)).slice(0,2).forEach(u=>out.push({k:"warn",t:`${CAT[u.c].n}: ${brl0(u.s)} até agora, ${Math.round((u.r-1)*100)}% acima da sua média de ${brl0(u.a)} por mês${p<.8?", e o mês ainda não acabou":""}.`}));
+  if(p>=.7){const downs=Object.entries(avg).filter(([c,a])=>a>=150&&CAT[c].b==="D"&&(cur[c]||0)<a*.7).sort((x,y)=>(y[1]-(cur[y[0]]||0))-(x[1]-(cur[x[0]]||0)));
+   if(downs[0]){const [c,a]=downs[0];out.push({k:"good",t:`${CAT[c].n} está ${brl0(a-(cur[c]||0))} abaixo da sua média. Que tal mandar essa diferença para um cofrinho? 🐷`})}}}
+ try{const L=meta().catLim||{};for(const [c,lim] of Object.entries(L)){if(!+lim||!CAT[c])continue;const s=limSpent(c,k);if(s<lim&&p<.9&&s/p>lim*1.1&&s>=lim*.4){out.push({k:"info",t:`No ritmo atual, ${CAT[c].n} fecha o mês perto de ${brl0(s/p)}, acima do limite de ${brl0(+lim)}.`});break}}}catch(e){}
+ return out.slice(0,3)}
+function insightsCard(k){if(typeof finScope==="function"&&finScope()==="t")return"";k=k||mkey();const off=(S.profile.insOff||{})[k];const L=off?[]:insights(k);
+ const tools=`<div class="chips" style="flex-wrap:wrap;gap:6px"><button class="chip" data-act="fcLong" data-v="12">📈 Previsão de 12 meses</button><button class="chip" data-act="tagsOpen">🏷️ Etiquetas</button><button class="chip" data-act="rulesOpen">⚙️ Regras automáticas</button></div>`;
+ if(!L.length)return `<div class="card" style="padding:10px 12px">${tools}</div>`;
+ const col={warn:"var(--warn)",good:"var(--good)",info:"var(--money)"};
+ return `<div class="card stack" style="gap:10px"><div class="row between"><b>💡 O Prumo percebeu</b><button class="btn ghost sm" data-act="insOff" aria-label="Esconder este mês">Esconder</button></div>
+ ${L.map(x=>`<div class="row" style="gap:10px;align-items:flex-start"><span style="width:8px;height:8px;border-radius:50%;background:${col[x.k]};flex:none;margin-top:7px"></span><span class="small" style="line-height:1.45">${esc(x.t)}</span></div>`).join("")}${tools}</div>`}
+A.insOff=()=>{S.profile.insOff=Object.assign({},S.profile.insOff||{},{[mkey()]:1});commit()};
+{const _fm=finMonth;finMonth=function(){const h=_fm.apply(this,arguments);let add="";try{if(UI.month===mkey())add=insightsCard(UI.month)}catch(e){console.warn(e)}return add?h.replace(/(<div class="searchbox"><input id="finQ")/,add+"$1"):h}}
+/* ---- Modelos de cofrinho ---- */
+DREAM_EMO.includes("🌍")||DREAM_EMO.push("🌍");
+function dreamTpls(){let mes=0;try{const sp=spendProfile();mes=Math.round((sp.N+sp.D)/100)*100}catch(e){}const due=n=>shiftMonth(mkey(),n);
+ return [
+  {id:"reserva",emo:"🛡️",n:"Reserva de emergência",v:mes?mes*6:12000,due:due(18),d:mes?`6 meses dos seus gastos (cerca de ${brl0(mes)} por mês). É o primeiro cofrinho de todos.`:"O ideal é ter de 3 a 6 meses dos seus gastos guardados. Ajuste o valor."},
+  {id:"casa",emo:"🏠",n:"Entrada da casa própria",v:60000,due:due(60),d:"Os bancos costumam financiar até 80% do imóvel. Ex.: 20% de um imóvel de R$ 300 mil. Ajuste para o seu caso."},
+  {id:"filho",emo:"👶",n:"Chegada do bebê",v:25000,due:due(18),d:"Enxoval, parto, primeiros meses e uma folga para a licença. Ajuste para a sua realidade."},
+  {id:"viagem",emo:"✈️",n:"Viagem dos sonhos",v:8000,due:due(12),d:"Passagens, hospedagem e passeios. Guardando antes, você viaja sem parcelar."},
+  {id:"carro",emo:"🚗",n:"Carro (entrada ou à vista)",v:25000,due:due(24),d:"Quanto maior a entrada, menos juros. Juntar o valor inteiro sai ainda mais barato."},
+  {id:"casamento",emo:"💍",n:"Casamento",v:40000,due:due(18),d:"Festa, roupas, alianças e lua de mel. Ajuste ao tamanho do sonho de vocês."},
+  {id:"sabatico",emo:"🌍",n:"Ano sabático",v:mes?mes*12:48000,due:due(36),d:mes?`Um ano dos seus gastos atuais (cerca de ${brl0(mes)} por mês), para viver sem salário.`:"Um ano inteiro dos seus gastos, para viver sem salário. Ajuste o valor."}]}
+{const _df=dreamForm;dreamForm=function(d){const r=_df.apply(this,arguments);if(d&&d.id)return r;try{const m=document.getElementById("modal");const st=m.querySelector(".sheet .stack");if(st&&!m.querySelector("#dr_tpls"))st.insertAdjacentHTML("afterbegin",`<div class="stack-s" id="dr_tpls" style="gap:6px"><span class="tiny muted" style="font-weight:700">Comece por um modelo</span><div class="chips" style="flex-wrap:wrap;gap:6px">${dreamTpls().map(t=>`<button type="button" class="chip" data-act="dreamTpl" data-v="${t.id}">${t.emo} ${esc(t.n)}</button>`).join("")}</div><p class="tiny muted hide" id="dr_tpld" style="margin:0;line-height:1.45"></p></div>`)}catch(e){}return r}}
+A.dreamTpl=el=>{const t=dreamTpls().find(x=>x.id===el.dataset.v);if(!t)return;document.querySelectorAll('[data-act="dreamTpl"]').forEach(b=>b.classList.toggle("on",b===el));
+ const set=(id,val)=>{const i=document.getElementById(id);if(i)i.value=val};set("dr_name",t.n);set("dr_target",String(t.v).replace(".",","));set("dr_due",t.due);
+ UI.dreamEmo=t.emo;document.querySelectorAll('[data-act="dreamEmo"]').forEach(b=>b.classList.toggle("on",b.dataset.v===t.emo));
+ const mo=dreamMonths(t.due);const dd=document.getElementById("dr_tpld");if(dd){dd.classList.remove("hide");dd.innerHTML=`${esc(t.d)}${mo?` <b>Guardando ${brl0(t.v/mo)} por mês, você chega lá em ${mo} meses.</b>`:""}`}};
+/* ---- Previsão de 3, 6 e 12 meses ---- */
+function fcLongData(n){const cur=mkey();const prev=[1,2,3].map(i=>shiftMonth(cur,-i)).filter(k=>{const t=totals(k,false);return t.spent>0||t.income>0});
+ const src=prev.length?prev:[cur];const ts=src.map(k=>totals(k,false));let inc=ts.reduce((s,t)=>s+t.income,0)/ts.length,out=ts.reduce((s,t)=>s+t.spent,0)/ts.length;
+ if(!inc){try{inc=refIncome(cur)}catch(e){}}
+ const base0=fcBase();let base=base0===null?0:base0;
+ const pts=[];let bal=base;
+ for(let i=1;i<=n;i++){const k=shiftMonth(cur,i);bal+=inc-out;pts.push({k,b:bal})}
+ return{inc,out,net:inc-out,base:base0,pts,months:prev.length}}
+function fcLongView(n){const f=fcLongData(n);const W=300,H=110;const vals=f.pts.map(p=>p.b);const mn=Math.min(0,...vals),mx=Math.max(1,...vals);const bw=W/f.pts.length;const y=v=>H-6-(v-mn)/(mx-mn||1)*(H-18);const z=y(0);
+ const bars=f.pts.map((p,i)=>{const yy=y(p.b);return `<rect x="${(i*bw+bw*.18).toFixed(1)}" y="${Math.min(yy,z).toFixed(1)}" width="${(bw*.64).toFixed(1)}" height="${Math.max(1,Math.abs(z-yy)).toFixed(1)}" rx="3" fill="${p.b<0?"var(--bad)":"var(--money)"}"/>`}).join("");
+ const neg=f.pts.find(p=>p.b<0);const last=f.pts[f.pts.length-1];const mName=k=>MONTHS[+k.slice(5)-1].slice(0,3).toLowerCase();
+ const chips=`<div class="chips">${[["30","30 dias"],["3","3 meses"],["6","6 meses"],["12","12 meses"]].map(([id,l])=>`<button class="chip ${String(n)===id?"on":""}" data-act="fcLong" data-v="${id}">${l}</button>`).join("")}</div>`;
+ if(!f.inc&&!f.out)return chips+`<div class="card empty">Lance sua renda e seus gastos de pelo menos um mês para ver a previsão longa.</div>`;
+ return `${chips}<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" aria-hidden="true">${mn<0?`<line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="var(--bad)" stroke-dasharray="4 4"/>`:""}${bars}</svg>
+ <div class="row between tiny muted" style="margin-top:-6px"><span>${mName(f.pts[0].k)}</span><span>${mName(last.k)}</span></div>
+ <div class="grid3"><div class="stack-s"><span class="tiny muted">Entra por mês</span><b class="num pos">${brl0(f.inc)}</b></div><div class="stack-s"><span class="tiny muted">Sai por mês</span><b class="num">${brl0(f.out)}</b></div><div class="stack-s"><span class="tiny muted">${f.base===null?"Acumulado":"Saldo"} em ${n} meses</span><b class="num" style="color:${last.b<0?"var(--bad)":"inherit"}">${brl0(last.b)}</b></div></div>
+ ${neg?`<div class="banner bad"><span>No ritmo atual, ${f.base===null?"o acumulado":"o saldo"} pode ficar negativo em <b>${MONTHS[+neg.k.slice(5)-1].toLowerCase()} de ${neg.k.slice(0,4)}</b>. Cortar ${brl0(Math.ceil(-f.net/10)*10||50)} por mês já muda isso.</span></div>`:f.net>0?`<div class="banner info"><span>Se nada mudar, sobram cerca de <b>${brl0(f.net)} por mês</b>. Mandando isso para um cofrinho, em ${n} meses são ${brl0(f.net*n)} guardados. 🐷</span></div>`:""}
+ <p class="tiny muted" style="margin:0;line-height:1.5">É uma estimativa pela média de ${f.months||1} ${f.months===1||!f.months?"mês":"meses"} de rendas e gastos${f.base===null?". Cadastre o saldo das suas contas em Meu dinheiro para partir do valor real":", a partir do saldo das suas contas em Meu dinheiro"}. Gastos fora do comum mudam o resultado.</p>`}
+A.fcLong=el=>{const n=+((el&&el.dataset&&el.dataset.v)||12);try{trackOnce("fc:longo")}catch(e){}if(n===30){A.fcOpen();return}openModal(`Previsão de ${n} meses`,`<div class="stack" style="gap:10px">${fcLongView(n)}</div>`)};
+{const _fo=A.fcOpen;A.fcOpen=function(){const r=_fo.apply(this,arguments);try{const st=document.querySelector("#modal .sheet .stack");if(st&&!st.querySelector('[data-act="fcLong"]'))st.insertAdjacentHTML("afterbegin",`<div class="chips">${[["30","30 dias"],["3","3 meses"],["6","6 meses"],["12","12 meses"]].map(([id,l])=>`<button class="chip ${id==="30"?"on":""}" data-act="fcLong" data-v="${id}">${l}</button>`).join("")}</div>`)}catch(e){}return r}}
+/* ---- Quantas horas de trabalho custa ---- */
+function workHours(price){try{const inc=refIncome(mkey());if(!inc||!price)return null;const hw=+S.profile.workH||44;const perH=inc/(hw*52/12);return{h:price/perH,hw,perH}}catch(e){return null}}
+const hFmt=h=>h<1?`${Math.max(1,Math.round(h*60))} minutos`:h<10?`${(Math.round(h*2)/2).toLocaleString("pt-BR")} ${h<1.5?"hora":"horas"}`:`${Math.round(h)} horas`;
+{const _ap=analyzePurchase;analyzePurchase=function(q){const r=_ap.apply(this,arguments);try{const w=workHours(r.total||q.price);if(w&&r.reasons){const dias=w.h/(w.hw/5);r.reasons.unshift({k:"info",t:`Isso custa ${hFmt(w.h)} do seu trabalho${dias>=2?` (uns ${Math.round(dias)} dias)`:""}, contando ${w.hw} horas por semana. Vale essas horas?`})}}catch(e){}return r}}
+{const _fb=finBuy;finBuy=function(){const h=_fb.apply(this,arguments);return h.replace(/(<div class="field"><span>Para você, isso é<\/span>)/,`<label class="field"><span>Horas de trabalho por semana</span><input id="bq_wh" type="number" inputmode="numeric" min="1" max="100" value="${+S.profile.workH||44}"></label>$1`)}}
+document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="bq_wh"){S.profile.workH=Math.max(1,Math.min(100,+ev.target.value||44));saveApp()}});
+
+/* ---------- Notas e listas, "Meu dia" e aviso de horários que batem ----------
+   Notas: S.notes.items = {id:{id,title,body,kind:"nota"|"lista",items:[{t,d}],folder,pin,upd}} (dados pessoais).
+   Aparecem como a aba "Notas" da Agenda (fora das equipes).
+   Meu dia: na Início, junta compromissos, tarefas, remédios e contas que vencem hoje, na ordem do horário.
+   Conflitos: no formulário de compromisso, avisa se o horário bate com outro (1 hora de duração) e sugere horários livres. */
+function notesS(){if(!S.notes||typeof S.notes!=="object")S.notes={items:{}};S.notes.items=S.notes.items||{};return S.notes}
+const notesList=()=>vals(notesS().items).filter(n=>n&&n.id);
+const notesOn=()=>!TEAM;
+function noteSnippet(n){if(n.kind==="lista"){const it=n.items||[];const done=it.filter(x=>x.d).length;return `${it.slice(0,4).map(x=>`<span style="display:block;${x.d?"text-decoration:line-through;opacity:.55":""}">${x.d?"☑":"☐"} ${esc(x.t)}</span>`).join("")}${it.length>4?`<span class="tiny muted">+${it.length-4} itens</span>`:""}<span class="tiny muted" style="display:block;margin-top:4px">${done}/${it.length} feitos</span>`}
+ return esc(String(n.body||"").slice(0,180)).replace(/\n/g,"<br>")}
+function notesView(){const all=notesList();const folders=[...new Set(all.map(n=>n.folder).filter(Boolean))].sort();const f=UI.noteFolder||"";const q=ruNormN(UI.noteQ||"");
+ const L=all.filter(n=>(!f||n.folder===f)&&(!q||ruNormN([n.title,n.body,(n.items||[]).map(x=>x.t).join(" ")].join(" ")).includes(q))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.upd||0)-(a.upd||0));
+ return `<div class="stack">${agendaHead()}
+ <div class="searchbox"><input id="noteQ" placeholder="Buscar nas notas" value="${esc(UI.noteQ||"")}" oninput="UI.noteQ=this.value;clearTimeout(UI._nq);UI._nq=setTimeout(()=>{render();const i=document.getElementById('noteQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)"></div>
+ ${folders.length?`<div class="chips" style="flex-wrap:wrap"><button class="chip ${!f?"on":""}" data-act="noteFolder" data-v="">Todas</button>${folders.map(x=>`<button class="chip ${f===x?"on":""}" data-act="noteFolder" data-v="${esc(x)}">📁 ${esc(x)}</button>`).join("")}</div>`:""}
+ <div class="grid2"><button class="btn line" data-act="noteNew" data-v="nota">📝 Nova nota</button><button class="btn line" data-act="noteNew" data-v="lista">☑️ Nova lista</button></div>
+ ${L.length?`<div style="columns:2 160px;column-gap:10px">${L.map(n=>`<button class="card stack-s" data-act="noteOpen" data-v="${n.id}" style="break-inside:avoid;display:flex;width:100%;text-align:left;margin:0 0 10px;gap:4px;cursor:pointer;${n.pin?"border:1.5px solid var(--pig)":""}"><b class="small">${n.pin?"📌 ":""}${esc(n.title||(n.kind==="lista"?"Lista":"Nota"))}</b><span class="small" style="line-height:1.45;color:var(--ink-2,inherit)">${noteSnippet(n)}</span>${n.folder&&!f?`<span class="tiny muted">📁 ${esc(n.folder)}</span>`:""}</button>`).join("")}</div>`
+ :`<div class="card empty stack-s" style="gap:6px"><b>${all.length?"Nada encontrado":"Suas notas e listas"}</b><span class="small muted">${all.length?"Tente outra palavra.":"Lista de compras, ideias, anotações de reunião, o que levar na viagem. Organize em pastas e fixe as mais usadas."}</span></div>`}</div>`}
+const ruNormN=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function noteForm(n){n=n||{};UI.noteEd={kind:n.kind||"nota",items:(n.items||[]).map(x=>({...x}))};const folders=[...new Set(notesList().map(x=>x.folder).filter(Boolean))];
+ openModal(n.id?(n.kind==="lista"?"Lista":"Nota"):(UI.noteEd.kind==="lista"?"Nova lista":"Nova nota"),`<div class="stack" style="gap:10px">
+ <input id="nt_title" maxlength="80" value="${esc(n.title||"")}" placeholder="Título" style="font-size:20px;font-weight:700">
+ <div id="nt_body">${noteBodyHTML(n)}</div>
+ <div class="grid2"><label class="field"><span>Pasta (opcional)</span><input id="nt_folder" list="nt_folders" maxlength="30" value="${esc(n.folder||"")}" placeholder="Ex.: Casa, Trabalho"><datalist id="nt_folders">${folders.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>
+ <label class="field"><span>&nbsp;</span><label class="check" style="min-height:44px;align-items:center"><input type="checkbox" id="nt_pin" ${n.pin?"checked":""}><span>Fixar no topo</span></label></label></div>
+ <button class="btn block" data-act="noteSave" data-v="${n.id||""}">Salvar</button>
+ ${n.id?`<div class="grid2"><button class="btn ghost" data-act="noteShare" data-v="${n.id}">Compartilhar</button><button class="btn danger" data-act="noteDel" data-v="${n.id}">Apagar</button></div>`:""}</div>`,()=>{const i=document.getElementById(n.id?"nt_x":"nt_title");if(i&&!n.id)i.focus()})}
+function noteBodyHTML(n){if(UI.noteEd.kind==="lista")return `<div class="stack-s" style="gap:6px" id="nt_items">${UI.noteEd.items.map((x,i)=>`<div class="row" style="gap:8px;align-items:center"><input type="checkbox" ${x.d?"checked":""} data-i="${i}" class="nt_chk" style="width:22px;height:22px;flex:none;accent-color:var(--pig-deep)"><input class="nt_it grow" data-i="${i}" value="${esc(x.t)}" style="${x.d?"text-decoration:line-through;opacity:.6":""}"><button type="button" class="btn ghost sm" data-act="noteItDel" data-v="${i}" aria-label="Tirar item">✕</button></div>`).join("")}
+  <div class="row" style="gap:8px"><input id="nt_x" class="grow" placeholder="Adicionar item e tocar Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();A.noteItAdd()}"><button type="button" class="btn sm" data-act="noteItAdd">+</button></div></div>
+  <button type="button" class="btn ghost sm" data-act="noteKind" style="align-self:flex-start;margin-top:6px">Trocar para texto</button>`;
+ return `<textarea id="nt_text" rows="9" placeholder="Escreva aqui…" style="width:100%">${esc(n.body||"")}</textarea><button type="button" class="btn ghost sm" data-act="noteKind" style="align-self:flex-start;margin-top:6px">Trocar para lista com checklist</button>`}
+function noteSync(){document.querySelectorAll(".nt_it").forEach(i=>{const x=UI.noteEd.items[+i.dataset.i];if(x)x.t=i.value});document.querySelectorAll(".nt_chk").forEach(c=>{const x=UI.noteEd.items[+c.dataset.i];if(x)x.d=c.checked})}
+function noteRedraw(){const b=document.getElementById("nt_body");if(b)b.innerHTML=noteBodyHTML({body:UI.noteEd.body||""})}
+Object.assign(A,{
+ agNotes:()=>{UI.agNotes=true;UI.tab="agenda";try{trackOnce("notas:abriu")}catch(e){}window.scrollTo(0,0);render()},
+ noteFolder:el=>{UI.noteFolder=el.dataset.v;render()},
+ noteNew:el=>{const k=el&&el.dataset&&el.dataset.v==="lista"?"lista":"nota";noteForm({kind:k,folder:UI.noteFolder||""})},
+ noteOpen:el=>{const n=notesS().items[el.dataset.v];if(n)noteForm(n)},
+ noteKind:()=>{noteSync();const t=document.getElementById("nt_text");if(UI.noteEd.kind==="nota"){const lines=(t?t.value:"").split("\n").map(s=>s.replace(/^\s*[-*•☐☑]\s*/,"").trim()).filter(Boolean);UI.noteEd.items=UI.noteEd.items.length?UI.noteEd.items:lines.map(x=>({t:x,d:false}));UI.noteEd.kind="lista"}
+  else{UI.noteEd.body=UI.noteEd.items.map(x=>"- "+x.t).join("\n");UI.noteEd.kind="nota"}noteRedraw()},
+ noteItAdd:()=>{noteSync();const i=document.getElementById("nt_x");const t=(i&&i.value||"").trim();if(!t)return;UI.noteEd.items.push({t,d:false});noteRedraw();const n=document.getElementById("nt_x");if(n)n.focus()},
+ noteItDel:el=>{noteSync();UI.noteEd.items.splice(+el.dataset.v,1);noteRedraw()},
+ noteSave:el=>{noteSync();const id=el.dataset.v||rid();const title=v("nt_title").trim();const kind=UI.noteEd.kind;const pend=(document.getElementById("nt_x")||{}).value;if(kind==="lista"&&pend&&pend.trim())UI.noteEd.items.push({t:pend.trim(),d:false});
+  const body=kind==="nota"?v("nt_text"):"";const items=kind==="lista"?UI.noteEd.items.filter(x=>x.t.trim()):[];
+  if(!title&&!body.trim()&&!items.length){closeModal();return}
+  notesS().items[id]={id,title,body,kind,items,folder:v("nt_folder").trim(),pin:!!(document.getElementById("nt_pin")||{}).checked,upd:Date.now(),created:(notesS().items[id]||{}).created||today()};
+  try{trackOnce("notas:salvou")}catch(e){}markActive&&markActive();closeModal();commit()},
+ noteDel:el=>{openModal("Apagar?",`<div class="stack"><p class="small">Esta nota some de vez.</p><button class="btn danger block" data-act="noteDelYes" data-v="${el.dataset.v}">Apagar</button><button class="btn ghost block" data-act="closeModal">Cancelar</button></div>`)},
+ noteDelYes:el=>{delete notesS().items[el.dataset.v];closeModal();commit()},
+ noteShare:async el=>{noteSync();const n=notesS().items[el.dataset.v];if(!n)return;const txt=[n.title,n.kind==="lista"?UI.noteEd.items.map(x=>(x.d?"☑ ":"☐ ")+x.t).join("\n"):v("nt_text")].filter(Boolean).join("\n\n");
+  try{if(navigator.share){await navigator.share({title:n.title||"Nota",text:txt});return}}catch(e){return}try{await navigator.clipboard.writeText(txt);toast("Texto copiado.")}catch(e){toast("Não deu para compartilhar.")}}});
+/* aba Notas na Agenda */
+{const _ah=agendaHead;agendaHead=function(){let h=_ah.apply(this,arguments);if(!notesOn())return h;if(!/class="subtabs"/.test(h))return h;
+ if(UI.agNotes)h=h.replace(/(<button class=")on(" data-act="agendaSub")/g,"$1$2");return h.replace(/<\/div>$/,`<button class="${UI.agNotes?"on":""}" data-act="agNotes">Notas</button></div>`)}}
+{const _as=A.agendaSub;A.agendaSub=function(){UI.agNotes=false;return _as.apply(this,arguments)}}
+{const _va=viewAgenda;viewAgenda=function(){if(UI.agNotes&&notesOn())return notesView();return _va.apply(this,arguments)}}
+{const _tb=A.tab;if(_tb)A.tab=function(el){if(el&&el.dataset&&el.dataset.v!=="agenda")UI.agNotes=false;return _tb.apply(this,arguments)}}
+{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{if(UI.tab==="agenda"&&UI.agNotes&&notesOn()){const f=document.getElementById("fab");if(f){f.hidden=false;f.dataset.act="noteNew";f.setAttribute("aria-label","Nova nota")}}}catch(e){}return r}}
+/* ---- Meu dia ---- */
+function myDayItems(){const td=today();const out=[];
+ try{for(const e of eventsOn(td)){if(e.id==="prumo_daily")continue;out.push({t:e.time||"",ic:e.task?"✅":"📅",n:e.title,sub:e.place||"",act:e.task?"editTask":"editEvent",v:e.task?e.taskId:e.id})}}catch(e){}
+ try{if(typeof medDoses==="function")for(const x of medDoses(td))out.push({t:x.t,ic:"💊",n:x.m.name,done:x.done,act:"medTake",v:x.m.id,dt:x.t})}catch(e){}
+ try{if(typeof fcEvents==="function"&&!TEAM)for(const e of fcEvents(1))if(e.d===td&&e.v<0)out.push({t:"",ic:"💸",n:`${e.late?"Atrasada":"Vence hoje"}: ${e.n}`,sub:brl(-e.v),act:"fcOpen",v:""})}catch(e){}
+ return out.sort((a,b)=>(a.t||"00:00").localeCompare(b.t||"00:00"))}
+function myDayCard(){try{if(S.profile.myDayOff)return"";const L=myDayItems();if(!L.length)return"";const now=new Date();const hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ let nowDone=false;const rows=[];for(const x of L.slice(0,9)){if(!nowDone&&x.t&&x.t>hm){rows.push(`<div class="row" style="gap:8px;align-items:center;margin:2px 0"><span class="tiny" style="color:var(--pig-deep);font-weight:800;width:44px">${hm}</span><span style="flex:1;height:2px;background:var(--pig);border-radius:2px"></span></div>`);nowDone=true}
+  const past=x.t&&x.t<hm;rows.push(`<button class="row" data-act="${x.act}" data-v="${esc(x.v)}"${x.dt?` data-t="${x.dt}"`:""} style="gap:8px;width:100%;text-align:left;background:none;border:0;padding:6px 0;cursor:pointer;align-items:center;${x.done?"opacity:.5":past?"opacity:.75":""}"><span class="tiny muted num" style="width:44px;flex:none">${x.t||"hoje"}</span><span style="font-size:18px;flex:none">${x.ic}</span><span class="grow small" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${x.done?"text-decoration:line-through":""}">${esc(x.n)}${x.sub?` <span class="tiny muted">· ${esc(x.sub)}</span>`:""}</span>${x.ic==="💊"?`<span class="tiny" style="color:${x.done?"var(--good)":"var(--muted)"}">${x.done?"tomado":"tocar ao tomar"}</span>`:""}</button>`)}
+ const d=parseDate(today());const wd=["domingo","segunda","terça","quarta","quinta","sexta","sábado"][d.getDay()];
+ return `<div class="card stack" style="gap:4px"><div class="row between"><b>🗓️ Meu dia <span class="tiny muted" style="font-weight:600">· ${wd}, ${ddmm(today())}</span></b><button class="btn ghost sm" data-act="tab" data-v="agenda">Agenda</button></div>${rows.join("")}${L.length>9?`<span class="tiny muted">+${L.length-9} itens na agenda</span>`:""}</div>`}catch(e){console.warn(e);return""}}
+{const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);if(TEAM)return h;const c=myDayCard();return c?h.replace(/(<div class="card stack" id="prumoCard")/,c+"$1"):h}}
+/* ---- Horários que batem e sugestão de horário livre ---- */
+const hm2m=s=>{const [h,m]=String(s||"").split(":").map(Number);return isFinite(h)?h*60+(m||0):null};
+const m2hm=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+function evClash(day,time,selfId){const t=hm2m(time);if(t===null)return{hit:[],free:[]};const L=eventsOn(day).filter(e=>e.time&&e.id!==selfId&&e.id!=="prumo_daily");
+ const hit=L.filter(e=>{const s=hm2m(e.time);return s!==null&&Math.abs(s-t)<60});
+ const busy=L.map(e=>hm2m(e.time)).filter(x=>x!==null);const free=[];const nowM=day===today()?new Date().getHours()*60+new Date().getMinutes()+30:0;
+ for(let m=8*60;m<=20*60&&free.length<3;m+=30){if(m<nowM)continue;if(busy.every(b=>Math.abs(b-m)>=60))free.push(m2hm(m))}
+ return{hit,free}}
+{const _evf=eventForm;eventForm=function(e){const r=_evf.apply(this,arguments);try{const m=document.getElementById("modal");const ti=m.querySelector("#v_time"),di=m.querySelector("#v_date");if(!ti||!di)return r;
+ ti.closest(".grid2").insertAdjacentHTML("afterend",`<div id="v_clash"></div>`);const selfId=e&&e.id;
+ const upd=()=>{const box=m.querySelector("#v_clash");if(!box)return;if(!ti.value){box.innerHTML="";return}const c=evClash(di.value||today(),ti.value,selfId);
+  box.innerHTML=c.hit.length?`<div class="banner warn"><span>⏰ Bate com <b>${c.hit.map(x=>`${esc(x.title)} (${x.time})`).join(", ")}</b>.${c.free.length?` Horários livres nesse dia: ${c.free.map(f=>`<button type="button" class="chip" data-act="evFree" data-v="${f}" style="min-height:26px;padding:2px 10px;margin:2px">${f}</button>`).join("")}`:""}</span></div>`:""};
+ ti.addEventListener("input",upd);di.addEventListener("input",upd);upd()}catch(x){console.warn(x)}return r}}
+A.evFree=el=>{const ti=document.getElementById("v_time");if(ti){ti.value=el.dataset.v;ti.dispatchEvent(new Event("input"))}};
+
+/* ---------- Cor de destaque: a pessoa escolhe a cor dos botões e destaques (S.profile.accent) ----------
+   Rosa é o padrão. As outras sobrepõem --pig, --pig-deep e --pig-soft no tema claro e no escuro (vence também o grafite do Modo Foco). */
+const ACCENTS={rosa:{n:"Rosa",c:"#D9577E"},verde:{n:"Verde",c:"#0E7C66",l:["#0E7C66","#D3EFE7","#4DB89A"],d:["#4FC9A5","#17372F","#4FC9A5"]},
+ azul:{n:"Azul",c:"#2F64C8",l:["#2F64C8","#DCE6FA","#6E97E6"],d:["#7EA4F0","#1D2B4A","#7EA4F0"]},
+ roxo:{n:"Roxo",c:"#7A4CC2",l:["#7A4CC2","#E8DEF8","#A786E0"],d:["#B79CF0","#2E2445","#B79CF0"]},
+ laranja:{n:"Laranja",c:"#C8601A",l:["#C8601A","#FBE3D0","#F0A060"],d:["#F4A262","#43301F","#F4A262"]},
+ grafite:{n:"Grafite",c:"#2B1E24",l:["#2B1E24","#F1ECEE","#7A6A72"],d:["#E8DDE1","#3A3034","#B49FA8"]}};
+(function(){const v=([a,b,c])=>`--pig-deep:${a}!important;--want:${a}!important;--pig-soft:${b}!important;--pig:${c}!important;`;let css="";
+ for(const [k,x] of Object.entries(ACCENTS)){if(!x.l)continue;css+=`html.ac-${k}{${v(x.l)}}@media (prefers-color-scheme: dark){html.ac-${k}:not([data-theme="light"]){${v(x.d)}}}html.ac-${k}[data-theme="dark"]{${v(x.d)}}`}
+ const st=document.createElement("style");st.id="accentCss";st.textContent=css;document.head.appendChild(st)})();
+function applyAccent(){try{const a=(S&&S.profile&&S.profile.accent)||"rosa";const h=document.documentElement;Object.keys(ACCENTS).forEach(k=>h.classList.toggle("ac-"+k,k===a&&k!=="rosa"))}catch(e){}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);applyAccent();return x}}
+function accentField(){const a=S.profile.accent||"rosa";return `<div class="field" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>Cor de destaque</span><div class="row wrap" style="gap:10px;margin-top:6px">${Object.entries(ACCENTS).map(([k,x])=>`<button type="button" data-act="accentSet" data-v="${k}" aria-label="${x.n}" aria-pressed="${k===a}" title="${x.n}" style="width:36px;height:36px;border-radius:50%;background:${x.c};border:3px solid ${k===a?"var(--ink)":"transparent"};box-shadow:0 0 0 2px var(--surface) inset;cursor:pointer"></button>`).join("")}</div><span class="tiny muted">Muda a cor dos botões e destaques do app.</span></div>`}
+A.accentSet=el=>{S.profile.accent=el.dataset.v;try{trackOnce("cor:"+el.dataset.v)}catch(e){}commit()};
+{const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);return h.replace(/(<label class="field" style="padding:10px 0;border-bottom:1px solid var\(--line\)"><span>Tema<\/span>[\s\S]*?<\/select><\/label>)/,`$1${accentField()}`)}}
 
 /* início */
 (function boot(){

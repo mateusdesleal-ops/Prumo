@@ -8116,7 +8116,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.76";
+const PRUMO_V="2.77";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10135,6 +10135,93 @@ A.repPdf=async()=>{const k=UI.repK||mkey();toast("Montando o PDF…");try{const 
  add+=`<div class="grid2"><button class="btn line sm" data-act="repOpen" data-v="${k}">📊 Relatório (Excel/PDF)</button><button class="btn line sm" data-act="fechOpen" data-v="${k}">📸 Fechamento do mês</button></div>`;
  return h.replace(/(<div class="searchbox"><input id="finQ")/,add+"$1")}}
 {const _vh2=viewHome;viewHome=function(){const h=_vh2.apply(this,arguments);if(TEAM)return h;let c="";try{if(dispCalc().inc)c=dispCard()}catch(e){}if(!c)return h;const r=h.replace(/(<div class="card stack" id="prumoCard")/,c+"$1");return r}}
+
+/* ---------- Carteira de investimentos por ativo ----------
+   Em Finanças › Meu dinheiro. meta.inv = {id:{tipo,nome,tk,cg,qtd,pm,apl,taxa,data,atual,by}}.
+   Bolsa (ações, FIIs, ETFs, BDRs) e cripto com cotação automática (função "cotacao"); renda fixa pelo valor aplicado
+   com rendimento estimado ao ano, ou valor atual digitado. */
+const INV_T={acao:{n:"Ações",e:"📈",c:"#3D6FD1",b3:1},fii:{n:"Fundos imobiliários",e:"🏢",c:"#8A6FD1",b3:1},etf:{n:"ETFs",e:"🧺",c:"#2D8FB8",b3:1},bdr:{n:"BDRs",e:"🌎",c:"#5D4B8A",b3:1},
+ tesouro:{n:"Tesouro Direto",e:"🏛️",c:"#0E6B57"},cdb:{n:"CDB, LCI e LCA",e:"🏦",c:"#1E8A5A"},fundo:{n:"Fundos de investimento",e:"📊",c:"#B5532E"},prev:{n:"Previdência",e:"🧓",c:"#C27B1E"},poup:{n:"Poupança",e:"🐖",c:"#D9577E"},
+ cripto:{n:"Criptomoedas",e:"🪙",c:"#E8A21E",cg:1},outro:{n:"Outros",e:"💼",c:"#7A6670"}};
+const INV_CG=[["bitcoin","Bitcoin (BTC)"],["ethereum","Ethereum (ETH)"],["solana","Solana (SOL)"],["tether","Tether (USDT)"],["usd-coin","USD Coin (USDC)"],["ripple","XRP"],["cardano","Cardano (ADA)"],["dogecoin","Dogecoin (DOGE)"],["binancecoin","BNB"]];
+const INV={q:{t:{},c:{}},at:0,busy:false};
+try{const c=JSON.parse(localStorage.getItem("prumo.cot")||"null");if(c&&c.t)INV.q=c}catch(e){}
+const invList=()=>Object.entries(meta().inv||{}).filter(([,v])=>v).map(([id,v])=>({id,...v}));
+function invVal(a){const T=INV_T[a.tipo]||INV_T.outro;const qtd=+a.qtd||0;
+ if(T.b3){const q=INV.q.t[(a.tk||"").toUpperCase()];const cost=qtd*(+a.pm||0);const p=q?q.p:(+a.atual||+a.pm||0);return{cost,val:qtd*p,p,ch:q?q.ch:null,live:!!q}}
+ if(T.cg){const q=INV.q.c[a.cg];const cost=qtd*(+a.pm||0);const p=q?q.p:(+a.atual||+a.pm||0);return{cost,val:qtd*p,p,ch:q?q.ch:null,live:!!q}}
+ const cost=+a.apl||0;if(+a.atual>0)return{cost,val:+a.atual,live:false};
+ if(+a.taxa>0&&a.data){const d=Math.max(0,(parseDate(today())-parseDate(a.data))/864e5);return{cost,val:cost*Math.pow(1+(+a.taxa)/100,d/365),est:true}}
+ return{cost,val:cost}}
+function invTotals(){const L=invList();let cost=0,val=0;const by={};L.forEach(a=>{const v=invVal(a);cost+=v.cost;val+=v.val;by[a.tipo]=(by[a.tipo]||0)+v.val});return{L,cost,val,by,var:val-cost,pct:cost>0?(val/cost-1)*100:0}}
+async function invQuotes(force){if(INV.busy)return;if(!force&&Date.now()-INV.at<10*60e3)return;const L=invList();
+ const ts=[...new Set(L.filter(a=>(INV_T[a.tipo]||{}).b3&&a.tk).map(a=>a.tk.toUpperCase()))],cs=[...new Set(L.filter(a=>a.tipo==="cripto"&&a.cg).map(a=>a.cg))];if(!ts.length&&!cs.length)return;
+ INV.busy=true;try{const r=await fetch(`${CFG.supabaseUrl}/functions/v1/cotacao?t=${ts.join(",")}&c=${cs.join(",")}`,{signal:AbortSignal.timeout(15000)});const j=await r.json();INV.q={t:Object.assign({},INV.q.t,j.t||{}),c:Object.assign({},INV.q.c,j.c||{}),at:j.at};INV.at=Date.now();try{localStorage.setItem("prumo.cot",JSON.stringify(INV.q))}catch(e){}}catch(e){if(force)toast("Não deu para atualizar as cotações agora.")}INV.busy=false;render()}
+const pct=x=>(x>=0?"+":"")+x.toFixed(2).replace(".",",")+"%";
+function invSection(){if(typeof finScope==="function"&&finScope()==="t")return"";setTimeout(()=>invQuotes(false),50);const t=invTotals();
+ if(!t.L.length)return `<div class="section"><div class="row between"><div class="label">📈 Carteira de investimentos</div><button class="btn sm" data-act="invNew">${I.plus.replace('<svg','<svg width="16" height="16"')} Ativo</button></div><div class="card small muted" style="line-height:1.5">Cadastre suas ações, FIIs, ETFs, Tesouro, CDBs, fundos e criptomoedas. As cotações da bolsa e das criptos atualizam sozinhas e você vê quanto a carteira rendeu.</div></div>`;
+ const up=t.var>=0;const types=Object.entries(t.by).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+ return `<div class="section"><div class="row between"><div class="label">📈 Carteira de investimentos</div><button class="btn sm" data-act="invNew">${I.plus.replace('<svg','<svg width="16" height="16"')} Ativo</button></div>
+ <div class="card stack" style="gap:10px"><div class="row between" style="align-items:flex-end"><div class="stack-s" style="gap:2px"><span class="tiny muted">Valor atual</span><b class="num" style="font-size:26px">${brl(t.val)}</b></div><div class="stack-s" style="gap:2px;text-align:right"><span class="tiny muted">Rendimento</span><b class="num" style="color:${up?"var(--good)":"var(--bad)"}">${up?"+":"−"}${brl(Math.abs(t.var))} (${pct(t.pct)})</b></div></div>
+  <div style="display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line)">${types.map(([k,v])=>`<i title="${esc((INV_T[k]||INV_T.outro).n)}" style="width:${(v/t.val*100).toFixed(2)}%;background:${(INV_T[k]||INV_T.outro).c}"></i>`).join("")}</div>
+  <div class="row" style="flex-wrap:wrap;gap:6px 12px">${types.map(([k,v])=>`<span class="tiny"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${(INV_T[k]||INV_T.outro).c};margin-right:4px"></i>${esc((INV_T[k]||INV_T.outro).n)} ${Math.round(v/t.val*100)}%</span>`).join("")}</div>
+  <div class="list">${t.L.sort((a,b)=>invVal(b).val-invVal(a).val).map(a=>{const v=invVal(a);const T=INV_T[a.tipo]||INV_T.outro;const r=v.cost>0?(v.val/v.cost-1)*100:0;
+   return `<button class="item" data-act="invEdit" data-v="${a.id}" style="width:100%;text-align:left;background:none;border:0"><span style="font-size:22px;width:30px;flex:none">${T.e}</span><span class="grow stack-s" style="gap:1px;min-width:0"><b class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.tk?a.tk.toUpperCase():a.nome||T.n)}${a.tk&&a.nome?` <span class="tiny muted">${esc(a.nome)}</span>`:""}</b><span class="tiny muted">${T.b3||T.cg?`${String(+a.qtd).replace(".",",")} × ${brl(v.p)}${v.ch!=null?` · hoje ${pct(v.ch)}`:" · sem cotação"}`:v.est?`aplicado ${brl(v.cost)} · estimado a ${String(a.taxa).replace(".",",")}% ao ano`:`aplicado ${brl(v.cost)}`}</span></span><span class="stack-s" style="gap:1px;text-align:right"><span class="amount small">${brl(v.val)}</span>${v.cost>0?`<span class="tiny" style="color:${r>=0?"var(--good)":"var(--bad)"}">${pct(r)}</span>`:""}</span></button>`}).join("")}</div>
+  <div class="row between"><span class="tiny muted">${INV.q.at?`Cotações de ${new Date(INV.q.at).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}, com atraso de alguns minutos.`:"Cotações da bolsa e das criptos atualizam sozinhas."}</span><button class="btn ghost sm" data-act="invRefresh">↻ Atualizar</button></div>
+  <p class="tiny muted" style="margin:0;line-height:1.45">Valores aproximados, para acompanhar. Não é recomendação de investimento. Renda fixa: o valor estimado usa o rendimento que você informar; confira o valor exato no seu banco ou corretora.</p></div></div>`}
+A.invRefresh=()=>invQuotes(true);
+A.invNew=()=>invForm({tipo:"acao"});
+A.invEdit=el=>{const a=(meta().inv||{})[el.dataset.v];if(a)invForm({id:el.dataset.v,...a})};
+function invForm(a){const T=INV_T[a.tipo]||INV_T.outro;const num=x=>x!=null&&x!==""?String(x).replace(".",","):"";
+ openModal(a.id?"Editar investimento":"Novo investimento",`<div class="stack" style="gap:10px">
+ <label class="field"><span>Tipo</span><select id="iv_tipo">${Object.entries(INV_T).map(([k,t])=>`<option value="${k}" ${a.tipo===k?"selected":""}>${t.e} ${t.n}</option>`).join("")}</select></label>
+ ${T.b3?`<div class="grid2"><label class="field"><span>Código (ticker)</span><input id="iv_tk" value="${esc(a.tk||"")}" placeholder="Ex.: PETR4, MXRF11" style="text-transform:uppercase" maxlength="7"></label><label class="field"><span>Quantidade</span><input id="iv_qtd" inputmode="decimal" value="${num(a.qtd)}" placeholder="0"></label></div><label class="field"><span>Preço médio pago (por cota/ação)</span><input id="iv_pm" inputmode="decimal" value="${num(a.pm)}" placeholder="R$ 0,00"></label>`
+ :T.cg?`<label class="field"><span>Moeda</span><select id="iv_cg">${INV_CG.map(([k,n])=>`<option value="${k}" ${a.cg===k?"selected":""}>${n}</option>`).join("")}</select></label><div class="grid2"><label class="field"><span>Quantidade</span><input id="iv_qtd" inputmode="decimal" value="${num(a.qtd)}" placeholder="0,00"></label><label class="field"><span>Preço médio pago (R$)</span><input id="iv_pm" inputmode="decimal" value="${num(a.pm)}" placeholder="R$ 0,00"></label></div>`
+ :`<label class="field"><span>Nome</span><input id="iv_nome" value="${esc(a.nome||"")}" maxlength="40" placeholder="Ex.: CDB Banco X 110% CDI, Tesouro Selic 2029"></label><div class="grid2"><label class="field"><span>Valor aplicado</span><input id="iv_apl" inputmode="decimal" value="${num(a.apl)}" placeholder="R$ 0,00"></label><label class="field"><span>Data da aplicação</span><input id="iv_data" type="date" value="${esc(a.data||today())}"></label></div><div class="grid2"><label class="field"><span>Rende ao ano (estimado, %)</span><input id="iv_taxa" inputmode="decimal" value="${num(a.taxa)}" placeholder="Ex.: 12"></label><label class="field"><span>Ou valor atual (opcional)</span><input id="iv_atual" inputmode="decimal" value="${num(a.atual)}" placeholder="R$ 0,00"></label></div>`}
+ <button class="btn block" data-act="invSave" data-v="${a.id||""}">Salvar</button>${a.id?`<button class="btn danger block" data-act="invDel" data-v="${a.id}">Remover da carteira</button>`:""}</div>`,
+ ()=>{const s=$("#iv_tipo");if(s)s.addEventListener("change",()=>{const cur={id:a.id,tipo:s.value};["tk","nome"].forEach(k=>{const e=$("#iv_"+k);if(e)cur[k]=e.value});["qtd","pm","apl","taxa","atual"].forEach(k=>{const e=$("#iv_"+k);if(e)cur[k]=parseMoney(e.value)||""});invForm(cur)})})}
+A.invSave=el=>{const tipo=v("iv_tipo");const T=INV_T[tipo]||INV_T.outro;const id=el.dataset.v||rid();const o={tipo,by:ME.uid};
+ if(T.b3){o.tk=v("iv_tk").trim().toUpperCase().replace(/\.SA$/,"");o.qtd=parseMoney(v("iv_qtd"));o.pm=parseMoney(v("iv_pm"));if(!/^[A-Z0-9]{4,7}$/.test(o.tk)||!o.qtd){toast("Informe o código (ex.: PETR4) e a quantidade.");return}}
+ else if(T.cg){o.cg=v("iv_cg");o.qtd=parseMoney(v("iv_qtd"));o.pm=parseMoney(v("iv_pm"));if(!o.qtd){toast("Informe a quantidade.");return}o.nome=(INV_CG.find(x=>x[0]===o.cg)||[,""])[1]}
+ else{o.nome=v("iv_nome").trim();o.apl=parseMoney(v("iv_apl"));o.data=v("iv_data")||today();o.taxa=parseMoney(v("iv_taxa"))||null;o.atual=parseMoney(v("iv_atual"))||null;if(!o.apl&&!o.atual){toast("Informe o valor aplicado.");return}}
+ const old=(meta().inv||{})[id];if(old)Object.keys(old).forEach(k=>{if(!(k in o))o[k]=null});
+ finPatch("meta",{inv:{[id]:o}});saveApp();closeModal();try{trackOnce("carteira:salvou")}catch(e){}INV.at=0;invQuotes(true);toast("Investimento salvo. 📈");render()};
+A.invDel=el=>{finPatch("meta",{inv:{[el.dataset.v]:null}});saveApp();closeModal();render()};
+{const _fa=finAccounts;finAccounts=function(){return _fa.apply(this,arguments)+invSection()}}
+
+/* ---------- Minha empresa (CNPJ/MEI) ----------
+   Usa as equipes: cria um ambiente "empresa" só seu (ou com sócios) com finanças, orçamentos, tarefas e agenda,
+   separado do Prumo pessoal. Para MEI: acompanha o faturamento do ano contra o limite e lembra do DAS (dia 20). */
+const PJ_LIM_PADRAO=81000; // limite anual do MEI vigente em 2026 (pode mudar: a pessoa ajusta em "Limite do MEI")
+const pjTeams=()=>(Array.isArray(TEAMS)?TEAMS:[]).filter(t=>t&&t.features&&t.features.pj);
+function pjNewView(){openModal("Minha empresa",`<div class="stack" style="gap:10px"><p class="small" style="margin:0;line-height:1.5">Separe o dinheiro da empresa do seu dinheiro pessoal. A empresa ganha um espaço próprio no Prumo, com finanças, cartões, orçamentos para clientes, tarefas e agenda. O seu Prumo pessoal continua igual.</p>
+ <label class="field"><span>Nome da empresa</span><input id="pj_name" maxlength="60" placeholder="Ex.: Ana Doces, Studio Lima"></label>
+ <label class="field"><span>Tipo</span><select id="pj_tipo"><option value="mei">MEI</option><option value="me">ME ou outra empresa com CNPJ</option><option value="aut">Autônomo ou profissional liberal (sem CNPJ)</option></select></label>
+ <p class="tiny muted" style="margin:0">Dá para convidar sócios ou quem ajuda nas contas depois, pelo e-mail.</p>
+ <button class="btn block" data-act="pjCreate">Criar o espaço da empresa</button></div>`)}
+A.pjNew=()=>{if(!Store.cloud&&!Store.demo){toast("Para criar o espaço da empresa, entre com uma conta.");return}try{trackOnce("pj:abriu")}catch(e){}pjNewView()};
+A.pjCreate=async()=>{const name=v("pj_name").trim();const tipo=v("pj_tipo");if(!name){toast("Dê um nome para a empresa.");return}
+ const f={agenda:true,tasks:true,fin:true,quotes:true,vaq:false,pj:true,pjt:tipo,mei:tipo==="mei"};
+ const id=await trpc("team_create",{p_name:name,p_features:f,p_nick:fullNick()});if(!id)return;closeModal();try{trackOnce("pj:criou:"+tipo)}catch(e){}await teamsLoad();teamEnter(id);toast(`Pronto! Este é o espaço da ${name}. Para voltar ao seu Prumo, toque no seletor no topo.`,5500)};
+/* cartão no Prumo pessoal (Finanças) para quem ainda não tem empresa cadastrada */
+function pjInvite(){try{if(TEAM||!teamsOn()||pjTeams().length||S.profile.pjOff)return"";
+ return `<div class="card row" style="gap:12px;align-items:center"><span style="font-size:28px">🏢</span><div class="grow stack-s" style="gap:2px"><b class="small">Tem CNPJ, MEI ou trabalha por conta?</b><span class="tiny muted">Separe as finanças da empresa das suas, com orçamentos para clientes e controle do limite do MEI.</span><div class="row" style="gap:6px;margin-top:4px"><button class="btn sm" data-act="pjNew">Criar espaço da empresa</button><button class="btn ghost sm" data-act="pjOff">Agora não</button></div></div></div>`}catch(e){return""}}
+A.pjOff=()=>{S.profile.pjOff=today();commit()};
+/* dentro da empresa MEI: faturamento do ano e DAS */
+function pjMeiCard(){try{if(!TEAM||!TEAM.features||!TEAM.features.mei)return"";const y=today().slice(0,4);let fat=0;
+ for(const k of allMonths())if(k.slice(0,4)===y)for(const x of monthData(k).incomes)fat+=+x.v||0;
+ const lim=+((meta().pj||{}).lim)||PJ_LIM_PADRAO;const p=fat/lim;const mesN=+today().slice(5,7);const ritmo=fat/mesN*12;const d=+today().slice(8,10);
+ const col=p>=1?"var(--bad)":p>=.8||ritmo>lim?"var(--warn)":"var(--good)";
+ return `<div class="card stack" style="gap:10px;border-left:5px solid ${col}"><div class="row between"><b>🏢 Limite do MEI em ${y}</b><button class="btn ghost sm" data-act="pjLim">Ajustar</button></div>
+  <div class="row between small"><span>Faturado no ano</span><span class="num"><b style="color:${col}">${brl0(fat)}</b> <span class="muted">de ${brl0(lim)}</span></span></div>
+  <div class="meter" style="height:8px"><i style="width:${Math.min(100,p*100).toFixed(1)}%;background:${col}"></i></div>
+  <span class="tiny muted" style="line-height:1.45">${p>=1?"Você passou do limite anual do MEI. Converse com um contador sobre o desenquadramento.":ritmo>lim?`No ritmo atual, o ano fecha perto de ${brl0(ritmo)}, acima do limite. Vale conversar com um contador.`:`Restam ${brl0(lim-fat)} até o limite. Conta como faturamento tudo o que entra nas rendas da empresa.`}</span>
+  ${d<=20?`<div class="banner ${d>=15?"warn":"info"}"><span>🧾 O DAS do MEI vence todo dia 20. ${d===20?"Hoje é o último dia!":`Faltam ${20-d} ${20-d===1?"dia":"dias"}.`} Pague pelo app MEI ou pelo Portal do Empreendedor.</span></div>`:""}</div>`}catch(e){return""}}
+A.pjLim=()=>{const lim=+((meta().pj||{}).lim)||PJ_LIM_PADRAO;openModal("Limite do MEI",`<div class="stack"><p class="small muted" style="margin:0;line-height:1.5">Em 2026 o limite anual do MEI é de R$ 81 mil. Se você abriu o MEI no meio do ano, o limite é proporcional aos meses (R$ 6.750 por mês). Se a lei mudar, ajuste aqui.</p><label class="field"><span>Limite anual</span><input id="pj_lim" inputmode="decimal" value="${String(lim).replace(".",",")}"></label><button class="btn block" data-act="pjLimSave">Salvar</button></div>`)};
+A.pjLimSave=()=>{const v2=parseMoney(v("pj_lim"));if(!v2){toast("Informe o limite.");return}finPatch("meta",{pj:{lim:v2}});saveApp();closeModal();render()};
+/* onde aparece */
+{const _fm=finMonth;finMonth=function(){const h=_fm.apply(this,arguments);const add=TEAM?pjMeiCard():(UI.month===mkey()?pjInvite():"");return add?h.replace(/(<div class="searchbox"><input id="finQ")/,add+"$1"):h}}
+{const _tn=teamNewView;teamNewView=function(){const r=_tn.apply(this,arguments);try{const b=document.querySelector('#modal [data-act="teamCreate"]');if(b&&!document.querySelector('#modal [data-act="pjNew"]'))b.insertAdjacentHTML("afterend",`<button class="btn ghost block" data-act="pjNew">🏢 É uma empresa minha (CNPJ ou MEI)? Criar espaço da empresa</button>`)}catch(e){}return r}}
 
 /* início */
 (function boot(){

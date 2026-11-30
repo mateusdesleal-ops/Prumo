@@ -8115,7 +8115,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.79";
+const PRUMO_V="2.80";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10433,6 +10433,60 @@ function applyAccent(){try{const a=(S&&S.profile&&S.profile.accent)||"rosa";cons
 function accentField(){const a=S.profile.accent||"rosa";return `<div class="field" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>Cor de destaque</span><div class="row wrap" style="gap:10px;margin-top:6px">${Object.entries(ACCENTS).map(([k,x])=>`<button type="button" data-act="accentSet" data-v="${k}" aria-label="${x.n}" aria-pressed="${k===a}" title="${x.n}" style="width:36px;height:36px;border-radius:50%;background:${x.c};border:3px solid ${k===a?"var(--ink)":"transparent"};box-shadow:0 0 0 2px var(--surface) inset;cursor:pointer"></button>`).join("")}</div><span class="tiny muted">Muda a cor dos botões e destaques do app.</span></div>`}
 A.accentSet=el=>{S.profile.accent=el.dataset.v;try{trackOnce("cor:"+el.dataset.v)}catch(e){}commit()};
 {const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);return h.replace(/(<label class="field" style="padding:10px 0;border-bottom:1px solid var\(--line\)"><span>Tema<\/span>[\s\S]*?<\/select><\/label>)/,`$1${accentField()}`)}}
+
+/* ---------- Apple Pay automático (app Atalhos do iPhone) ----------
+   A automação "Transação" do app Atalhos manda cada compra com Apple Pay para a função "atalho",
+   que guarda em data/users/{uid}/atalho (items). Aqui o app lança cada compra como gasto (categoria
+   pelo palpite e pelas regras; cartão de crédito quando o nome bate com um cartão do Prumo) e apaga o item.
+   AP_LINK: link do iCloud do atalho pronto (pede o código ao adicionar). Vazio = mostra como montar à mão. */
+const AP_LINK="";
+const AP={k:null,busy:false,unsub:null,run:false,q:{},seen:{}};
+const apPath=()=>`data/users/${ME.uid}/atalho`;
+const apOn=()=>!!(Store.cloud&&!Store.demo&&typeof ME!=="undefined"&&ME&&ME.uid);
+async function apCode(){if(AP.k)return AP.k;try{const r=await fetch(`${CFG.supabaseUrl}/functions/v1/atalho?codigo=1`,{headers:{Authorization:`Bearer ${SESSION&&SESSION.access_token}`}});const j=await r.json();AP.k=j.k||null}catch(e){}return AP.k}
+const apNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ");
+const AP_GEN=new Set(["cartao","card","visa","master","mastercard","elo","credito","debito","black","platinum","gold","infinite","signature","the","banco","multiplo"]);
+function apCard(name){const w=apNorm(name).split(/\s+/).filter(x=>x.length>=3&&!AP_GEN.has(x));if(!w.length)return null;try{return cardsList().find(c=>{const cn=apNorm(c.name);return w.some(x=>cn.includes(x))})||null}catch(e){return null}}
+function apLocalDate(iso){try{const d=new Date(iso);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}catch(e){return today()}}
+/* lança uma compra usando o próprio formulário de gasto (mesmas regras de cartão, fatura e avisos) */
+function apAdd(id,x){const m=document.getElementById("modal");if(m&&m.innerHTML.trim())return false;
+ const desc=(x.loja||"Compra com Apple Pay").replace(/\s+/g," ").trim();const card=apCard(x.cartao);
+ try{expenseForm();const set=(i,val)=>{const e=document.getElementById(i);if(e){e.value=val;e.dispatchEvent(new Event("input"))}};
+  set("f_v",String(x.v).replace(".",","));set("f_desc",desc);set("f_date",apLocalDate(x.at));
+  const cat=guessCat(desc);const cb=document.querySelector(`#modal [data-act="pickCat"][data-v="${cat}"]`);if(cb)cb.click();
+  if(card){const pb=document.querySelector(`#modal [data-act="pickPay"][data-v="${card.id}"]`);if(pb)pb.click()}
+  const sb2=document.querySelector('#modal [data-act="saveExpense"]');if(!sb2){closeModal();return false}
+  const ts=window.toast;window.toast=()=>{};try{sb2.click()}finally{window.toast=ts}
+  if(document.getElementById("f_v")){closeModal();return false}
+  return {desc,v:x.v,cat,card}}catch(e){console.warn("apAdd",e);try{closeModal()}catch(_){}return false}}
+async function apRun(items){if(AP.run||TEAM||!apOn())return;const ids=Object.keys(items||{}).filter(k=>items[k]&&+items[k].v>0&&!AP.seen[k]).sort();if(!ids.length)return;AP.run=true;const done=[];
+ try{for(const id of ids){if(AP.seen[id])continue;const r=apAdd(id,items[id]);if(!r)break;AP.seen[id]=1;delete AP.q[id];done.push(r);try{await Store.db.doc(apPath()).update({items:{[id]:null}})}catch(e){}}}finally{AP.run=false}
+ if(done.length){try{trackOnce("applepay:lancou")}catch(e){}render();
+  toast(done.length===1?`📲 Apple Pay: ${done[0].desc} ${brl(done[0].v)} lançado em ${(CAT[done[0].cat]||CAT.outros).n}${done[0].card?" no "+done[0].card.name:""}.`:`📲 ${done.length} compras do Apple Pay lançadas. Confira em Finanças.`,5000)}}
+function apWatch(){if(AP.unsub||!apOn())return;try{AP.unsub=Store.db.doc(apPath()).onSnapshot(s=>{try{const d=s&&s.exists?s.data():(s&&s.data&&s.data())||null;AP.q=Object.assign({},(d&&d.items)||{});apRun(AP.q)}catch(e){}})}catch(e){}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(apOn()&&S.profile&&S.profile.created){apWatch();if(!TEAM&&AP.q&&Object.keys(AP.q).length&&!AP.run)setTimeout(()=>apRun(AP.q),400)}}catch(e){}return x}}
+/* tela de configuração */
+function apSteps(k){const url=`${CFG.supabaseUrl}/functions/v1/atalho`;
+ const make=AP_LINK?`<div class="card flat stack-s" style="gap:6px;padding:12px"><b class="small">2. Adicione o atalho do Prumo</b><span class="small" style="line-height:1.5">Toque no botão abaixo e em “Adicionar atalho”. Quando o Atalhos pedir o código, cole o código que você copiou.</span><a class="btn sm" href="${AP_LINK}" target="_blank" rel="noopener" style="align-self:flex-start">Adicionar o atalho do Prumo</a></div>`
+ :`<div class="card flat stack-s" style="gap:6px;padding:12px"><b class="small">2. Crie o atalho (uma vez só)</b><ol class="small" style="margin:0;padding-left:18px;line-height:1.6">
+   <li>Abra o app <b>Atalhos</b>, toque em <b>+</b> e dê o nome <b>Prumo Apple Pay</b>.</li>
+   <li>Adicione a ação <b>Obter Conteúdo da URL</b>. No endereço, cole:<br><code style="font-size:11px;word-break:break-all">${url}</code></li>
+   <li>Toque na setinha da ação: <b>Método</b> POST, <b>Corpo da Solicitação</b> JSON.</li>
+   <li>Adicione 4 campos de texto: <b>k</b> = seu código · <b>v</b> = Entrada do Atalho › Valor · <b>loja</b> = Entrada do Atalho › Comerciante · <b>cartao</b> = Entrada do Atalho › Cartão.</li>
+   <li>Toque no “i” do atalho e ligue <b>Receber entrada de</b> “Transações da Carteira” (se aparecer).</li></ol></div>`;
+ return `<div class="stack" style="gap:10px"><p class="small" style="margin:0;line-height:1.5">Pagou com Apple Pay no iPhone ou no relógio, o gasto entra sozinho no Prumo, com a loja, o valor, a categoria e o cartão. Você configura uma vez, em uns 2 minutos.</p>
+ <div class="card flat stack-s" style="gap:6px;padding:12px"><b class="small">1. Copie o seu código</b><span class="tiny muted">Ele liga o atalho à sua conta. Não mostre para outras pessoas.</span>
+  <div class="row" style="gap:8px"><input id="ap_k" readonly value="${esc(k||"")}" placeholder="${k?"":"Carregando…"}" style="font-size:12px" class="grow"><button class="btn sm" data-act="apCopy">Copiar</button></div></div>
+ ${make}
+ <div class="card flat stack-s" style="gap:6px;padding:12px"><b class="small">3. Ligue a automação</b><ol class="small" style="margin:0;padding-left:18px;line-height:1.6">
+   <li>No app Atalhos, vá em <b>Automação</b> e toque em <b>+</b>.</li>
+   <li>Escolha <b>Transação</b>, marque os seus cartões e toque em <b>Seguinte</b>.</li>
+   <li>Escolha <b>Executar imediatamente</b> e selecione o atalho <b>Prumo Apple Pay</b>.</li></ol></div>
+ <span class="tiny muted" style="line-height:1.5">Pronto. Na próxima compra com Apple Pay, abra o Prumo e o gasto já estará lá. Se o nome do cartão na Carteira for parecido com o de um cartão cadastrado no Prumo, a compra entra na fatura dele; se não, entra como Pix ou débito. Dá para editar como qualquer gasto. Precisa de iOS 17 ou mais novo.</span></div>`}
+A.apOpen=async()=>{if(!apOn()){toast("Entre com a sua conta para usar o Apple Pay automático.");return}try{trackOnce("applepay:abriu")}catch(e){}openModal("Apple Pay automático",apSteps(AP.k));const k=await apCode();const i=document.getElementById("ap_k");if(i){i.value=k||"";if(!k)i.placeholder="Não consegui gerar agora. Confira a internet."}};
+A.apCopy=async()=>{const i=document.getElementById("ap_k");if(!i||!i.value)return;try{await navigator.clipboard.writeText(i.value);toast("Código copiado.")}catch(e){i.select();document.execCommand&&document.execCommand("copy");toast("Código copiado.")}};
+/* atalho na lista de ferramentas do mês (só no iPhone) */
+{const _ic=insightsCard;insightsCard=function(){const h=_ic.apply(this,arguments);try{if(!h||!(isIOS()||(isNativeApp()&&window.Capacitor.getPlatform()==="ios")))return h;return h.replace('<button class="chip" data-act="rulesOpen">','<button class="chip" data-act="apOpen">📲 Apple Pay automático</button><button class="chip" data-act="rulesOpen">')}catch(e){return h}}}
 
 /* início */
 (function boot(){

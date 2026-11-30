@@ -8116,7 +8116,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.73";
+const PRUMO_V="2.74";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -9921,8 +9921,10 @@ const LP_FEAT=[
  {id:"oracao",k:"P",t:"Pausa, fé e propósito",img:"oracao.jpg",
   d:"Um momento do dia para respirar, agradecer e lembrar por que você começou.",
   l:["🙏 Checklist diário de oração da sua tradição","🕊️ Orações para cada momento (ansiedade, gratidão, luto, decisões)","💗 Seu motivo sempre à vista na tela inicial"]}];
+const LP_CMP=[["💰","App de finanças","R$ 39,00/mês"],["🏋️","App de treino em casa","R$ 14,90/mês"],["🧘","App de meditação","R$ 16,66/mês"],["📖","App de resumos de livros","R$ 59,90/mês"]];
+const LP_ALL=["💰 Finanças","📸 Cupom e comprovante","🎙️ Gasto por voz","💳 Cartões e parcelas","🔮 Previsão de saldo","🎯 Limites e metas","🐷 Cofrinhos","🔎 Caçador de assinaturas","📉 Plano de dívidas","🧾 Orçamentos para clientes","📅 Agenda e lembretes","☑️ Tarefas e projetos","⏱️ Modo foco","🔒 Bloqueio de apps","💧 Água","💊 Remédios","🏃 Exercícios","🔥 Treino guiado","🧘 Meditação","⌚ App Saúde","📖 Resumos de livros","🎓 Cursos com certificado","🎧 Audiolivros e podcasts","🙏 Oração","👥 Equipes e desafios","💑 Finanças do casal","📊 Resumo da semana"];
 const LP_FAQ=[
- ["O Prumo é gratuito?","Sim, começar é grátis. Você cria a conta em menos de um minuto e já usa finanças, agenda, saúde, estudos e oração. Alguns recursos extras fazem parte do Prumo Plus, mas tudo o que é essencial funciona sem pagar nada."],
+ ["O Prumo é gratuito?","Sim, começar é grátis. Você cria a conta em menos de um minuto e já usa finanças, agenda, saúde, estudos e oração. Para ter tudo liberado, o Prumo Plus custa R$ 9,90 por mês ou R$ 79,90 por ano, e você cancela quando quiser."],
  ["Preciso conectar minha conta do banco?","Não. Você anota pelo app (digitando, falando ou com a foto do comprovante) ou importa o extrato do banco em OFX ou CSV. O Prumo nunca pede a senha do seu banco."],
  ["Funciona no iPhone e no Android?","No iPhone há o app na App Store. Em qualquer aparelho, inclusive Android e computador, o Prumo funciona direto no navegador, neste site, e dá para colocar o ícone na tela inicial."],
  ["Meus dados ficam seguros?","Seus dados ficam guardados na sua conta, com conexão segura, seguindo a LGPD. Não há anúncios no app. Você pode baixar uma cópia ou apagar sua conta quando quiser."],
@@ -9936,17 +9938,23 @@ function lpModeHTML(){const pig=LP.mode==="pig";const shots=pig?[["porquinho.jpg
 function lpHTML(authCard){const pig=LP.mode==="pig";
  return `<div class="lp ${pig?"":"lp-foco"}" id="lpTop">
  <header class="lp-nav"><a class="lp-logo" href="#lpTop" data-act="lpGo" data-v="lpTop">${logoHTML(30)}</a>
-  <nav class="lp-links"><a href="#metodo" data-act="lpGo" data-v="metodo">Método</a><a href="#recursos" data-act="lpGo" data-v="recursos">Recursos</a><a href="#modos" data-act="lpGo" data-v="modos">Modo Foco</a><a href="#perguntas" data-act="lpGo" data-v="perguntas">Perguntas</a></nav>
+  <nav class="lp-links"><a href="#metodo" data-act="lpGo" data-v="metodo">Método</a><a href="#recursos" data-act="lpGo" data-v="recursos">Recursos</a><a href="#precos" data-act="lpGo" data-v="precos">Preços</a><a href="#modos" data-act="lpGo" data-v="modos">Modo Foco</a><a href="#perguntas" data-act="lpGo" data-v="perguntas">Perguntas</a></nav>
   <button class="lp-btn sm" data-act="lpEnter" data-v="entrar">Entrar</button></header>
  <section class="lp-hero"><div class="lp-hero-tx">
-  <span class="lp-eyebrow">Vida em ordem, um pouco por dia</span>
-  <h1>Dinheiro, rotina, saúde, estudos e fé <span>num app só.</span></h1>
-  <p class="lp-lead">O Prumo junta tudo o que pesa na sua cabeça num lugar simples: anote gastos falando ou com a foto do cupom, veja o que vence nos próximos 30 dias, lembre dos remédios, leia um resumo de livro e cuide da sua fé. Com um porquinho que comemora cada passo, ou no Modo Foco, sem mascote.</p>
+  <span class="lp-eyebrow">Um app no lugar de vários</span>
+  <h1>Chega de pagar um app <span>para cada coisa.</span></h1>
+  <p class="lp-lead">Finanças, treino, saúde, estudos, agenda e fé num app só. Anote gastos falando ou com a foto do cupom, veja o que vence nos próximos 30 dias, treine em casa com voz te guiando, lembre dos remédios, leia resumos de livros e cuide da sua fé. Com um porquinho que comemora cada passo, ou no Modo Foco, sem mascote.</p>
   <div class="lp-cta"><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar minha conta grátis</button><button class="lp-btn ghost" data-act="howVideo">▶ Ver como funciona</button></div>
-  <div class="lp-trust"><span>✓ Começar é grátis</span><span>✓ Sem anúncios</span><span>✓ Sem senha de banco</span></div>
+  <div class="lp-trust"><span>✓ Começar é grátis</span><span>✓ Completo por R$ 9,90/mês</span><span>✓ Sem anúncios</span></div>
   <a class="lp-store" href="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965" target="_blank" rel="noopener"> Baixar na App Store</a>
  </div><div class="lp-auth" id="entrar">${authCard}</div></section>
  <section class="lp-strip">${lpPhone("inicio.jpg","Tela inicial","s1")}${lpPhone("financas.jpg","Finanças","s2")}${lpPhone("saude.jpg","Desafio Prumo","s3")}</section>
+
+ <section class="lp-sec" id="precos"><span class="lp-eyebrow">Faça as contas</span><h2>Tudo separado custa caro. No Prumo, é um só.</h2><p class="lp-sub">Somando só um app popular de cada tipo, você gastaria mais de R$ 130 por mês, e ainda ficaria sem agenda, oração, cofrinhos e cursos.</p>
+  <div class="lp-cmp"><div class="lp-cmp-l">${LP_CMP.map(([i,n,v])=>`<div class="lp-cmp-r"><span>${i} ${esc(n)}</span><s>${esc(v)}</s></div>`).join("")}<div class="lp-cmp-r tot"><span>Total, separado</span><s>R$ 130,46/mês</s></div></div>
+  <div class="lp-cmp-p"><span class="lp-eyebrow">Prumo</span><b>Começar é grátis</b><span class="big">R$ 9,90<small>/mês</small></span><span class="small">para ter tudo no Prumo Plus, ou R$ 79,90 por ano (R$ 6,66 por mês)</span><button class="lp-btn" data-act="lpEnter" data-v="criar">Começar grátis</button></div></div>
+  <div class="lp-all">${LP_ALL.map(x=>`<span>${x}</span>`).join("")}</div>
+  <p class="lp-foot-note">Comparação com assinaturas de apps populares de cada categoria na App Store do Brasil em novembro de 2026: finanças R$ 39,00/mês, treino em casa R$ 14,90/mês, meditação R$ 199,90/ano (R$ 16,66/mês) e resumos de livros R$ 59,90/mês. Os preços de outros apps podem mudar.</p></section>
  <section class="lp-sec" id="metodo"><span class="lp-eyebrow">O Método PRUMO</span><h2>Cinco áreas que andam juntas</h2><p class="lp-sub">Quando uma área da vida fica para trás, ela puxa as outras. O Prumo mostra como está o seu equilíbrio e sugere por onde começar, com um check-up de 1 minuto no cadastro.</p>
   <div class="lp-prumo">${PRUMO.map(a=>`<div class="lp-area" style="--c:${a.c}"><b>${a.k}</b><span class="n">${esc(a.n)}</span><span class="d">${esc(a.a)}</span></div>`).join("")}</div></section>
  <section class="lp-sec" id="recursos"><span class="lp-eyebrow">Recursos</span><h2>Tudo o que você precisa, sem complicar</h2>
@@ -10008,6 +10016,12 @@ body.landing{padding-left:0!important}body.landing .app{max-width:none!important
 .lp-faq{max-width:760px;margin:28px auto 0;text-align:left;display:flex;flex-direction:column;gap:10px}.lp-faq details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}.lp-faq summary{font-weight:700;cursor:pointer;font-size:16px}.lp-faq p{color:var(--muted);line-height:1.6;margin:10px 0 0}
 .lp-final{margin:80px max(16px,calc((100vw - 1160px)/2)) 0;background:var(--lp-grad);border-radius:32px;padding:44px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}.lp-final p{color:var(--muted);margin:0 0 8px;font-size:17px}.lp-final-pig{width:130px}.lp-foco .lp-final-pig{display:none}
 .lp-foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;padding:36px max(16px,calc((100vw - 1160px)/2)) calc(40px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:14px}.lp-foot>div{display:flex;align-items:center;gap:10px}.lp-foot nav{display:flex;gap:18px;flex-wrap:wrap}.lp-foot a{color:var(--muted)}
+
+.lp-cmp{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;max-width:900px;margin:32px auto 0;text-align:left}@media (max-width:760px){.lp-cmp{grid-template-columns:1fr}}
+.lp-cmp-l{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:10px 18px}.lp-cmp-r{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px}.lp-cmp-r s{color:var(--muted);white-space:nowrap}.lp-cmp-r.tot{border-bottom:0;font-weight:800}.lp-cmp-r.tot s{color:var(--bad)}
+.lp-cmp-p{background:var(--lp-grad);border:2px solid var(--lp-acc);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.lp-cmp-p b{font-size:20px;font-family:var(--f-display)}.lp-cmp-p .big{font-family:var(--f-display);font-size:46px;font-weight:700;color:var(--lp-acc);line-height:1}.lp-cmp-p .big small{font-size:18px}.lp-cmp-p .small{color:var(--muted);font-size:14px;margin-bottom:10px}
+.lp-all{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px;margin:26px auto 0}.lp-all span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:14px;font-weight:600}
+.lp-foot-note{font-size:12.5px;color:var(--muted);max-width:760px;margin:18px auto 0;line-height:1.5}
 `;document.head.appendChild(st)})();
 /* liga o site no lugar da tela de login (só na web) */
 {const _va=viewAuth;viewAuth=function(){const card=_va.apply(this,arguments);if(!lpOn()||UI.needAuth==="offline"||UI.podOffline||AUTH.mode==="codigo")return card;return lpHTML(card)}}

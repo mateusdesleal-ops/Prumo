@@ -7223,7 +7223,7 @@ A.ttStart=el=>{el.disabled=true;ttMove(el.dataset.t,el.dataset.v,"doing")};
 
 
 /* ============================================================
-   Prumo Plus: assinatura (R$ 9,90/mês ou R$ 79,90/ano)
+   Prumo Plus: assinatura (R$ 19,90/mês ou R$ 149,90/ano)
    - O servidor diz o plano de cada pessoa (my_plan): aberto (cobrança ainda não começou),
      grátis para sempre, fundador, teste, assinante ou gratuito.
    - Enquanto a data de início da cobrança não for definida no painel do administrador, tudo fica liberado.
@@ -7231,7 +7231,7 @@ A.ttStart=el=>{el.disabled=true;ttMove(el.dataset.t,el.dataset.v,"doing")};
    ============================================================ */
 const PLUS={plan:null,at:0,prods:null,busy:false};
 const PLUS_IDS={mensal:"br.com.prumovidaemordem.app.mensal",anual:"br.com.prumovidaemordem.app.anual"};
-const PLUS_PRICE={mensal:"R$ 9,90",anual:"R$ 79,90"};
+const PLUS_PRICE={mensal:"R$ 19,90",anual:"R$ 149,90"};
 const IAP=()=>window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios"&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PrumoIAP;
 const isNativeApp=()=>!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()!=="web");
 const plusTier=()=>PLUS.plan&&PLUS.plan.tier||"open";
@@ -7255,7 +7255,7 @@ if(typeof teamEnter==="function"){const _te=teamEnter;teamEnter=function(){if(!i
 
 function plusPerks(){return [["💳","Cartões, faturas e importação de PDF e holerite"],["📉","Dívidas, diagnóstico e plano para sair delas"],["🏦","Meu dinheiro: bancos, caixinhas e investimentos"],["📌","Contas fixas, orçamentos e “Posso comprar?”"],["🍎","Saúde completa: alimentação, água, peso e exercícios"],["🧘","Meditações e respirações guiadas"],["🗓️","Agenda, tarefas e projetos"],["👥","Equipes, vaquinhas e desafios em grupo"]]}
 function plusPlanBtn(id){const p=(PLUS.prods||{})[id];const price=p&&p.price||PLUS_PRICE[id];const per=id==="anual"?"por ano":"por mês";
- const P=PLUS.prods||{},m=P.mensal,a=P.anual;let save=33,perMo="R$ 6,66";
+ const P=PLUS.prods||{},m=P.mensal,a=P.anual;let save=37,perMo="R$ 12,49";
  if(m&&a&&m.value>0&&a.value>0){save=Math.round((1-a.value/(m.value*12))*100);const cur=String(a.price).replace(/[\d\s.,\u00a0]+$/,"").trim()||"R$";perMo=cur+" "+(Math.floor(a.value/12*100)/100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
  const extra=id==="anual"&&save>0?`<span class="pill good" style="position:absolute;top:-10px;right:12px">Economize ${save}%</span>`:"";const sub=id==="anual"?`Sai por ${perMo} por mês`:"Cancele quando quiser";
  return `<button class="card stack plus-plan ${UI.plusPick===id?"on":""}" data-act="plusPick" data-v="${id}" style="position:relative;gap:2px;text-align:left;cursor:pointer;border:2px solid ${UI.plusPick===id?"var(--pig-deep)":"var(--line)"};padding:14px 16px">${extra}<b>${id==="anual"?"Anual":"Mensal"}</b><span><b class="num" style="font-size:22px">${esc(price)}</b> <span class="small muted">${per}</span></span><span class="tiny muted">${sub}</span></button>`}
@@ -7314,7 +7314,7 @@ function plusUsage(){const out=[];try{let ex=0;Object.keys(PFIN).forEach(k=>{if(
  const st=vals(S.study.logs||{}).reduce((a,l)=>a+(+l.min||0),0);if(st)out.push(["📚",st,"min de estudo"]);
  const ag=vals((S.agenda&&S.agenda.events)||{}).length;if(ag)out.push(["🗓️",ag,ag===1?"compromisso":"compromissos"]);}catch(e){}return out}
 function plusEndingCard(){const t=plusTier(),p=PLUS.plan||{};if(!(t==="trial"||t==="founder")||!p.until)return"";const left=Math.ceil((new Date(p.until)-Date.now())/864e5);if(left>3)return"";
- const u=plusUsage();const last=left<=1;const P=PLUS.prods||{};const perMo=P.anual&&P.anual.value>0?String(P.anual.price).replace(/[\d\s., ]+$/,"").trim()+" "+(Math.floor(P.anual.value/12*100)/100).toLocaleString("pt-BR",{minimumFractionDigits:2}):"R$ 6,65";
+ const u=plusUsage();const last=left<=1;const P=PLUS.prods||{};const perMo=P.anual&&P.anual.value>0?String(P.anual.price).replace(/[\d\s., ]+$/,"").trim()+" "+(Math.floor(P.anual.value/12*100)/100).toLocaleString("pt-BR",{minimumFractionDigits:2}):"R$ 12,49";
  return `<div class="card stack" style="gap:10px;border:2px solid var(--pig-soft)"><b>${t==="trial"?"Seu teste grátis":"Seu acesso de fundador"} termina ${last?"hoje":left===2?"amanhã":`em ${left} dias`}</b>
  ${u.length?`<span class="small muted">Olha o que você já organizou com o Prumo:</span><div class="row" style="gap:6px;flex-wrap:wrap">${u.map(([i,n,l])=>`<span class="pill" style="padding:4px 10px">${i} <b>${n}</b> ${l}</span>`).join("")}</div>`:""}
  <span class="small muted">Assine para continuar com cartões, dívidas, saúde, agenda, equipes e todo o resto. Nada do que você guardou se perde.</span>
@@ -8118,7 +8118,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.87";
+const PRUMO_V="2.88";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10056,7 +10056,7 @@ const LP_FEAT=[
 const LP_CMP=[["💰","App de finanças","R$ 39,00/mês"],["✅","App de tarefas e agenda","R$ 24,90/mês"],["🏋️","App de treino em casa","R$ 14,90/mês"],["🧘","App de meditação","R$ 16,66/mês"],["📖","App de resumos de livros","R$ 59,90/mês"],["🙏","App de oração","R$ 20,83/mês"],["🔒","App de bloqueio de distrações","R$ 9,99/mês"]];
 const LP_ALL=["💰 Finanças do mês","💸 Pode gastar hoje","📸 Foto do cupom","📄 PDF do comprovante","🎙️ Gasto por voz","💬 WhatsApp do Prumo","💳 Cartões e faturas","🧮 Parcelas","🔮 Próximos 30 dias","🎯 Limites por categoria","🔎 Caçador de assinaturas","🔁 Contas fixas","📉 Plano de dívidas","🛒 Posso comprar?","🐷 Cofrinhos","👧 Cofrinho dos filhos","🤝 Me devem","🎁 Destino do 13º","🏦 Contas e saldos","📈 Carteira com cotação automática","🏢 Espaço da empresa (MEI/CNPJ)","📥 Importar extrato","📊 Relatório Excel e PDF","📸 Fechamento do mês","🍕 Dividir a conta","💑 Finanças do casal","🧾 Orçamentos para clientes","🎉 Vaquinhas","📅 Agenda","☑️ Tarefas e projetos","🔔 Lembretes no celular","⏱️ Modo foco e timer","🔒 Bloqueio de apps","☔ Aviso de chuva","💧 Água","💊 Remédios","🏃 Exercícios","🔥 Treino guiado por voz","🧘 Meditação","🥗 Alimentação","⚖️ Peso","⌚ App Saúde do iPhone","📖 Resumos de livros","🎓 Cursos com certificado","📚 Leituras","🎧 Audiolivros","🎙️ Podcasts","🙏 Oração","💗 Seu motivo","🧭 Check-up PRUMO","🗓️ Resumo da semana","👥 Equipes","🏆 Desafios em grupo","📷 Mural da equipe","🔥 Sequência com prêmios","🐷 Porquinho com roupinhas","🖤 Modo Foco","✨ Figurinhas","📱 Widget do iPhone","🌙 Modo escuro","🧮 Calculadoras grátis","📈 Previsão de 12 meses","💡 Alertas personalizados","⚙️ Regras automáticas","🏷️ Etiquetas","⏱️ Compra em horas de trabalho","📝 Notas e listas","🗓️ Meu dia","⏰ Aviso de horário que bate","🎨 Cor de destaque","👨‍👩‍👧 Espaço da família","🛒 Lista de compras da família","🍲 Cardápio e receitas","🎂 Aniversários","🎒 Horários das crianças","📇 Contatos da família","📄 Documentos da família","📍 Cheguei em casa","📺 Tela da cozinha","📲 Apple Pay automático"];
 const LP_FAQ=[
- ["Quanto custa o Prumo?","Você testa tudo grátis por 7 dias. Depois, o Prumo custa R$ 9,90 por mês ou R$ 79,90 por ano. Se não gostar, é só cancelar antes do fim do teste e você não paga nada."],
+ ["Quanto custa o Prumo?","Você testa tudo grátis por 7 dias. Depois, o Prumo custa R$ 19,90 por mês ou R$ 149,90 por ano. Se não gostar, é só cancelar antes do fim do teste e você não paga nada."],
  ["Preciso conectar minha conta do banco?","Não. Você anota pelo app (digitando, falando ou com a foto do comprovante) ou importa o extrato do banco em OFX ou CSV. O Prumo nunca pede a senha do seu banco."],
  ["Funciona no iPhone e no Android?","No iPhone há o app na App Store. Em qualquer aparelho, inclusive Android e computador, o Prumo funciona direto no navegador, neste site, e dá para colocar o ícone na tela inicial."],
  ["Meus dados ficam seguros?","Seus dados ficam guardados na sua conta, com conexão segura, seguindo a LGPD. Não há anúncios no app. Você pode baixar uma cópia ou apagar sua conta quando quiser."],
@@ -10077,14 +10077,14 @@ function lpHTML(authCard){const pig=LP.mode==="pig";
   <h1>Chega de pagar um app <span>para cada coisa.</span></h1>
   <p class="lp-lead">Finanças, treino, saúde, estudos, agenda e fé num app só. Anote gastos falando ou com a foto do cupom, veja o que vence nos próximos 30 dias, treine em casa com voz te guiando, lembre dos remédios, leia resumos de livros e cuide da sua fé. Com um porquinho que comemora cada passo, ou no Modo Foco, sem mascote.</p>
   <div class="lp-cta"><button class="lp-btn" data-act="lpEnter" data-v="criar">Testar 7 dias grátis</button><button class="lp-btn ghost" data-act="howVideo">▶ Ver como funciona</button></div>
-  <div class="lp-trust"><span>✓ 7 dias grátis</span><span>✓ Completo por R$ 9,90/mês</span><span>✓ Sem anúncios</span></div>
+  <div class="lp-trust"><span>✓ 7 dias grátis</span><span>✓ Completo por R$ 19,90/mês</span><span>✓ Sem anúncios</span></div>
   <a class="lp-store" href="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965" target="_blank" rel="noopener"> Baixar na App Store</a>
  </div><div class="lp-auth" id="entrar">${authCard}</div></section>
  <section class="lp-strip">${lpPhone("inicio.jpg","Tela inicial","s1")}${lpPhone("financas.jpg","Finanças","s2")}${lpPhone("saude.jpg","Desafio Prumo","s3")}</section>
 
  <section class="lp-sec" id="precos"><span class="lp-eyebrow">Faça as contas</span><h2>Tudo separado custa caro. No Prumo, é um só.</h2><p class="lp-sub">Somando só um app popular de cada tipo, você gastaria mais de R$ 180 por mês, e ainda ficaria sem cofrinhos, cursos com certificado, equipes e muito mais.</p>
   <div class="lp-cmp"><div class="lp-cmp-l">${LP_CMP.map(([i,n,v])=>`<div class="lp-cmp-r"><span>${i} ${esc(n)}</span><s>${esc(v)}</s></div>`).join("")}<div class="lp-cmp-r tot"><span>Total, separado</span><s>R$ 186,18/mês</s></div></div>
-  <div class="lp-cmp-p"><span class="lp-eyebrow">Prumo</span><b>7 dias grátis para testar</b><span class="big">R$ 9,90<small>/mês</small></span><span class="small">com tudo liberado, ou R$ 79,90 por ano (R$ 6,66 por mês)</span><button class="lp-btn" data-act="lpEnter" data-v="criar">Testar 7 dias grátis</button></div></div>
+  <div class="lp-cmp-p"><span class="lp-eyebrow">Prumo</span><b>7 dias grátis para testar</b><span class="big">R$ 19,90<small>/mês</small></span><span class="small">com tudo liberado, ou R$ 149,90 por ano (R$ 12,49 por mês)</span><button class="lp-btn" data-act="lpEnter" data-v="criar">Testar 7 dias grátis</button></div></div>
   <h3 style="margin-top:34px;font-size:24px">E tudo isso está no Prumo:</h3><div class="lp-all">${LP_ALL.map(x=>`<span>${x}</span>`).join("")}</div>
   <p class="lp-foot-note">Comparação com assinaturas de apps populares de cada categoria na App Store do Brasil em novembro de 2026: finanças R$ 39,00/mês, tarefas e agenda R$ 24,90/mês, treino em casa R$ 14,90/mês, resumos de livros R$ 59,90/mês e, nos planos anuais divididos por 12, meditação R$ 199,90/ano, oração R$ 249,90/ano e bloqueio de distrações R$ 119,90/ano. Os preços de outros apps podem mudar.</p></section>
  <section class="lp-sec" id="metodo"><span class="lp-eyebrow">O Método PRUMO</span><h2>Cinco áreas que andam juntas</h2><p class="lp-sub">Quando uma área da vida fica para trás, ela puxa as outras. O Prumo mostra como está o seu equilíbrio e sugere por onde começar, com um check-up de 1 minuto no cadastro.</p>

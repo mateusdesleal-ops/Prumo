@@ -7349,7 +7349,7 @@ function refRow(){if(Store.demo||!Store.cloud||plusTier()==="free_forever")retur
  return `<div class="note stack-s" style="gap:6px;margin-top:4px"><b>🎁 Indique e ganhe</b><span class="small">Convide um amigo. Quando ele assinar o Prumo Plus, você ganha <b>1 mês grátis</b>${r&&r.rewarded?` · você já ganhou ${r.rewarded} ${r.rewarded===1?"mês":"meses"}!`:""}.</span>
  ${r?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="refShare">Convidar amigos</button><span class="tiny muted">Seu código: <b>${esc(r.code)}</b>${r.invited?` · ${r.invited} ${r.invited===1?"amigo entrou":"amigos entraram"}`:""}</span></div>`:`<span class="tiny muted">Carregando seu convite…</span>`}
  <span class="tiny muted">O mês grátis vale para quem não está pagando uma assinatura; se você já assina, ele fica guardado para quando a assinatura acabar.</span></div>`}
-A.refShare=async()=>{const url=refLink();if(!url)return;const text=`Estou usando o Prumo para organizar dinheiro, saúde, estudos e rotina, e tem um porquinho que te acompanha 🐷 Dá para testar 7 dias grátis: ${url}`;
+A.refShare=async()=>{const url=refLink();if(!url)return;const text=`Estou usando o Prumo para organizar dinheiro, saúde, estudos e rotina, e tem um porquinho que te acompanha 🐷 Dá para conhecer o app antes de assinar: ${url}`;
  try{if(navigator.share){await navigator.share({title:"Prumo: Vida em ordem",text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
  try{await navigator.clipboard.writeText(text);toast("Convite copiado! Cole no WhatsApp ou onde quiser.")}catch(e){openModal("Seu convite",`<div class="stack"><textarea readonly style="min-height:120px">${esc(text)}</textarea><p class="tiny muted">Copie e envie para seus amigos.</p></div>`)}};
 /* quem chega por um convite: guarda o código e registra depois do primeiro acesso */
@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.91";
+const PRUMO_V="2.92";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10058,7 +10058,7 @@ const LP_FEAT=[
 const LP_CMP=[["💰","App de finanças","R$ 39,00/mês"],["✅","App de tarefas e agenda","R$ 24,90/mês"],["🏋️","App de treino em casa","R$ 14,90/mês"],["🧘","App de meditação","R$ 16,66/mês"],["📖","App de resumos de livros","R$ 59,90/mês"],["🙏","App de oração","R$ 20,83/mês"],["🔒","App de bloqueio de distrações","R$ 9,99/mês"]];
 const LP_ALL=["💰 Finanças do mês","💸 Pode gastar hoje","📸 Foto do cupom","📄 PDF do comprovante","🎙️ Gasto por voz","💬 WhatsApp do Prumo","💳 Cartões e faturas","🧮 Parcelas","🔮 Próximos 30 dias","🎯 Limites por categoria","🔎 Caçador de assinaturas","🔁 Contas fixas","📉 Plano de dívidas","🛒 Posso comprar?","🐷 Cofrinhos","👧 Cofrinho dos filhos","🤝 Me devem","🎁 Destino do 13º","🏦 Contas e saldos","📈 Carteira com cotação automática","🏢 Espaço da empresa (MEI/CNPJ)","📥 Importar extrato","📊 Relatório Excel e PDF","📸 Fechamento do mês","🍕 Dividir a conta","💑 Finanças do casal","🧾 Orçamentos para clientes","🎉 Vaquinhas","📅 Agenda","☑️ Tarefas e projetos","🔔 Lembretes no celular","⏱️ Modo foco e timer","🔒 Bloqueio de apps","☔ Aviso de chuva","💧 Água","💊 Remédios","🏃 Exercícios","🔥 Treino guiado por voz","🧘 Meditação","🥗 Alimentação","⚖️ Peso","⌚ App Saúde do iPhone","📖 Resumos de livros","🎓 Cursos com certificado","📚 Leituras","🎧 Audiolivros","🎙️ Podcasts","🙏 Oração","💗 Seu motivo","🧭 Check-up PRUMO","🗓️ Resumo da semana","👥 Equipes","🏆 Desafios em grupo","📷 Mural da equipe","🔥 Sequência com prêmios","🐷 Porquinho com roupinhas","🖤 Modo Foco","✨ Figurinhas","📱 Widget do iPhone","🌙 Modo escuro","🧮 Calculadoras grátis","📈 Previsão de 12 meses","💡 Alertas personalizados","⚙️ Regras automáticas","🏷️ Etiquetas","⏱️ Compra em horas de trabalho","📝 Notas e listas","🗓️ Meu dia","⏰ Aviso de horário que bate","🎨 Cor de destaque","👨‍👩‍👧 Espaço da família","🛒 Lista de compras da família","🍲 Cardápio e receitas","🎂 Aniversários","🎒 Horários das crianças","📇 Contatos da família","📄 Documentos da família","📍 Cheguei em casa","📺 Tela da cozinha","📲 Apple Pay automático"];
 const LP_FAQ=[
- ["Quanto custa o Prumo?","Você testa tudo grátis por 7 dias. Depois, o Prumo custa R$ 19,90 por mês ou R$ 149,90 por ano. Se não gostar, é só cancelar antes do fim do teste e você não paga nada."],
+ ["Quanto custa o Prumo?","O Prumo custa R$ 19,90 por mês ou R$ 149,90 por ano. No plano anual, você testa tudo grátis por 7 dias e, se não gostar, cancela antes do fim do teste sem pagar nada. Antes de assinar, dá para criar a conta e conhecer todas as telas do app."],
  ["Preciso conectar minha conta do banco?","Não. Você anota pelo app (digitando, falando ou com a foto do comprovante) ou importa o extrato do banco em OFX ou CSV. O Prumo nunca pede a senha do seu banco."],
  ["Funciona no iPhone e no Android?","No iPhone há o app na App Store. Em qualquer aparelho, inclusive Android e computador, o Prumo funciona direto no navegador, neste site, e dá para colocar o ícone na tela inicial."],
  ["Meus dados ficam seguros?","Seus dados ficam guardados na sua conta, com conexão segura, seguindo a LGPD. Não há anúncios no app. Você pode baixar uma cópia ou apagar sua conta quando quiser."],
@@ -10078,15 +10078,15 @@ function lpHTML(authCard){const pig=LP.mode==="pig";
   <span class="lp-eyebrow">Um app no lugar de vários</span>
   <h1>Chega de pagar um app <span>para cada coisa.</span></h1>
   <p class="lp-lead">Finanças, treino, saúde, estudos, agenda e fé num app só. Anote gastos falando ou com a foto do cupom, veja o que vence nos próximos 30 dias, treine em casa com voz te guiando, lembre dos remédios, leia resumos de livros e cuide da sua fé. Com um porquinho que comemora cada passo, ou no Modo Foco, sem mascote.</p>
-  <div class="lp-cta"><button class="lp-btn" data-act="lpEnter" data-v="criar">Testar 7 dias grátis</button><button class="lp-btn ghost" data-act="howVideo">▶ Ver como funciona</button></div>
-  <div class="lp-trust"><span>✓ 7 dias grátis</span><span>✓ Completo por R$ 19,90/mês</span><span>✓ Sem anúncios</span></div>
+  <div class="lp-cta"><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar conta e conhecer</button><button class="lp-btn ghost" data-act="howVideo">▶ Ver como funciona</button></div>
+  <div class="lp-trust"><span>✓ 7 dias grátis no plano anual</span><span>✓ Completo por R$ 19,90/mês</span><span>✓ Sem anúncios</span></div>
   <a class="lp-store" href="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965" target="_blank" rel="noopener"> Baixar na App Store</a>
  </div><div class="lp-auth" id="entrar">${authCard}</div></section>
  <section class="lp-strip">${lpPhone("inicio.jpg","Tela inicial","s1")}${lpPhone("financas.jpg","Finanças","s2")}${lpPhone("saude.jpg","Desafio Prumo","s3")}</section>
 
  <section class="lp-sec" id="precos"><span class="lp-eyebrow">Faça as contas</span><h2>Tudo separado custa caro. No Prumo, é um só.</h2><p class="lp-sub">Somando só um app popular de cada tipo, você gastaria mais de R$ 180 por mês, e ainda ficaria sem cofrinhos, cursos com certificado, equipes e muito mais.</p>
   <div class="lp-cmp"><div class="lp-cmp-l">${LP_CMP.map(([i,n,v])=>`<div class="lp-cmp-r"><span>${i} ${esc(n)}</span><s>${esc(v)}</s></div>`).join("")}<div class="lp-cmp-r tot"><span>Total, separado</span><s>R$ 186,18/mês</s></div></div>
-  <div class="lp-cmp-p"><span class="lp-eyebrow">Prumo</span><b>7 dias grátis para testar</b><span class="big">R$ 19,90<small>/mês</small></span><span class="small">com tudo liberado, ou R$ 149,90 por ano (R$ 12,49 por mês)</span><button class="lp-btn" data-act="lpEnter" data-v="criar">Testar 7 dias grátis</button></div></div>
+  <div class="lp-cmp-p"><span class="lp-eyebrow">Prumo</span><b>7 dias grátis no plano anual</b><span class="big">R$ 19,90<small>/mês</small></span><span class="small">com tudo liberado, ou R$ 149,90 por ano (R$ 12,49 por mês)</span><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar conta e conhecer</button></div></div>
   <h3 style="margin-top:34px;font-size:24px">E tudo isso está no Prumo:</h3><div class="lp-all">${LP_ALL.map(x=>`<span>${x}</span>`).join("")}</div>
   <p class="lp-foot-note">Comparação com assinaturas de apps populares de cada categoria na App Store do Brasil em novembro de 2026: finanças R$ 39,00/mês, tarefas e agenda R$ 24,90/mês, treino em casa R$ 14,90/mês, resumos de livros R$ 59,90/mês e, nos planos anuais divididos por 12, meditação R$ 199,90/ano, oração R$ 249,90/ano e bloqueio de distrações R$ 119,90/ano. Os preços de outros apps podem mudar.</p></section>
  <section class="lp-sec" id="metodo"><span class="lp-eyebrow">O Método PRUMO</span><h2>Cinco áreas que andam juntas</h2><p class="lp-sub">Quando uma área da vida fica para trás, ela puxa as outras. O Prumo mostra como está o seu equilíbrio e sugere por onde começar, com um check-up de 1 minuto no cadastro.</p>
@@ -10102,7 +10102,7 @@ function lpHTML(authCard){const pig=LP.mode==="pig";
   <div class="lp-card"><span>🧾</span><h3>Para quem trabalha por conta</h3><p>Monte orçamentos bonitos para seus clientes, com Pix e WhatsApp, direto do app.</p></div>
   <div class="lp-card"><span>🔐</span><h3>Seus dados são seus</h3><p>Sem anúncios, sem senha de banco, seguindo a LGPD. Baixe uma cópia ou apague sua conta quando quiser.</p></div></div></section>
  <section class="lp-sec" id="perguntas"><span class="lp-eyebrow">Perguntas frequentes</span><h2>Ficou alguma dúvida?</h2><div class="lp-faq">${LP_FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></section>
- <section class="lp-final"><div class="lp-final-pig">${typeof pigSVG==="function"?pigSVG({score:95,mood:"feliz",equip:{},env:0,mini:true}):"🐷"}</div><h2>Comece hoje. Leva menos de 1 minuto.</h2><p>Coloque sua vida no prumo, um pouco por dia.</p><button class="lp-btn" data-act="lpEnter" data-v="criar">Testar 7 dias grátis</button></section>
+ <section class="lp-final"><div class="lp-final-pig">${typeof pigSVG==="function"?pigSVG({score:95,mood:"feliz",equip:{},env:0,mini:true}):"🐷"}</div><h2>Comece hoje. Leva menos de 1 minuto.</h2><p>Coloque sua vida no prumo, um pouco por dia.</p><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar conta e conhecer</button></section>
  <footer class="lp-foot"><div>${logoHTML(24)}<span>Vida em ordem</span></div><nav><a href="/calculadoras/">Calculadoras grátis</a><a href="/comparar/organizze">Prumo ou Organizze</a><a href="/comparar/mobills">Prumo ou Mobills</a><a href="/comparar/planilha">Prumo ou planilha</a><a href="privacidade.html">Privacidade</a><a href="/certificado/">Validar certificado</a><a href="https://instagram.com/prumovidaemordem" target="_blank" rel="noopener">Instagram</a><a href="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965" target="_blank" rel="noopener">App Store</a></nav></footer>
  </div>`}
 /* estilos do site */
@@ -10659,8 +10659,9 @@ A.apCopy=async()=>{const i=document.getElementById("ap_k");if(!i||!i.value)retur
 /* ---------- Plano obrigatório ----------
    Todas as contas precisam escolher um plano (mensal ou anual) para usar o app, menos quem é
    "grátis para sempre", fundador ou já assina (plano "free" ou fim do teste antigo de 10 dias = bloqueado).
-   O começo é grátis por 7 dias: no iPhone pela oferta introdutória da Apple (quando configurada e a conta
-   Apple tem direito); no site pelo Mercado Pago, que só cobra o cartão no 8º dia. Cancelando antes, não paga.
+   Teste grátis de 7 dias só no plano anual: no iPhone pela oferta introdutória da Apple (configurada só no anual);
+   no site pelo Mercado Pago, que só cobra o cartão no 8º dia. O mensal é cobrado na hora.
+   Sem plano, o app fica em modo vitrine (244): dá para ver tudo, mas não salvar nem usar o conteúdo.
    Nada do que a pessoa guardou se perde: ao assinar, tudo volta como estava. */
 function pwGated(){try{if(Store.demo||!Store.cloud||!PLUS.plan||!UI.booted||!S.profile||!S.profile.created)return false;
  return pwNeeds()&&UI.tab!=="profile"}catch(e){return false}}
@@ -10668,12 +10669,12 @@ function pwNeeds(){try{return !Store.demo&&!!Store.cloud&&!!PLUS.plan&&["free","
 function pwIntro(id){const p=(PLUS.prods||{})[id];if(!p||!p.intro||!p.intro.free||p.eligible===false)return null;
  const n=+p.intro.count||1,u=p.intro.unit;const dias=u==="week"?n*7:u==="day"?n:u==="month"?n*30:n*365;return dias}
 function pwChargeDate(d){const x=new Date(Date.now()+d*864e5);return String(x.getDate()).padStart(2,"0")+"/"+String(x.getMonth()+1).padStart(2,"0")}
-function pwPlan(id){const p=(PLUS.prods||{})[id];const price=p&&p.price||PLUS_PRICE[id];const native=!!IAP();const d=native?pwIntro(id):7;const on=UI.plusPick===id;
+function pwPlan(id){const p=(PLUS.prods||{})[id];const price=p&&p.price||PLUS_PRICE[id];const native=!!IAP();const d=native?pwIntro(id):(id==="anual"?7:0);const on=UI.plusPick===id;
  return `<button class="card stack plus-plan ${on?"on":""}" data-act="plusPick" data-v="${id}" style="position:relative;gap:2px;text-align:left;cursor:pointer;border:2px solid ${on?"var(--pig-deep)":"var(--line)"};padding:14px 16px">${id==="anual"?`<span class="pill good" style="position:absolute;top:-10px;right:12px">Mais escolhido</span>`:""}
   <b>${id==="anual"?"Anual":"Mensal"}</b><span><b class="num" style="font-size:22px">${esc(price)}</b> <span class="small muted">${id==="anual"?"por ano":"por mês"}</span></span>
   <span class="tiny" style="color:var(--good);font-weight:700">${d?`${d} dias grátis, depois ${esc(price)}`:"Cobrança na hora da assinatura"}</span></button>`}
 function pwView(){UI.plusPick=UI.plusPick||"anual";const native=!!IAP();if(native&&!PLUS.prods)plusProducts();
- const d=native?pwIntro(UI.plusPick):7;const price=((PLUS.prods||{})[UI.plusPick]||{}).price||PLUS_PRICE[UI.plusPick];const per=UI.plusPick==="anual"?"por ano":"por mês";
+ const d=native?pwIntro(UI.plusPick):(UI.plusPick==="anual"?7:0);const price=((PLUS.prods||{})[UI.plusPick]||{}).price||PLUS_PRICE[UI.plusPick];const per=UI.plusPick==="anual"?"por ano":"por mês";
  const nome=(S.profile&&S.profile.name||"").split(" ")[0];
  return `<div class="stack" style="gap:14px;max-width:520px;margin:12px auto 40px;padding:0 4px" id="pwBody">
   <div style="width:120px;margin:0 auto">${pigSVG({score:96,mood:"feliz",equip:effectiveEquip(),env:0,mini:true})}</div>
@@ -10685,9 +10686,9 @@ function pwView(){UI.plusPick=UI.plusPick||"anual";const native=!!IAP();if(nativ
    <p class="tiny muted" style="margin:0;line-height:1.5;text-align:center">${d?`Grátis por ${d} dias, depois ${esc(price)} ${per}. `:`${esc(price)} ${per}. `}A assinatura renova sozinha até você cancelar, em Ajustes › seu nome › Assinaturas, até 24 horas antes da cobrança. <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Termos de uso</a> · <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
    <button class="btn ghost block" data-act="plusRestore">Já assinei: restaurar compras</button>`
   :isNativeApp()?`<div class="banner info"><span>Para assinar pelo iPhone, atualize o Prumo na App Store.</span></div><a class="btn block" href="https://apps.apple.com/app/id6832061965" target="_blank" rel="noopener">Atualizar o app</a>`
-  :`<button class="btn block" style="min-height:54px;font-size:17px" data-act="plusMp" data-v="card" ${PLUS.busy?"disabled":""}>💳 Começar 7 dias grátis no cartão</button>
+  :`<button class="btn block" style="min-height:54px;font-size:17px" data-act="plusMp" data-v="card" ${PLUS.busy?"disabled":""}>${d?"💳 Começar 7 dias grátis no cartão":"💳 Assinar no cartão"}</button>
    <button class="btn line block" data-act="plusMp" data-v="pix" ${PLUS.busy?"disabled":""}>Pagar com Pix (${UI.plusPick==="anual"?"1 ano":"1 mês"}, sem teste grátis)</button>
-   <p class="tiny muted" style="margin:0;line-height:1.5;text-align:center">No cartão, a primeira cobrança de ${esc(price)} só acontece em ${pwChargeDate(7)}, e depois renova ${UI.plusPick==="anual"?"a cada ano":"todo mês"} até você cancelar no Mercado Pago. No Pix você paga agora, sem renovação automática. <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`}
+   <p class="tiny muted" style="margin:0;line-height:1.5;text-align:center">No cartão, ${d?`a primeira cobrança de ${esc(price)} só acontece em ${pwChargeDate(7)}`:`a cobrança de ${esc(price)} é feita na hora`}, e depois renova ${UI.plusPick==="anual"?"a cada ano":"todo mês"} até você cancelar no Mercado Pago. No Pix você paga agora, sem renovação automática. <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`}
   <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost sm" data-act="pwAccount">Minha conta</button><button class="btn ghost sm" data-act="signOut">Sair da conta</button></div></div>`}
 A.pwAccount=()=>{UI.tab="profile";window.scrollTo(0,0);render()};
 A.pwBack=()=>{UI.tab="home";window.scrollTo(0,0);render()};
@@ -11428,6 +11429,43 @@ function chipsArrUpd(c,w){const l=w.querySelector(".chips-arr.l"),r=w.querySelec
 {let t=null;const run=()=>{clearTimeout(t);t=setTimeout(chipsArrows,120)};
  try{new MutationObserver(muts=>{if(muts.some(m=>![...m.addedNodes].every(n=>n.nodeType===1&&n.classList&&n.classList.contains("chips-arr"))))run()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
  window.addEventListener("resize",run);setTimeout(chipsArrows,800)}
+
+/* ---------- Modo vitrine (sem plano) ----------
+   Quem ainda não assinou pode andar por todas as abas e ver tudo o que o Prumo tem, com os próprios dados guardados.
+   O que não dá é salvar nada novo nem usar o conteúdo (audiolivros, cursos, resumos, treinos guiados, IA…):
+   ao tentar, aparece um convite para escolher um plano. Nada do que já estava guardado se perde.
+   Ao abrir o app, a tela de planos aparece uma vez; dá para fechar e continuar conhecendo. */
+const PWV={snap:null,t:null,seen:false};
+function pwBlock(){try{return pwNeeds()&&UI.booted&&!!S.profile&&!!S.profile.created}catch(e){return false}}
+/* tela cheia de planos: só quando a pessoa pede (ou uma vez ao abrir) */
+pwGated=function(){try{if(!pwBlock()||UI.tab==="profile")return false;if(!PWV.seen){PWV.seen=true;UI.pwFull=true}return !!UI.pwFull}catch(e){return false}};
+A.pwShow=()=>{closeModal();UI.pwFull=true;window.scrollTo(0,0);render()};
+A.pwLook=()=>{UI.pwFull=false;window.scrollTo(0,0);render();setTimeout(()=>toast("Fique à vontade para conhecer tudo. Para salvar, é só escolher um plano."),200)};
+/* no fim da tela de planos, a opção de continuar olhando */
+{const _pv=pwView;pwView=function(){const h=_pv.apply(this,arguments);return h.replace('<div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost sm" data-act="pwAccount">','<button class="btn line block" data-act="pwLook">👀 Antes, quero conhecer o app</button><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost sm" data-act="pwAccount">')}}
+/* convite quando a pessoa tenta salvar ou usar algo */
+const PW_WHY={alPlay:"ouvir os audiolivros",alRead:"ouvir os audiolivros",alNext:"ouvir os audiolivros",alPrev:"ouvir os audiolivros",podPlayEp:"ouvir os podcasts",podPlayDl:"ouvir os podcasts",podDl:"baixar episódios",
+ cuLes:"fazer os cursos",cuGo:"fazer os cursos",cuYtOpen:"fazer os cursos",resGo:"ler os resumos de livros",resListen:"ouvir os resumos de livros",gchPlay:"fazer os treinos guiados",gchJoin:"entrar no Desafio Prumo",
+ papGo:"usar o modo Passo a Passo",iaDumpGo:"usar o despejo mental",iaSteps:"quebrar tarefas em passos",aqSend:"perguntar ao Prumo",cvCupom:"ler cupons e comprovantes",cvMic:"lançar gastos falando",cvVoice:"lançar gastos falando",medGuided:"fazer as meditações",medBreath:"fazer as respirações guiadas"};
+function pwLock(act){clearTimeout(PWV.t);PWV.t=setTimeout(()=>{try{const why=PW_WHY[act]||"salvar o que você fizer";const nome=(S.profile&&S.profile.name||"").split(" ")[0];
+ openModal("Escolha um plano para continuar",`<div class="stack" style="gap:12px">
+ <div style="width:96px;margin:0 auto">${pigSVG({score:90,mood:"feliz",equip:effectiveEquip(),env:0,mini:true})}</div>
+ <p class="small" style="margin:0;text-align:center;line-height:1.5">${nome?esc(nome)+", para":"Para"} <b>${why}</b>, escolha um plano. Seus dados continuam guardados.</p>
+ <div class="stack-s" style="gap:6px">${plusPerks().slice(0,4).map(([i,n])=>`<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">${i}</span><span>${n}</span></div>`).join("")}</div>
+ <button class="btn block" data-act="pwShow">Ver os planos</button>
+ <button class="btn ghost block" data-act="closeModal">Continuar olhando</button></div>`);try{trackOnce("vitrine:bloqueio")}catch(e){}}catch(e){}},60)}
+/* salvar: desfaz a mudança na tela e convida para assinar (nada vai para o servidor) */
+function pwUndo(){try{if(TEAM||!PWV.snap)return;const o=JSON.parse(PWV.snap);Object.keys(S).forEach(k=>{delete S[k]});Object.assign(S,o)}catch(e){}}
+{const _sa=saveApp;saveApp=function(){if(pwBlock()){pwUndo();pwLock();return}return _sa.apply(this,arguments)}}
+/* outros dados (finanças, família, equipes): bloqueia a gravação */
+function pwWrapDb(){try{const db=Store.db;if(!db||db.__pw)return;const _doc=db.doc.bind(db);db.doc=function(path){const o=_doc(path);["set","update","delete"].forEach(m=>{const f=o[m];if(typeof f!=="function")return;o[m]=async function(){if(pwBlock()){pwLock();throw {code:"plano",message:"Escolha um plano para salvar."}}return f.apply(o,arguments)}});return o};db.__pw=true}catch(e){}}
+/* conteúdo: audiolivros, cursos, resumos, treinos, IA… */
+document.addEventListener("click",ev=>{try{if(!pwBlock())return;const el=ev.target&&ev.target.closest&&ev.target.closest("[data-act]");if(!el||!PW_WHY[el.dataset.act])return;ev.preventDefault();ev.stopImmediatePropagation();pwLock(el.dataset.act)}catch(e){}},true);
+/* faixa no topo de todas as abas + foto do estado atual (para desfazer) */
+try{const st=document.createElement("style");st.textContent=`.pw-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pig-soft,#FCE3EB);border-radius:16px;padding:10px 12px 10px 14px;margin:0 0 12px;font-size:14px;line-height:1.35}.pw-strip .btn{flex:none}`;document.head.appendChild(st)}catch(e){}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{pwWrapDb();if(pwBlock()&&!document.body.classList.contains("pw-on")){
+  if(!TEAM)PWV.snap=JSON.stringify(typeof personalS==="function"?personalS():S);
+  const app=$("#app");if(app&&!app.querySelector(".pw-strip")){const d=document.createElement("div");d.className="pw-strip";d.innerHTML=`<span>👀 Você está conhecendo o Prumo. Para salvar e usar tudo, escolha um plano.</span><button class="btn sm" data-act="pwShow">Ver planos</button>`;const top=app.querySelector(".top");top?top.after(d):app.prepend(d)}}}catch(e){}return x}}
 
 /* início */
 (function boot(){

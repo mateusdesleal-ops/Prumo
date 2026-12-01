@@ -8118,7 +8118,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.92";
+const PRUMO_V="2.93";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10671,14 +10671,14 @@ function pwIntro(id){const p=(PLUS.prods||{})[id];if(!p||!p.intro||!p.intro.free
  const n=+p.intro.count||1,u=p.intro.unit;const dias=u==="week"?n*7:u==="day"?n:u==="month"?n*30:n*365;return dias}
 function pwChargeDate(d){const x=new Date(Date.now()+d*864e5);return String(x.getDate()).padStart(2,"0")+"/"+String(x.getMonth()+1).padStart(2,"0")}
 function pwPlan(id){const p=(PLUS.prods||{})[id];const price=p&&p.price||PLUS_PRICE[id];const native=!!IAP();const d=native?pwIntro(id):(id==="anual"?7:0);const on=UI.plusPick===id;
- return `<button class="card stack plus-plan ${on?"on":""}" data-act="plusPick" data-v="${id}" style="position:relative;gap:2px;text-align:left;cursor:pointer;border:2px solid ${on?"var(--pig-deep)":"var(--line)"};padding:14px 16px">${id==="anual"?`<span class="pill good" style="position:absolute;top:-10px;right:12px">Mais escolhido</span>`:""}
-  <b>${id==="anual"?"Anual":"Mensal"}</b><span><b class="num" style="font-size:22px">${esc(price)}</b> <span class="small muted">${id==="anual"?"por ano":"por mês"}</span></span>
+ return `<button class="card stack plus-plan ${on?"on":""}" data-act="plusPick" data-v="${id}" style="position:relative;gap:2px;text-align:left;cursor:pointer;border:2px solid ${on?"var(--pig-deep)":"var(--line)"};padding:14px 16px">${id==="anual"?`<span style="position:absolute;top:-11px;right:12px;z-index:1;background:#2E7D5B;color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;box-shadow:0 0 0 3px var(--bg,#FBF6F7);white-space:nowrap">Mais escolhido</span>`:""}
+  <b>${id==="anual"?"Anual":"Mensal"}</b><b class="num" style="font-size:22px;white-space:nowrap;line-height:1.15">${esc(price)}</b><span class="small muted" style="margin-top:-2px">${id==="anual"?"por ano":"por mês"}</span>
   <span class="tiny" style="color:var(--good);font-weight:700">${d?`${d} dias grátis, depois ${esc(price)}`:"Cobrança na hora da assinatura"}</span></button>`}
 function pwView(){UI.plusPick=UI.plusPick||"anual";const native=!!IAP();if(native&&!PLUS.prods)plusProducts();
  const d=native?pwIntro(UI.plusPick):(UI.plusPick==="anual"?7:0);const price=((PLUS.prods||{})[UI.plusPick]||{}).price||PLUS_PRICE[UI.plusPick];const per=UI.plusPick==="anual"?"por ano":"por mês";
  const nome=(S.profile&&S.profile.name||"").split(" ")[0];
  return `<div class="stack" style="gap:14px;max-width:520px;margin:12px auto 40px;padding:0 4px" id="pwBody">
-  <div style="width:120px;margin:0 auto">${pigSVG({score:96,mood:"feliz",equip:effectiveEquip(),env:0,mini:true})}</div>
+  <img src="/icons/icon-512.png" alt="Prumo" width="92" height="92" style="display:block;width:92px;height:92px;margin:6px auto 0;border-radius:22px;box-shadow:0 8px 24px rgba(43,30,36,.18)">
   <div class="stack-s" style="gap:6px;text-align:center"><b style="font-size:24px;line-height:1.2">${nome?esc(nome)+", vamos":"Vamos"} colocar a vida em ordem?</b>
    <span class="small muted" style="line-height:1.5">${d?`Escolha um plano e use tudo grátis por <b>${d} dias</b>. Se não gostar, cancele antes de ${pwChargeDate(d)} e não paga nada.`:"Escolha um plano para usar tudo o que o Prumo tem."}</span></div>
   <div class="stack-s" style="gap:6px">${plusPerks().slice(0,6).map(([i,n])=>`<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">${i}</span><span>${n}</span></div>`).join("")}<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">🐷</span><span>E o seu porquinho, Estudos, Oração, notas, metas e muito mais</span></div></div>

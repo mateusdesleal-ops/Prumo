@@ -2723,7 +2723,7 @@ function renderTabs(){const t=[["home","Início",I.home],["fin","Finanças",I.mo
   if(teamHas("desafios"))t.push(["chal","Desafios",I.flame]);
   const ai=t.findIndex(x=>x[0]==="agenda");if(ai>=0){const sb=AG_SUBS();if(sb.length===1)t[ai]=["agenda",sb[0][1],I.cal]}}
  $("#tabs").innerHTML=`<div class="tabs-in" style="grid-template-columns:repeat(${t.length},1fr)">${t.map(([id,n,ic])=>`<button class="tab ${UI.tab===id||((UI.tab==="pig"||UI.tab==="learn")&&id==="home")?"on":""}" data-act="tab" data-v="${id}" aria-label="${n}">${ic}<span>${n}</span></button>`).join("")}</div>`}
-function logoHTML(px){return `<span role="img" aria-label="Prumo" style="display:inline-block;white-space:nowrap;font-family:var(--f-display);font-weight:600;font-size:${px}px;line-height:1;letter-spacing:-.02em;color:var(--ink)"><span aria-hidden="true">Prum</span><svg aria-hidden="true" viewBox="0 0 100 100" style="display:inline-block;width:.54em;height:.54em;margin-left:.03em;vertical-align:-.01em"><circle cx="50" cy="50" r="50" fill="#F28AA8"/><ellipse cx="35" cy="50" rx="8.5" ry="15" fill="#2B1E24"/><ellipse cx="65" cy="50" rx="8.5" ry="15" fill="#2B1E24"/></svg></span>`}
+function logoHTML(px){return `<span role="img" aria-label="Prumo" style="display:inline-block;white-space:nowrap;font-family:var(--f-display);font-weight:600;font-size:${px}px;line-height:1;letter-spacing:-.02em;color:var(--ink)"><span aria-hidden="true">Prum</span><svg aria-hidden="true" viewBox="0 0 100 100" style="display:inline-block;width:.54em;height:.54em;margin-left:.03em;vertical-align:-.01em"><circle cx="50" cy="50" r="50" fill="#2B1E24"/><circle cx="50" cy="50" r="44" fill="#fff"/><circle cx="50" cy="50" r="37" fill="#F28AA8"/><ellipse cx="37.7" cy="50" rx="6.7" ry="11.8" fill="#2B1E24"/><ellipse cx="62.3" cy="50" rx="6.7" ry="11.8" fill="#2B1E24"/></svg></span>`}
 function header(){const st=streak();const first=(S.profile.name||"").split(" ")[0];
  return `<div class="top"><div class="grow"><div class="brand" style="flex-direction:column;align-items:flex-start;gap:2px">${logoHTML(24)}<span style="font-family:var(--f-body);font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em">Vida em ordem</span></div></div>
  <span class="streak" title="Dias seguidos usando o app, com 1 dia de folga por semana">${I.flame}<span class="num">${st}</span><span class="small muted">${st===1?"dia":"dias"}</span></span>
@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.93";
+const PRUMO_V="2.94";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10193,7 +10193,7 @@ async function fechImg(k,showVals){const f=fechData(k);const W=1080,H=1350;const
  const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,foco?"#F3F1F2":"#FFE3EB");gr.addColorStop(.55,foco?"#FAFAFA":"#FFF4EE");gr.addColorStop(1,foco?"#ECEAEB":"#EFE7FF");g.fillStyle=gr;g.fillRect(0,0,W,H);
  const T=(t,x,y,font,col,al)=>{g.font=font;g.fillStyle=col||"#2B1E24";g.textAlign=al||"left";g.fillText(t,x,y)};
  const rr=(x,y,w,h,r,col)=>{g.fillStyle=col;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fill()};
- T("Prumo",80,120,"700 52px Fredoka, Arial");{const lw=g.measureText("Prumo").width;g.fillStyle="#F28AA8";g.beginPath();g.ellipse(80+lw+18,104,14,11,0,0,Math.PI*2);g.fill()}
+ T("Prum",80,120,"700 52px Fredoka, Arial");{const lw=g.measureText("Prum").width,R=16,cx=80+lw+R+2,cy=103;const C=(r,c)=>{g.fillStyle=c;g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill()};C(R,"#2B1E24");C(R*.88,"#fff");C(R*.74,"#F28AA8");g.fillStyle="#2B1E24";[-1,1].forEach(k=>{g.beginPath();g.ellipse(cx+k*R*.25,cy,R*.134,R*.236,0,0,Math.PI*2);g.fill()})}
  T("MEU FECHAMENTO DE",80,220,"800 34px Figtree, Arial",acc);T(`${f.mes.charAt(0).toUpperCase()+f.mes.slice(1)} ${f.ano}`,80,300,"700 86px Fredoka, Arial");
  if(!foco){const img=new Image();await new Promise(ok=>{img.onload=ok;img.onerror=ok;try{img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(cuPigFlat())}catch(e){ok()}});try{g.drawImage(img,W-330,150,260,195)}catch(e){}}
  // destaque

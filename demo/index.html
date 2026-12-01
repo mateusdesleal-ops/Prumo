@@ -8118,7 +8118,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.98";
+const PRUMO_V="2.99";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11535,6 +11535,28 @@ A.ntcShow=()=>{try{localStorage.removeItem("prumo_news_off")}catch(e){}toast("As
 {const _b=A.pwBack;if(_b)A.pwBack=function(){PF("voltou_sem_assinar");return _b.apply(this,arguments)}}
 {const _k=pwLock;pwLock=function(act){try{PF("vitrine_bloqueou")}catch(e){}return _k.apply(this,arguments)}}
 PF_NAMES.splice(4,0,["plus:conhecer_sem_assinar","Foram conhecer o app sem assinar (vitrine)"],["plus:vitrine_bloqueou","Tentaram salvar algo na vitrine"]);
+
+/* ---------- comida pelo WhatsApp ("comi uma banana e uma maçã") ----------
+   O servidor só guarda o texto na fila (k:"comida", texto, meal). Aqui o app acha cada alimento na tabela (TACO),
+   com a quantidade, e lança na refeição. O que não achar entra como "adicionar rápido", sem calorias. */
+const WF_NUM={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,meio:.5,meia:.5};
+function wfFind(s){const ws=s.split(/\s+/).filter(w=>w.length>2&&!/^(de|do|da|com|sem)$/.test(w)).map(w=>w.length>3?w.replace(/(oes|aes)$/,"ao").replace(/s$/,""):w);if(!ws.length)return null;
+ const cs=vals(S.food.custom||{}).map(c=>({...c,id:"c:"+c.id}));let best=null,bs=0;
+ const L=[...cs,...FOODS];L.forEach((f,i)=>{const n=norm(f.n),h=n+" "+foodTags(f);if(!ws.every(w=>h.includes(w)))return;
+  /* a tabela já vem dos mais comuns para os menos comuns: no empate, ganha o que aparece antes (arroz -> arroz branco, não arroz-doce) */
+  const sc=10+(new RegExp("^"+ws[0]+"\\b").test(n)?4:0)+(ws.every(w=>n.includes(w))?2:0)-i*.001;if(sc>bs){bs=sc;best=f}});
+ return best}
+function wfParse(texto){return String(texto||"").split(/,|;|\s+e\s+|\s+mais\s+|\s+com\s+|\+/i).map(p=>p.trim()).filter(Boolean).map(p=>{const s=norm(p).replace(/[^a-z0-9.,\s]/g," ").trim();
+ let m=s.match(/^(\d+(?:[.,]\d+)?)\s*(g|gr|gramas?|ml)\b\s*(?:de\s+)?(.*)$/);if(m)return {orig:p,g:+m[1].replace(",","."),name:m[3]};
+ m=s.match(/^(\d+(?:[.,]\d+)?|um|uma|dois|duas|tres|quatro|cinco|seis|meio|meia)\s+(?:(?:unidades?|fatias?|pedacos?|colheres?(?: de sopa)?|conchas?|copos?|xicaras?|potes?|porcoes?|pratos?)\s+(?:de\s+)?)?(.*)$/);
+ if(m)return {orig:p,n:WF_NUM[m[1]]??+m[1].replace(",","."),name:m[2]};return {orig:p,n:1,name:s}}).filter(x=>x.name)}
+AP_K.comida=x=>{const items=wfParse(x.texto);if(!items.length)return {skip:true};const day=apLocalDate(x.at);const meal=MEALS.some(m=>m[0]===x.meal)?x.meal:"outros";const got=[];
+ items.slice(0,12).forEach((it,i)=>{const f=wfFind(it.name);const id=rid();
+  if(!f){S.food.logs[id]={id,date:day,t:Date.now()+i,meal,n:(o=>o.charAt(0).toUpperCase()+o.slice(1))(it.orig.replace(/^(\d+|um|uma|dois|duas|tr[eê]s)\s+/i,"")).slice(0,60),qty:it.n||1,por:"1 porção",kcal:null,nova:"n",g:"",p:0,c:0,f:0,fib:0};got.push(it.orig);return}
+  const us=foodUnits(f);let u,an;if(it.g){u=us.find(z=>z.g)||us[0];an=u.g?it.g:1}else{u=us.find(z=>z.k==="u")||us[0];an=it.n||1}
+  S.food.logs[id]={id,date:day,t:Date.now()+i,meal,n:f.n,por:f.por||"1 porção",kcal:f.kcal!=null?+f.kcal:null,nova:f.nova||"n",g:f.g||"",qty:Math.round(an/u.per*1000)/1000,un:u.k,an,amt:u.k==="p"&&an===1?"":unAmt(f,u,an),p:+f.p||0,c:+f.c||0,f:+f.f||0,fib:+f.fib||0};got.push(f.n.toLowerCase())});
+ markActive(day);commit();try{trackOnce("wa:comida")}catch(e){}
+ return {src:x.src,label:`${(MEALS.find(m=>m[0]===meal)||["","refeição"])[1].toLowerCase()}: ${got.slice(0,3).join(", ")}${got.length>3?"…":""}`,other:true}};
 
 /* início */
 (function boot(){

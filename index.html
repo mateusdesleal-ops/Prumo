@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.94";
+const PRUMO_V="2.95";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11466,6 +11466,31 @@ try{const st=document.createElement("style");st.textContent=`.pw-strip{display:f
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{pwWrapDb();if(pwBlock()&&!document.body.classList.contains("pw-on")){
   if(!TEAM)PWV.snap=JSON.stringify(typeof personalS==="function"?personalS():S);
   const app=$("#app");if(app&&!app.querySelector(".pw-strip")){const d=document.createElement("div");d.className="pw-strip";d.innerHTML=`<span>👀 Você está conhecendo o Prumo. Para salvar e usar tudo, escolha um plano.</span><button class="btn sm" data-act="pwShow">Ver planos</button>`;const top=app.querySelector(".top");top?top.after(d):app.prepend(d)}}}catch(e){}return x}}
+
+/* ---------- Água em ml (qualquer quantidade) + água e exercício pelo WhatsApp ----------
+   A água continua guardada em "copos de 250 ml" (S.food.water[dia]), mas agora aceita frações:
+   500 ml = 2, 300 ml = 1,2. Assim a meta, os desafios e o porquinho seguem funcionando igual.
+   Na tela, mostra em ml/litros e tem o botão "Outra quantidade" (o + e o − continuam sendo 250 ml). */
+const fmtMl=ml=>{ml=Math.round(ml);return ml>=1000?(Math.round(ml/100)/10).toLocaleString("pt-BR")+" L":ml+" ml"};
+const WATER_ML=[150,200,300,350,500,600,750,1000];
+{const _fv=foodView;foodView=function(){const h=_fv.apply(this,arguments);try{
+  return h.replace(/<b class="num">([\d.]+) de (\d+) copos <span class="small muted">\(250 ml\)<\/span><\/b>/,(m,a,b)=>`<b class="num">${fmtMl(+a*250)} de ${fmtMl(+b*250)}</b><button class="tiny" data-act="waterMl" style="background:none;border:0;padding:0;color:var(--need);font-weight:800;text-align:left;cursor:pointer">+ Outra quantidade</button>`)
+   .replace('aria-label="Tirar um copo"','aria-label="Tirar 250 ml"').replace('aria-label="Adicionar um copo"','aria-label="Adicionar 250 ml"')}catch(e){return h}}}
+A.waterMl=()=>{openModal("💧 Quanto você bebeu?",`<div class="stack">
+ <div class="chips" style="flex-wrap:wrap">${WATER_ML.map(ml=>`<button class="chip" data-act="waterAddMl" data-v="${ml}">${fmtMl(ml)}</button>`).join("")}</div>
+ <div class="row" style="gap:8px"><input id="w_ml" type="number" inputmode="numeric" min="10" max="3000" step="10" placeholder="Outra (ml)" style="flex:1"><button class="btn" data-act="waterAddMl">Adicionar</button></div>
+ <span class="tiny muted">Errou? Use o − na tela da água (tira 250 ml) ou coloque um valor negativo aqui, como -200.</span></div>`)};
+A.waterAddMl=el=>{let ml=+(el.dataset.v||0);if(!ml){const i=document.getElementById("w_ml");ml=Math.round(+(i&&i.value)||0)}
+ if(!ml||Math.abs(ml)>3000){toast("Digite a quantidade em ml.");return}closeModal();
+ const cups=Math.round(ml/250*100)/100;A.water({dataset:{v:String(cups)}});toast(`${ml>0?"+":""}${fmtMl(ml)} de água`)};
+
+/* fila do WhatsApp: água e exercício */
+AP_K.agua=x=>{const ml=Math.round(+x.ml||0);if(!ml)return {skip:true};const d=apLocalDate(x.at);if(!S.food.water)S.food.water={};
+ const before=+S.food.water[d]||0;S.food.water[d]=Math.max(0,Math.round((before+ml/250)*100)/100);markActive(d);commit();try{trackOnce("wa:agua")}catch(e){}
+ return {src:x.src,label:`${fmtMl(ml)} de água`,other:true}};
+AP_K.exercicio=x=>{const type=EXT[x.type]?x.type:"outro";const min=Math.max(1,Math.min(600,Math.round(+x.min||0)));if(!min)return {skip:true};
+ const id=rid();const d=apLocalDate(x.at);S.ex.logs[id]={id,type,min,int:x.int||"moderada",desc:String(x.desc||"Pelo WhatsApp").slice(0,80),date:d,t:Date.now(),...(+x.km>0?{n:+x.km}:{})};
+ markActive(d);commit();try{trackOnce("wa:exercicio")}catch(e){}return {src:x.src,label:`${(EXT[type]||{n:"exercício"}).n.toLowerCase()} · ${min} min`,other:true}};
 
 /* início */
 (function boot(){

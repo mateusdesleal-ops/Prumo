@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.89";
+const PRUMO_V="2.90";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10039,7 +10039,10 @@ const LP_FEAT=[
   l:["💸 <b>Gastos e rendas</b>: “gastei 32 no Uber”, “recebi 500 de freela”","🏷️ <b>Categoria certa</b>: quando é óbvia, o Prumo já escolhe; quando não é, ele pergunta. Dá para escrever “#lazer” ou criar uma categoria nova pela conversa","✅ <b>Tarefas e compromissos</b>: “tarefa pagar o IPTU sexta”, “dentista amanhã 15h”","🛒 <b>Lista de compras</b> direto para a família, 🗒️ notas e 🐷 cofrinhos","❓ <b>Pergunte</b>: “quanto gastei com mercado?”, “fatura do Nubank”, “resumo”","🔔 <b>Avisos, se você quiser</b>: resumo do dia de manhã, compromisso 1 hora antes e contas que vencem amanhã","↩️ Errou? Mande “desfazer”"]},
  {id:"agenda",k:"U",t:"Tempo e tarefas no lugar",img:"agenda.jpg",
   d:"Tire as coisas da cabeça e deixe o Prumo lembrar na hora certa.",
-  l:["🗓️ <b>Meu dia</b>: compromissos, tarefas, remédios e contas do dia na ordem do horário","📅 Agenda, tarefas e projetos com lembretes no celular, com aviso quando dois horários batem","📝 <b>Notas e listas</b> com checklist, em pastas","⏱️ Modo foco para estudar ou trabalhar uma coisa de cada vez","🔒 Bloqueio de apps nos horários que você escolher (iPhone)","🔁 Remarque sem culpa o que ficou para trás"]},
+  l:["🗓️ <b>Meu dia</b>: compromissos, tarefas, remédios e contas do dia na ordem do horário","📅 Agenda, tarefas e projetos com lembretes no celular, com aviso quando dois horários batem","📝 <b>Notas e listas</b> com checklist, em pastas","⏱️ Modo foco para estudar ou trabalhar uma coisa de cada vez","🔒 Bloqueio de apps nos horários que você escolher (iPhone)","🕒 <b>Linha do tempo</b> do dia, como mais uma forma de ver as tarefas, com quanto tempo cada uma leva e aviso quando o dia está cheio","🔁 Remarque sem culpa o que ficou para trás"]},
+ {id:"passo",k:"U",t:"Uma coisa de cada vez",img:"passo.jpg",
+  d:"O modo Passo a Passo foi feito pensando em quem tem TDAH, com ou sem diagnóstico: só o passo de agora na tela, com o tempo visível.",
+  l:["⏳ <b>Anel de tempo</b> que esvazia, com som e vibração quando o passo acaba (ninguém fica bravo se passar)","🔒 <b>Bloqueie os apps que distraem</b> até terminar a atividade, sempre com saída de emergência (iPhone)","📱 O tempo aparece na <b>Ilha Dinâmica e na tela de bloqueio</b> do iPhone","🔁 <b>Rotinas</b> passo a passo: manhã, noite, chegar em casa, faxina, estudo","🧠 <b>Despejo mental</b>: escreva tudo o que está na cabeça e o Prumo transforma em tarefas"]},
  {id:"familia",k:"U",t:"A casa toda no mesmo lugar",img:"familia.jpg",img2:"familia2.jpg",
   d:"Crie o espaço da família e convide quem mora com você. Cada um continua com o seu Prumo pessoal.",
   l:["🛒 <b>Lista de compras</b> que todos veem na hora: quem está no mercado marca o que pegou","🍲 <b>Cardápio da semana</b> e receitas da família, com os ingredientes indo direto para a lista","🎂 Aniversários com idade, 🎒 horários das crianças (com semana A/B) e 📇 contatos importantes","📄 <b>Documentos</b> da família guardados, com aviso de vencimento","💬 Recados e 📍 “cheguei em casa”, só quando a pessoa toca","📺 <b>Tela da cozinha</b>: o dia da família num tablet na parede"]},
@@ -10985,6 +10988,422 @@ A.waOff=async()=>{try{await Store.db.doc(waPath()).set({linked:false,phone:null,
 /* no Perfil, logo depois da cor de destaque */
 {const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);if(!waOn())return h;const d=WA.d||{};const card=`<div class="card row between" style="gap:12px;align-items:center"><span style="font-size:28px">💬</span><div class="grow stack-s" style="gap:2px"><b class="small">WhatsApp do Prumo</b><span class="tiny muted">${d.linked?"Conectado · mande gastos por mensagem":"Lance gastos mandando mensagem"}</span></div><button class="btn ${d.linked?"ghost":""} sm" data-act="waOpen">${d.linked?"Ver":"Conectar"}</button></div>`;
  const i=h.indexOf('<div class="card');return i>=0?h.slice(0,i)+card+h.slice(i):card+h}}
+
+/* ---------- Duração das tarefas, linha do tempo do dia e replanejar ----------
+   A linha do tempo é mais um jeito de ver as tarefas (ao lado de Quadro e Matriz). Nada das telas antigas muda.
+   Duração: t.dur (minutos) quando a pessoa escolhe; se não, um palpite pelo nome e pelo tipo. */
+const DUR_OPTS=[5,10,15,20,30,45,60,90,120,180,240];
+const durFmt=m=>{m=Math.round(+m||0);return m<60?`${m} min`:(m%60?`${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`:`${m/60}h`)};
+const tlN=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const DUR_RULES=[[/ligar|ligacao|telefonar|mensagem|whats|responder|email|e-mail/,10],[/pagar|boleto|pix|transferir/,10],[/remedio|tomar/,5],
+ [/mercado|supermercado|feira|compras/,60],[/academia|treino|correr|caminhada|pilates|yoga|natacao|futebol/,60],[/reuniao|consulta|medico|dentista|terapia|psicolog|exame|aula/,60],
+ [/estudar|ler|leitura|curso|prova|revisar/,45],[/cozinhar|almoco|jantar|cafe da manha/,45],[/limpar|faxina|lavar|arrumar|organizar/,30],[/banho/,15],
+ [/banco|cartorio|correio|farmacia|buscar|levar|entregar/,45],[/escrever|relatorio|planilha|projeto|editar|apresentacao/,90]];
+function durGuess(t){const s=tlN(t&&t.title);for(const [re,m] of DUR_RULES)if(re.test(s))return m;
+ return {pagar:10,falar:15,ir:45,trabalho:60,casa:30,estudo:45}[t&&t.kind]||30}
+const durOf=t=>+t.dur>0?+t.dur:durGuess(t);
+const TL_IC=[[/dentista/,"🦷"],[/medico|consulta|exame|hospital/,"🩺"],[/terapia|psicolog/,"🧠"],[/academia|treino|pilates|yoga|musculacao/,"🏋️"],[/correr|caminhada/,"🏃"],[/mercado|feira|compras/,"🛒"],
+ [/reuniao|call|meet/,"💼"],[/estudar|curso|prova|aula|revisar/,"📚"],[/ler|livro|leitura/,"📖"],[/almoco|jantar|cozinhar|cafe/,"🍽️"],[/remedio/,"💊"],[/ligar|telefon/,"📞"],
+ [/pagar|boleto|fatura|conta/,"💳"],[/limpar|faxina|lavar|arrumar/,"🧹"],[/banho/,"🚿"],[/dormir|sono/,"😴"],[/aniversario|festa/,"🎉"],[/viagem|voo|aeroporto/,"✈️"],[/igreja|missa|culto|orar|oracao/,"🙏"],[/escola|buscar|levar/,"🚗"]];
+const tlIcon=(title,task)=>{const s=tlN(title);for(const [re,ic] of TL_IC)if(re.test(s))return ic;return task?"✅":"📅"};
+const TL_COL={pagar:"#E3A33B",ir:"#4FA88A",falar:"#9B7BD8",trabalho:"#E58A4E",casa:"#8A6FD1",estudo:"#D9547F",pessoal:"#5AA468",outro:"#8C7E86"};
+const tlSave=()=>{try{localStorage.setItem("prumo_tkview",UI.taskView||"")}catch(e){}};
+try{const v=localStorage.getItem("prumo_tkview");if(v&&!UI.taskView)UI.taskView=v}catch(e){}
+
+/* campo Duração no formulário da tarefa (sem mexer no resto do formulário) */
+{const _tf=taskForm;taskForm=function(t,preset){const r=_tf.apply(this,arguments);try{const tm=document.getElementById("tk_time");const g=tm&&tm.closest(".grid2");if(g&&!document.getElementById("tk_dur")){const cur=t&&+t.dur>0?+t.dur:0;
+  const html=`<label class="field"><span>Quanto tempo leva?</span><select id="tk_dur"><option value="0">Palpite do Prumo${t&&t.title?` (${durFmt(durGuess(t))})`:""}</option>${DUR_OPTS.map(m=>`<option value="${m}" ${cur===m?"selected":""}>${durFmt(m)}</option>`).join("")}</select><span class="tiny muted">Ajuda a ver se o dia cabe e a usar o modo Passo a Passo.</span></label>`;
+  g.insertAdjacentHTML("afterend",html)}
+  if(t&&t.id&&!TEAM&&!document.getElementById("tk_pap")){const box=document.querySelector("#modal .stack");if(box)box.insertAdjacentHTML("beforeend",`<button class="btn ghost block" id="tk_pap" data-act="papStart" data-task="${t.id}">▶️ Fazer no modo Passo a Passo</button>`)}}catch(e){}return r}}
+{const _st=A.saveTask;A.saveTask=function(el){const dEl=document.getElementById("tk_dur");const dur=dEl?+dEl.value||0:null;const before=new Set(Object.keys(S.tasks.items||{}));const id0=el&&el.dataset&&el.dataset.v;
+ const r=_st.apply(this,arguments);try{if(dur!==null){let id=id0;if(!id)id=Object.keys(S.tasks.items||{}).find(k=>!before.has(k));const t=id&&S.tasks.items[id];if(t&&(+t.dur||0)!==dur){if(dur)t.dur=dur;else delete t.dur;saveApp()}}}catch(e){}return r}}
+
+/* ---- dados de um dia na linha do tempo ---- */
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function tlItems(day){const out=[];const isT=day===today();
+ for(const e of eventsOn(day)){if(e.id==="prumo_daily")continue;
+  if(/^(bill_|cc_due_|trial_)/.test(e.id)){out.push({kind:"conta",title:e.title.replace(/\s*·\s*R\$.*$/,""),id:e.id});continue}
+  if(e.task){const t=S.tasks.items[e.taskId];if(!t)continue;if(!e.time){out.push({kind:"solta",t,title:t.title,dur:durOf(t),id:t.id});continue}
+   out.push({kind:"task",t,title:e.title,start:hm2m(e.time),dur:durOf(t),id:t.id,col:TL_COL[t.kind]||TL_COL.pessoal,ic:tlIcon(t.title,true)});continue}
+  if(!e.time){out.push({kind:"diatodo",title:e.title,id:e.id});continue}
+  out.push({kind:"ev",title:e.title,start:hm2m(e.time),dur:+e.dur>0?+e.dur:60,id:e.id,col:"var(--pig)",ic:tlIcon(e.title,false),place:e.place||""})}
+ // rotinas com horário nesse dia
+ try{if(typeof rotOnDay==="function")for(const r of rotOnDay(day))out.push({kind:"rot",title:r.name,start:hm2m(r.time),dur:rotTotal(r),id:r.id,col:"#6C9BD2",ic:r.emoji||"🔁"})}catch(e){}
+ // atrasadas aparecem hoje como soltas
+ if(isT)for(const t of taskList())if(t.status!=="done"&&t.date&&t.date<day&&!out.some(x=>x.id===t.id))out.push({kind:"solta",t,title:t.title,dur:durOf(t),id:t.id,late:true});
+ return out}
+// colunas para itens que se sobrepõem
+function tlLanes(list){const L=list.slice().sort((a,b)=>a.start-b.start);const ends=[];let group=[],gEnd=-1;const fin=()=>{const n=Math.max(1,...group.map(x=>x.lane+1));group.forEach(x=>x.lanes=n);group=[]};
+ for(const x of L){if(x.start>=gEnd&&group.length){fin();ends.length=0}let lane=ends.findIndex(e=>e<=x.start);if(lane<0){lane=ends.length;ends.push(0)}ends[lane]=x.start+Math.max(15,x.dur);x.lane=lane;group.push(x);gEnd=Math.max(gEnd,x.start+Math.max(15,x.dur))}
+ if(group.length)fin();return L}
+// minutos livres do dia (das 7h às 22h, ou de agora em diante se for hoje)
+function tlFree(day,items){const from=Math.max(7*60,day===today()?Math.ceil(nowMin()/5)*5:0),to=22*60;let busy=0;const segs=items.filter(x=>x.start!=null).map(x=>[Math.max(from,x.start),Math.min(to,x.start+x.dur)]).filter(s=>s[1]>s[0]).sort((a,b)=>a[0]-b[0]);
+ let cur=from;for(const [s,e] of segs){if(e<=cur)continue;busy+=e-Math.max(s,cur);cur=Math.max(cur,e)}return {from,to,free:Math.max(0,to-from-busy),segs}}
+// próximo horário livre que caiba "dur" minutos
+function tlSlot(segs,from,to,dur){let cur=from;for(const [s,e] of segs.slice().sort((a,b)=>a[0]-b[0])){if(s-cur>=dur)return cur;cur=Math.max(cur,e)}return to-cur>=dur?cur:null}
+
+function tlView(){const day=UI.tlDay||today();const isT=day===today();const items=tlItems(day);const timed=tlLanes(items.filter(x=>x.start!=null));
+ const soltas=items.filter(x=>x.kind==="solta").sort((a,b)=>(b.late?1:0)-(a.late?1:0));const contas=items.filter(x=>x.kind==="conta"),diatodo=items.filter(x=>x.kind==="diatodo");
+ const F=tlFree(day,timed);const load=soltas.reduce((s,x)=>s+x.dur,0);const over=load>F.free;
+ const lateTimed=isT?timed.filter(x=>x.kind==="task"&&x.start<nowMin()-5&&x.t.status!=="done"):[];
+ let h0=7,h1=22;for(const x of timed){h0=Math.min(h0,Math.floor(x.start/60));h1=Math.max(h1,Math.ceil((x.start+x.dur)/60))}h0=Math.max(0,h0);h1=Math.min(24,h1);
+ const PX=1.15,H=(h1-h0)*60*PX;const y=m=>(m-h0*60)*PX;
+ const d=parseDate(day);const wd=["domingo","segunda","terça","quarta","quinta","sexta","sábado"][d.getDay()];
+ const lbl=isT?"Hoje":day===addDays(today(),1)?"Amanhã":day===addDays(today(),-1)?"Ontem":`${wd[0].toUpperCase()+wd.slice(1)}`;
+ const hours=[];for(let h=h0;h<=h1;h++)hours.push(`<div style="position:absolute;left:0;right:0;top:${y(h*60)}px;border-top:1px dashed var(--line)"><span class="tiny muted num" style="position:absolute;top:-8px;left:0;background:var(--bg);padding-right:4px">${String(h).padStart(2,"0")}h</span></div>`);
+ const blocks=timed.map(x=>{const top=y(x.start),hh=Math.max(34,x.dur*PX-3);const w=`calc((100% - 48px) / ${x.lanes})`,left=`calc(48px + (100% - 48px) / ${x.lanes} * ${x.lane})`;
+  const done=x.t&&x.t.status==="done";const act=x.kind==="task"?`data-act="editTask" data-v="${x.id}"`:x.kind==="rot"?`data-act="rotOpen" data-v="${x.id}"`:`data-act="editEvent" data-v="${esc(x.id)}"`;
+  const play=(x.kind==="task"&&!done&&!TEAM)?`<button class="iconbtn" data-act="papStart" data-task="${x.id}" aria-label="Começar no modo Passo a Passo" style="width:30px;height:30px;flex:none;background:#fff;border-radius:50%;font-size:13px">▶</button>`:x.kind==="rot"?`<button class="iconbtn" data-act="papStart" data-rot="${x.id}" aria-label="Começar a rotina" style="width:30px;height:30px;flex:none;background:#fff;border-radius:50%;font-size:13px">▶</button>`:"";
+  return `<div class="tl-b" style="position:absolute;top:${top}px;height:${hh}px;left:${left};width:${w};padding-right:4px;box-sizing:border-box"><div ${act} role="button" tabindex="0" style="height:100%;box-sizing:border-box;border-radius:12px;background:var(--card);background:color-mix(in srgb, ${x.col} 18%, var(--card));border-left:5px solid ${x.col};padding:6px 8px;display:flex;gap:6px;align-items:flex-start;overflow:hidden;cursor:pointer;${done?"opacity:.5":""}">
+   <span style="font-size:${hh>50?20:16}px;line-height:1.1;flex:none">${x.ic}</span><span class="grow stack-s" style="gap:0;min-width:0"><b class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${done?"text-decoration:line-through":""}">${esc(x.title)}</b><span class="tiny muted num">${m2hm(x.start)}–${m2hm(Math.min(1439,x.start+x.dur))} · ${durFmt(x.dur)}${x.place?" · "+esc(x.place):""}</span></span>${play}</div></div>`}).join("");
+ const nowLine=isT&&nowMin()>=h0*60&&nowMin()<=h1*60?`<div style="position:absolute;left:40px;right:0;top:${y(nowMin())}px;height:2px;background:var(--pig-deep);z-index:3"><span style="position:absolute;left:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--pig-deep)"></span></div>`:"";
+ const solta=x=>`<div class="row" style="gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span style="font-size:18px">${tlIcon(x.title,true)}</span><button class="grow small" data-act="editTask" data-v="${x.id}" style="text-align:left;background:none;border:0;padding:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer">${esc(x.title)}${x.late?` <span class="tiny" style="color:var(--bad)">atrasada</span>`:""}</button><span class="pill num">${durFmt(x.dur)}</span>${TEAM?"":`<button class="iconbtn" data-act="papStart" data-task="${x.id}" aria-label="Começar" style="width:30px;height:30px">▶</button>`}</div>`;
+ return `<div class="stack" id="tlBox">
+ <div class="row between" style="gap:8px"><button class="iconbtn" data-act="tlDay" data-v="-1" aria-label="Dia anterior">‹</button><div class="stack-s" style="align-items:center;gap:0"><b>${lbl}</b><span class="tiny muted">${ddmm(day)}</span></div><button class="iconbtn" data-act="tlDay" data-v="1" aria-label="Próximo dia">›</button></div>
+ ${!isT?`<button class="chip" data-act="tlDay" data-v="0" style="align-self:center">Voltar para hoje</button>`:""}
+ <div class="card stack-s" style="gap:6px;${over?"border:1px solid var(--warn)":""}"><div class="row between"><span class="small">${isT?"Livre até as 22h":"Livre das 7h às 22h"}: <b class="num">${durFmt(F.free)}</b></span><span class="small">Sem horário: <b class="num">${durFmt(load)}</b></span></div>
+  ${over?`<span class="small">⚠️ Tem mais coisa do que tempo. Que tal escolher o que fica para amanhã?</span><button class="btn ghost sm" data-act="tlOverflow" style="align-self:flex-start">Passar o que não cabe para amanhã</button>`:soltas.length&&F.free?`<span class="tiny muted">Cabe no dia. Quer que o Prumo encaixe nos horários livres?</span>`:""}
+  ${soltas.length&&!TEAM?`<button class="btn sm" data-act="tlFit" style="align-self:flex-start">🧩 Encaixar no dia</button>`:""}
+  ${lateTimed.length&&!TEAM?`<button class="btn ghost sm" data-act="tlPush" style="align-self:flex-start">⏩ Atrasou? Empurrar o resto do dia</button>`:""}
+  ${!TEAM?`<button class="btn ghost sm" data-act="iaDump" style="align-self:flex-start">🧠 Despejo mental: escrever tudo e o Prumo organiza</button>`:""}</div>
+ ${contas.length||diatodo.length?`<div class="chips">${contas.map(c=>`<span class="chip" style="cursor:default">💳 ${esc(c.title)}</span>`).join("")}${diatodo.map(c=>`<button class="chip" data-act="editEvent" data-v="${esc(c.id)}">📅 ${esc(c.title)}</button>`).join("")}</div>`:""}
+ ${soltas.length?`<div class="card stack-s" style="gap:0"><b class="small" style="margin-bottom:4px">Sem horário</b>${soltas.map(solta).join("")}</div>`:""}
+ <div class="card" style="padding:12px 10px 16px"><div style="position:relative;height:${H}px">${hours.join("")}${nowLine}${blocks}${!timed.length?`<div class="tiny muted" style="position:absolute;top:${y(h0*60+150)}px;left:56px;right:8px;text-align:center">Nada com horário${isT?" hoje":""}. Toque em uma tarefa e escolha um horário, ou use “Encaixar no dia”.</div>`:""}</div></div>
+ <p class="tiny muted">Esta é só uma forma de ver. O Quadro e a Matriz continuam iguais, é só tocar neles lá em cima.</p></div>`}
+
+/* botões de troca de visualização: Quadro, Matriz (quando houver) e Linha do tempo */
+prioBar=function(){const tool=prioTool();const mv=tool!=="simples";const view=UI.taskView==="linha"?"linha":mv&&UI.taskView==="matriz"?"matriz":"quadro";
+ const opts=[["quadro","Quadro"],...(mv?[["matriz",tool==="gut"?"Ranking":"Matriz"]]:[]),["linha","Linha do tempo"]];
+ return `<div class="row between" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="prioPick">${PRIO_TOOLS[tool].ico} ${PRIO_TOOLS[tool].n} · trocar</button><div class="chips" style="margin:0">${opts.map(([id,n])=>`<button class="chip ${view===id?"on":""}" data-act="taskView" data-v="${id}">${n}</button>`).join("")}</div></div>`};
+{const _tv=tasksView;tasksView=function(){if(UI.taskView!=="linha")return _tv.apply(this,arguments);return `<div class="stack">${agendaHead()}${prioBar()}${tlView()}</div>`}}
+{const _a=A.taskView;A.taskView=function(el){const r=_a.apply(this,arguments);tlSave();return r}}
+A.tlDay=el=>{const n=+el.dataset.v;UI.tlDay=n===0?today():addDays(UI.tlDay||today(),n);render()};
+A.tlGo=()=>{UI.taskView="linha";UI.tlDay=today();UI.tab="agenda";UI.agendaSub="tasks";UI.agNotes=false;UI.agRot=false;tlSave();window.scrollTo(0,0);render()};
+/* Meu dia: atalho para a linha do tempo (o cartão continua igual) */
+{const _md=myDayCard;myDayCard=function(){const h=_md.apply(this,arguments);if(!h)return h;return h.replace('<button class="btn ghost sm" data-act="tab" data-v="agenda">Agenda</button>','<span class="row" style="gap:4px"><button class="btn ghost sm" data-act="tlGo">Linha do tempo</button><button class="btn ghost sm" data-act="tab" data-v="agenda">Agenda</button></span>')}}
+
+/* encaixar as tarefas sem horário nos espaços livres */
+A.tlFit=()=>{const day=UI.tlDay||today();const items=tlItems(day);const timed=items.filter(x=>x.start!=null);const F=tlFree(day,timed);const segs=F.segs.slice();
+ const soltas=items.filter(x=>x.kind==="solta").sort((a,b)=>(b.late?1:0)-(a.late?1:0)||((PRIO_W&&PRIO_W[b.t.prio])||0)-((PRIO_W&&PRIO_W[a.t.prio])||0));
+ const plan=[],left=[];for(const x of soltas){const s=tlSlot(segs,F.from,F.to,x.dur);if(s==null){left.push(x);continue}plan.push({x,s});segs.push([s,s+x.dur])}
+ if(!plan.length){toast("Não sobrou espaço livre hoje. Dá para passar algo para amanhã.");return}
+ openModal("Encaixar no dia",`<div class="stack"><p class="small" style="margin:0">O Prumo sugere estes horários:</p>
+  <div class="card flat stack-s" style="gap:6px">${plan.map(p=>`<div class="row between" style="gap:8px"><span class="small">${tlIcon(p.x.title,true)} ${esc(p.x.title)}</span><b class="num small">${m2hm(p.s)}</b></div>`).join("")}</div>
+  ${left.length?`<p class="tiny muted" style="margin:0">Não couberam: ${left.map(x=>esc(x.title)).join(", ")}.</p>`:""}
+  <button class="btn block" data-act="tlFitOk">Usar esses horários</button><span class="tiny muted">Dá para mudar qualquer um depois, tocando na tarefa.</span></div>`);
+ UI.tlPlan=plan.map(p=>[p.x.id,p.s,day])};
+const PRIO_W={alta:3,media:2,baixa:1};
+A.tlFitOk=()=>{for(const [id,s,day] of UI.tlPlan||[]){const t=S.tasks.items[id];if(!t)continue;t.time=m2hm(s);if(!t.date||t.date<day)t.date=day;t.cal=true}UI.tlPlan=null;commit();closeModal();toast("🧩 Encaixado. Bom dia!");try{trackOnce("linha:encaixar")}catch(e){}};
+/* passar o excedente para amanhã */
+A.tlOverflow=()=>{const day=UI.tlDay||today();const items=tlItems(day);const timed=items.filter(x=>x.start!=null);const F=tlFree(day,timed);let room=F.free;
+ const soltas=items.filter(x=>x.kind==="solta").sort((a,b)=>((PRIO_W[b.t.prio]||0)-(PRIO_W[a.t.prio]||0))||((b.late?1:0)-(a.late?1:0)));const move=[];for(const x of soltas){if(x.dur<=room)room-=x.dur;else move.push(x)}
+ if(!move.length){toast("Tudo cabe hoje.");return}
+ openModal("O que fica para amanhã?",`<div class="stack"><p class="small" style="margin:0">Para o dia caber, o Prumo sugere passar para amanhã as tarefas de menor prioridade:</p>
+  <div class="stack-s">${move.map(x=>`<label class="row" style="gap:10px;align-items:center;justify-content:flex-start"><input type="checkbox" class="tl-mv" value="${x.id}" checked style="width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--pig-deep)"><span class="small">${esc(x.title)} <span class="tiny muted">· ${durFmt(x.dur)}</span></span></label>`).join("")}</div>
+  <button class="btn block" data-act="tlOverflowOk">Passar para amanhã</button><span class="tiny muted">Escolher o que deixa para depois também é organização.</span></div>`)};
+A.tlOverflowOk=()=>{const to=addDays(UI.tlDay||today(),1);let n=0;document.querySelectorAll(".tl-mv:checked").forEach(c=>{const t=S.tasks.items[c.value];if(t){t.date=to;n++}});commit();closeModal();toast(n?`📅 ${n} ${n>1?"tarefas foram":"tarefa foi"} para amanhã.`:"Nada mudou.")};
+/* atrasou: empurra as tarefas com horário (os compromissos ficam onde estão) */
+A.tlPush=()=>{const day=today();const now=Math.ceil(nowMin()/5)*5;const items=tlItems(day).filter(x=>x.start!=null);
+ const late=items.filter(x=>x.kind==="task"&&x.t.status!=="done"&&x.start<now-5).sort((a,b)=>a.start-b.start);
+ const segs=items.filter(x=>!late.includes(x)&&x.start+x.dur>now).map(x=>[x.start,x.start+x.dur]); // compromissos e o que ainda vem ficam onde estão
+ const ch=[],tom=[];for(const x of late){const s=tlSlot(segs,now,23*60,x.dur);if(s==null){tom.push(x);continue}ch.push({x,s});segs.push([s,s+x.dur])}
+ if(!ch.length&&!tom.length){toast("Nada para empurrar agora.");return}
+ openModal("Empurrar o resto do dia",`<div class="stack"><p class="small" style="margin:0">Tudo bem atrasar. O Prumo coloca o que ficou para trás nos próximos horários livres, sem mexer nos compromissos:</p>
+  <div class="card flat stack-s" style="gap:6px">${ch.map(p=>`<div class="row between" style="gap:8px"><span class="small">${esc(p.x.title)}</span><span class="small num"><s class="muted">${m2hm(p.x.start)}</s> → <b>${m2hm(p.s)}</b></span></div>`).join("")}${tom.map(x=>`<div class="row between" style="gap:8px"><span class="small">${esc(x.title)}</span><b class="small">amanhã</b></div>`).join("")}</div>
+  <button class="btn block" data-act="tlPushOk">Reorganizar</button></div>`);
+ UI.tlPushPlan={ch:ch.map(p=>[p.x.id,p.s]),tom:tom.map(x=>x.id)}};
+A.tlPushOk=()=>{const P=UI.tlPushPlan||{ch:[],tom:[]};for(const [id,s] of P.ch){const t=S.tasks.items[id];if(t)t.time=m2hm(s)}for(const id of P.tom){const t=S.tasks.items[id];if(t)t.date=addDays(today(),1)}UI.tlPushPlan=null;commit();closeModal();toast("⏩ Dia reorganizado.");try{trackOnce("linha:empurrar")}catch(e){}};
+
+/* ---------- Rotinas passo a passo (manhã, noite, chegar em casa...) ----------
+   S.routines.items[id] = { id, name, emoji, steps:[{t, min, ic}], time:"07:00"|"" , days:[0..6] }
+   S.routines.log[AAAA-MM-DD][id] = 1 quando a pessoa termina. Fica na aba Agenda › Rotinas e, com horário, na linha do tempo. */
+const rotS=()=>{if(!S.routines)S.routines={items:{},log:{}};if(!S.routines.items)S.routines.items={};if(!S.routines.log)S.routines.log={};return S.routines};
+const rotOn=()=>!TEAM;
+const rotTotal=r=>(r.steps||[]).reduce((s,x)=>s+(+x.min||0),0);
+const ROT_EMO=["🌅","🌙","🏠","🧹","📚","🏋️","🍽️","🧘","🙏","💼","🚿","🐷"];
+const ROT_TPL=[
+ {name:"Rotina da manhã",emoji:"🌅",time:"07:00",steps:[["💧","Levantar e beber um copo de água",2],["🛏️","Arrumar a cama",3],["🚿","Banho",10],["👕","Trocar de roupa",5],["🍳","Café da manhã",15],["💊","Remédios",1],["🎒","Separar o que vou levar",4]]},
+ {name:"Rotina da noite",emoji:"🌙",time:"22:00",steps:[["📅","Olhar a agenda de amanhã",3],["👕","Separar a roupa de amanhã",5],["📵","Celular longe da cama",1],["🪥","Escovar os dentes",3],["📖","Ler ou relaxar",15]]},
+ {name:"Chegar em casa",emoji:"🏠",time:"",steps:[["🔑","Chaves e bolsa no lugar de sempre",1],["🧼","Lavar as mãos",2],["💸","Anotar os gastos do dia no Prumo",3],["🛋️","Descansar sem culpa",15]]},
+ {name:"Faxina rápida",emoji:"🧹",time:"",steps:[["🧺","Recolher o que está fora do lugar",5],["🍽️","Louça",10],["🧽","Passar pano nas superfícies",5],["🗑️","Tirar o lixo",3]]},
+ {name:"Sessão de estudo",emoji:"📚",time:"",steps:[["📵","Celular no modo foco",1],["📝","Separar o material",3],["🎯","Estudar (foco total)",25],["☕","Pausa",5],["🎯","Estudar (foco total)",25],["✅","Anotar o que aprendi",3]]},
+];
+function rotOnDay(day){if(!rotOn())return[];const wd=parseDate(day).getDay();return vals(rotS().items).filter(r=>r.time&&(!r.days||!r.days.length||r.days.includes(wd)))}
+const rotDone=(id,day)=>!!((rotS().log[day||today()]||{})[id]);
+function rotView(){const L=vals(rotS().items).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
+ const card=r=>{const done=rotDone(r.id);return `<div class="card stack-s" style="gap:6px"><div class="row" style="gap:10px;align-items:center"><span style="font-size:30px">${r.emoji||"🔁"}</span><div class="grow stack-s" style="gap:1px;min-width:0"><b>${esc(r.name)}</b><span class="tiny muted">${(r.steps||[]).length} passos · ${durFmt(rotTotal(r))}${r.time?` · ${r.time}`:""}${done?" · ✅ feita hoje":""}</span></div><button class="btn ghost sm" data-act="rotEdit" data-v="${r.id}">Editar</button></div>
+  <div class="tiny muted" style="line-height:1.6">${(r.steps||[]).slice(0,6).map(s=>`${s.ic||"•"} ${esc(s.t)}`).join(" · ")}${(r.steps||[]).length>6?" · …":""}</div>
+  <button class="btn block" data-act="papStart" data-rot="${r.id}">▶️ Começar${done?" de novo":""}</button></div>`};
+ return `<div class="stack">${agendaHead()}
+ <div class="card stack-s" style="background:var(--pig-soft);gap:4px"><b class="small">🔁 Rotinas passo a passo</b><span class="tiny" style="line-height:1.5">Uma sequência que você faz sempre, um passo de cada vez, com tempo em cada um. O modo Passo a Passo mostra só o passo de agora, para a cabeça não precisar lembrar do resto.</span></div>
+ ${L.length?L.map(card).join(""):`<p class="small muted">Você ainda não tem rotinas. Comece por um modelo e ajuste do seu jeito.</p>`}
+ <div class="stack-s"><b class="small">Modelos prontos</b><div class="chips" style="flex-wrap:wrap">${ROT_TPL.map((t,i)=>`<button class="chip" data-act="rotTpl" data-v="${i}">${t.emoji} ${t.name}</button>`).join("")}</div></div>
+ <button class="btn ghost block" data-act="rotEdit">+ Criar rotina do zero</button></div>`}
+/* aba Rotinas na Agenda (ao lado de Notas) */
+{const _ah=agendaHead;agendaHead=function(){let h=_ah.apply(this,arguments);if(!rotOn()||!/class="subtabs"/.test(h))return h;
+ if(UI.agRot)h=h.replace(/(<button class=")on(" data-act="(?:agendaSub|agNotes)")/g,"$1$2");return h.replace(/<\/div>$/,`<button class="${UI.agRot?"on":""}" data-act="agRot">Rotinas</button></div>`)}}
+A.agRot=()=>{UI.agRot=true;UI.agNotes=false;UI.tab="agenda";try{trackOnce("rotinas:abriu")}catch(e){}window.scrollTo(0,0);render()};
+{const _an=A.agNotes;if(_an)A.agNotes=function(){UI.agRot=false;return _an.apply(this,arguments)}}
+{const _as=A.agendaSub;A.agendaSub=function(){UI.agRot=false;return _as.apply(this,arguments)}}
+{const _va=viewAgenda;viewAgenda=function(){if(UI.agRot&&rotOn())return rotView();return _va.apply(this,arguments)}}
+{const _tb=A.tab;if(_tb)A.tab=function(el){if(el&&el.dataset&&el.dataset.v!=="agenda")UI.agRot=false;return _tb.apply(this,arguments)}}
+{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{if(UI.tab==="agenda"&&UI.agRot&&rotOn()){const f=document.getElementById("fab");if(f){f.hidden=false;f.dataset.act="rotEdit";f.removeAttribute("data-v");f.setAttribute("aria-label","Nova rotina")}}}catch(e){}return r}}
+/* editor */
+function rotForm(r){UI.rotEd=clone(r);const R=UI.rotEd;R.steps=R.steps||[];R.days=R.days||[];
+ const days=["D","S","T","Q","Q","S","S"];
+ openModal(r.id&&rotS().items[r.id]?"Editar rotina":"Nova rotina",`<div class="stack" id="rotBox">
+ <label class="field"><span>Nome</span><input id="rt_name" value="${esc(R.name||"")}" placeholder="Ex.: Rotina da manhã"></label>
+ <div class="field"><span>Ícone</span><div class="chips" style="flex-wrap:wrap">${ROT_EMO.map(e=>`<button type="button" class="chip ${R.emoji===e?"on":""}" data-act="rotEmo" data-v="${e}" style="font-size:18px">${e}</button>`).join("")}</div></div>
+ <div class="field"><span>Passos</span><div class="stack-s" id="rt_steps" style="gap:6px">${rotStepsHtml()}</div><button type="button" class="btn ghost sm" data-act="rotStepAdd" style="align-self:flex-start;margin-top:6px">+ Passo</button></div>
+ <div class="grid2"><label class="field"><span>Horário (opcional)</span><input id="rt_time" type="time" value="${R.time||""}"></label><div class="field"><span>Dias</span><div class="chips" style="flex-wrap:nowrap;gap:4px">${days.map((d,i)=>`<button type="button" class="chip ${!R.days.length||R.days.includes(i)?"on":""}" data-act="rotDay" data-v="${i}" style="padding:6px 8px">${d}</button>`).join("")}</div></div></div>
+ <span class="tiny muted">Com horário, a rotina aparece na linha do tempo nesses dias.</span>
+ <button class="btn block" data-act="rotSave">Salvar</button>
+ ${r.id&&rotS().items[r.id]?`<button class="btn ghost block" data-act="rotDel" data-v="${r.id}" style="color:var(--bad)">Apagar rotina</button>`:""}</div>`)}
+function rotStepsHtml(){const R=UI.rotEd;return R.steps.map((s,i)=>`<div class="row" style="gap:6px;align-items:center"><input class="rt-ic" data-i="${i}" value="${esc(s.ic||"")}" maxlength="4" style="width:44px;text-align:center;padding:8px 4px" aria-label="Emoji do passo"><input class="rt-t grow" data-i="${i}" value="${esc(s.t||"")}" placeholder="O que fazer" style="min-width:0"><select class="rt-min" data-i="${i}" style="width:84px;padding:8px 4px" aria-label="Minutos">${[1,2,3,4,5,10,15,20,25,30,45,60].map(m=>`<option value="${m}" ${+s.min===m?"selected":""}>${m} min</option>`).join("")}</select><button type="button" class="iconbtn" data-act="rotStepDel" data-v="${i}" aria-label="Tirar passo">×</button></div>`).join("")||`<span class="tiny muted">Nenhum passo ainda.</span>`}
+const rotRead=()=>{const R=UI.rotEd;if(!R)return;R.name=(document.getElementById("rt_name")||{}).value||R.name||"";R.time=(document.getElementById("rt_time")||{}).value||"";
+ document.querySelectorAll(".rt-t").forEach(e=>{const s=R.steps[+e.dataset.i];if(s)s.t=e.value});document.querySelectorAll(".rt-ic").forEach(e=>{const s=R.steps[+e.dataset.i];if(s)s.ic=e.value});document.querySelectorAll(".rt-min").forEach(e=>{const s=R.steps[+e.dataset.i];if(s)s.min=+e.value})};
+const rotRedraw=()=>{const b=document.getElementById("rt_steps");if(b)b.innerHTML=rotStepsHtml()};
+Object.assign(A,{
+ rotEdit:el=>{const id=el&&el.dataset&&el.dataset.v;const r=id&&rotS().items[id]?rotS().items[id]:{id:rid(),name:"",emoji:"🔁",steps:[{t:"",min:5,ic:""}],time:"",days:[]};rotForm(r)},
+ rotTpl:el=>{const t=ROT_TPL[+el.dataset.v];if(!t)return;rotForm({id:rid(),name:t.name,emoji:t.emoji,time:t.time,days:[],steps:t.steps.map(([ic,tt,min])=>({ic,t:tt,min}))})},
+ rotEmo:el=>{rotRead();UI.rotEd.emoji=el.dataset.v;document.querySelectorAll('#rotBox [data-act="rotEmo"]').forEach(b=>b.classList.toggle("on",b.dataset.v===el.dataset.v))},
+ rotDay:el=>{const R=UI.rotEd;const i=+el.dataset.v;if(!R.days.length)R.days=[0,1,2,3,4,5,6];R.days=R.days.includes(i)?R.days.filter(x=>x!==i):[...R.days,i].sort();if(R.days.length===7)R.days=[];
+  document.querySelectorAll('#rotBox [data-act="rotDay"]').forEach(b=>b.classList.toggle("on",!R.days.length||R.days.includes(+b.dataset.v)))},
+ rotStepAdd:()=>{rotRead();UI.rotEd.steps.push({t:"",min:5,ic:""});rotRedraw();const L=document.querySelectorAll(".rt-t");if(L.length)L[L.length-1].focus()},
+ rotStepDel:el=>{rotRead();UI.rotEd.steps.splice(+el.dataset.v,1);rotRedraw()},
+ rotSave:()=>{rotRead();const R=UI.rotEd;R.name=String(R.name||"").trim();R.steps=R.steps.map(s=>({t:String(s.t||"").trim(),min:Math.max(1,+s.min||5),ic:String(s.ic||"").trim()})).filter(s=>s.t);
+  if(!R.name){toast("Dê um nome para a rotina.");return}if(!R.steps.length){toast("Coloque pelo menos um passo.");return}
+  rotS().items[R.id]=R;UI.rotEd=null;commit();closeModal();toast("🔁 Rotina salva.");try{trackOnce("rotinas:criou")}catch(e){}},
+ rotDel:el=>{openModal("Apagar esta rotina?",`<div class="stack"><p class="small" style="margin:0">Os dias em que você já fez continuam contando.</p><button class="btn danger block" data-act="rotDelYes" data-v="${el.dataset.v}">Apagar</button><button class="btn ghost block" data-act="closeModal">Cancelar</button></div>`)},
+ rotDelYes:el=>{delete rotS().items[el.dataset.v];commit();closeModal();toast("Rotina apagada.")},
+ rotOpen:el=>{A.agRot()},
+});
+
+/* ---------- Modo Passo a Passo (pensado para TDAH, com ou sem diagnóstico) ----------
+   Mostra só o passo de agora, com um anel de tempo que esvazia. Pode bloquear os apps escolhidos no Bloqueio de foco
+   até terminar (só no app do iPhone), sempre com saída de emergência. No iPhone, o tempo aparece na Ilha Dinâmica e
+   na tela de bloqueio (Live Activity) quando o app instalado já tem esse recurso.
+   Estado guardado neste aparelho (prumo_pap) para continuar se o app fechar. */
+const PAP={s:null,tick:null,wake:null};
+const papLA=()=>{try{const W=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PrumoWidget;return W&&typeof W.startActivity==="function"?W:null}catch(e){return null}};
+const papSave=()=>{try{PAP.s?localStorage.setItem("prumo_pap",JSON.stringify(PAP.s)):localStorage.removeItem("prumo_pap")}catch(e){}};
+const papFmt=ms=>{const s=Math.max(0,Math.round(ms/1000));const m=Math.floor(s/60),ss=s%60;return m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}:${String(ss).padStart(2,"0")}`:`${m}:${String(ss).padStart(2,"0")}`};
+function papStepsFor(kind,ref){
+ if(kind==="rot"){const r=rotS().items[ref];if(!r)return null;return {title:r.name,ic:r.emoji||"🔁",steps:(r.steps||[]).map(s=>({t:s.t,min:Math.max(1,+s.min||5),ic:s.ic||""}))}}
+ const t=S.tasks.items[ref];if(!t)return null;const dur=durOf(t);const subs=(t.subs||[]).filter(s=>s&&s.t&&!s.done);
+ if(subs.length){const each=Math.max(2,Math.round(dur/subs.length));return {title:t.title,ic:tlIcon(t.title,true),steps:subs.map(s=>({t:s.t,min:Math.max(1,+s.min||each),ic:"",sub:s.t}))}}
+ return {title:t.title,ic:tlIcon(t.title,true),steps:[{t:t.title,min:dur,ic:tlIcon(t.title,true)}]}}
+/* tela de preparar */
+A.papStart=async el=>{if(TEAM){toast("O modo Passo a Passo funciona no seu espaço pessoal.");return}
+ if(PAP.s){papOpen();return}
+ const kind=el.dataset.rot?"rot":"task",ref=el.dataset.rot||el.dataset.task;const P=papStepsFor(kind,ref);if(!P||!P.steps.length){toast("Não achei os passos.");return}
+ UI.papPrep={kind,ref,...P};
+ let blk=null;try{if(typeof BLOCK==="function"&&BLOCK())blk=await blkState()}catch(e){}
+ const canBlock=blk&&blk.authorized&&blk.count>0;const pref=S.profile.papPrefs||{};
+ const total=P.steps.reduce((s,x)=>s+x.min,0);
+ openModal("Modo Passo a Passo",`<div class="stack">
+ <div class="row" style="gap:10px;align-items:center"><span style="font-size:34px">${P.ic}</span><div class="stack-s" style="gap:1px"><b>${esc(P.title)}</b><span class="tiny muted">${P.steps.length} ${P.steps.length>1?"passos":"passo"} · ${durFmt(total)}</span></div></div>
+ <div class="card flat stack-s" style="gap:4px;max-height:220px;overflow:auto">${P.steps.map((s,i)=>`<div class="row between small" style="gap:8px"><span>${i+1}. ${s.ic?s.ic+" ":""}${esc(s.t)}</span><span class="tiny muted num">${durFmt(s.min)}</span></div>`).join("")}</div>
+ ${kind==="task"&&P.steps.length===1&&typeof iaOn==="function"?`<button class="btn ghost sm" data-act="iaSteps" data-v="${ref}" style="align-self:flex-start">🧠 Quebrar em passos menores${iaOn()?"":" (precisa da IA ligada)"}</button>`:""}
+ ${kind==="task"&&P.steps.length===1?`<span class="tiny muted">Dica: tarefas grandes ficam mais fáceis em passos. Abra a tarefa e use as subtarefas, que viram passos aqui.</span>`:""}
+ <div class="stack-s" style="gap:10px;border-top:1px solid var(--line);padding-top:10px">
+  ${canBlock?pSw("papBlk","🔒 Bloquear meus apps até eu terminar",`Os ${blk.count} ${blk.count>1?"itens escolhidos":"item escolhido"} no Bloqueio de foco ficam travados até o último passo. Sempre dá para parar se precisar.`,pref.block!==false)
+   :(typeof BLOCK==="function"&&BLOCK())?`<button class="btn ghost sm" data-act="blockMenu" style="align-self:flex-start">🔒 Escolher apps para bloquear durante a atividade</button>`
+   :`<span class="tiny muted">No app do iPhone, dá para bloquear Instagram, TikTok e outros apps enquanto você faz a atividade.</span>`}
+  ${pSw("papSom","🔔 Avisar quando o tempo do passo acabar","Um som e uma vibração. Ninguém fica bravo se passar do tempo.",pref.sound!==false)}
+ </div>
+ <button class="btn block" data-act="papGo">▶️ Começar</button>
+ <span class="tiny muted" style="line-height:1.5">Feito pensando em quem tem TDAH, com ou sem diagnóstico: uma coisa de cada vez, tempo visível e nada de culpa.</span></div>`)};
+A.papGo=async()=>{const P=UI.papPrep;if(!P)return;const blkOn=!!(document.getElementById("papBlk")||{}).checked,som=!!(document.getElementById("papSom")||{}).checked;
+ S.profile.papPrefs={block:blkOn,sound:som};saveApp();closeModal();
+ const now=Date.now();PAP.s={kind:P.kind,ref:P.ref,title:P.title,ic:P.ic,steps:P.steps,i:0,stepStart:now,paused:0,pausedAt:0,extra:0,started:now,block:false,sound:som,warned:false,doneSteps:[]};
+ if(blkOn){try{const W=BLOCK();const left=P.steps.reduce((s,x)=>s+x.min,0);await W.agora({min:Math.max(15,Math.min(720,left*2+15))});PAP.s.block=true}catch(e){toast("Não deu para bloquear os apps agora. Seguimos sem bloqueio.")}}
+ papSave();papOpen();papLive("start");try{trackOnce("pap:comecou");if(P.kind==="rot")trackOnce("pap:rotina")}catch(e){}};
+/* contas do passo */
+function papCalc(){const s=PAP.s;const st=s.steps[s.i];const plan=st.min*6e4+s.extra;const now=s.pausedAt||Date.now();const el=now-s.stepStart-s.paused;return {st,plan,el,rem:plan-el,over:el>plan}}
+/* tela cheia */
+function papOpen(){if(!PAP.s)return;let ov=document.getElementById("papOv");if(!ov){ov=document.createElement("div");ov.id="papOv";document.body.appendChild(ov)}
+ ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Modo Passo a Passo");
+ ov.style.cssText="position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 18px);overflow:auto";
+ papDraw();clearInterval(PAP.tick);PAP.tick=setInterval(papTickUI,500);
+ (async()=>{try{if(navigator.wakeLock&&!PAP.wake)PAP.wake=await navigator.wakeLock.request("screen")}catch(e){}})()}
+function papClose(){clearInterval(PAP.tick);PAP.tick=null;const ov=document.getElementById("papOv");if(ov)ov.remove();try{if(PAP.wake){PAP.wake.release();PAP.wake=null}}catch(e){}}
+const PAP_R=96,PAP_C=2*Math.PI*PAP_R;
+function papDraw(){const s=PAP.s,ov=document.getElementById("papOv");if(!s||!ov)return;const c=papCalc();const n=s.steps.length;
+ ov.innerHTML=`<div class="row between" style="width:100%;max-width:520px;gap:10px"><span class="small" style="opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.ic} ${esc(s.title)}</span><button class="btn ghost sm" data-act="papMin" aria-label="Minimizar">Minimizar</button></div>
+ <div class="row" style="gap:5px;margin:12px 0 4px;flex-wrap:wrap;justify-content:center">${s.steps.map((x,i)=>`<span style="width:${i===s.i?22:8}px;height:8px;border-radius:8px;background:${i<s.i?"var(--good)":i===s.i?"var(--pig-deep)":"var(--line)"};transition:width .3s"></span>`).join("")}</div>
+ <span class="tiny muted">Passo ${s.i+1} de ${n}</span>
+ <div style="flex:1;min-height:16px"></div>
+ ${c.st.ic?`<div style="font-size:52px;line-height:1">${c.st.ic}</div>`:""}
+ <h1 style="text-align:center;font-size:clamp(24px,7vw,34px);line-height:1.15;margin:10px 0 18px;max-width:520px">${esc(c.st.t)}</h1>
+ <div style="position:relative;width:230px;height:230px"><svg viewBox="0 0 220 220" width="230" height="230" style="transform:rotate(-90deg)"><circle cx="110" cy="110" r="${PAP_R}" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="papRing" cx="110" cy="110" r="${PAP_R}" fill="none" stroke="var(--pig-deep)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${PAP_C}" stroke-dashoffset="0" style="transition:stroke-dashoffset .5s linear,stroke .3s"/></svg>
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><b id="papT" class="num" style="font-size:44px;letter-spacing:-.02em">0:00</b><span id="papSub" class="tiny muted">restantes</span></div></div>
+ <p id="papMsg" class="small" style="min-height:22px;text-align:center;margin:12px 0 4px"></p>
+ <div style="flex:1;min-height:12px"></div>
+ <div class="stack" style="width:100%;max-width:420px;gap:10px">
+  <button class="btn block" data-act="papDone" style="min-height:58px;font-size:18px">✅ ${s.i===n-1?"Terminei!":"Concluí este passo"}</button>
+  <div class="grid3" style="gap:8px"><button class="btn ghost" data-act="papMore">+5 min</button><button class="btn ghost" data-act="papPause" id="papPB">${s.pausedAt?"▶ Continuar":"⏸ Pausar"}</button><button class="btn ghost" data-act="papSkip">Pular</button></div>
+  ${s.block?`<span class="tiny muted" style="text-align:center">🔒 Seus apps estão bloqueados até você terminar.</span>`:""}
+  <button class="btn ghost sm" data-act="papStop" style="align-self:center;border:0;background:none;color:var(--muted)">Preciso parar agora</button></div>`;
+ papTickUI()}
+function papTickUI(){const s=PAP.s;if(!s)return;const c=papCalc();const t=document.getElementById("papT"),sub=document.getElementById("papSub"),ring=document.getElementById("papRing"),msg=document.getElementById("papMsg");if(!t)return;
+ if(c.over){t.textContent="+"+papFmt(-c.rem);sub.textContent="passou do tempo";ring.style.strokeDashoffset="0";ring.style.stroke="var(--warn)";msg.textContent="Tudo bem. Terminou? Toque em Concluí, ou ganhe mais 5 minutos.";
+  if(!s.warned){s.warned=true;papSave();if(s.sound){try{oinc()}catch(e){}}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
+ else{t.textContent=papFmt(c.rem);sub.textContent=s.pausedAt?"pausado":"restantes";ring.style.stroke="var(--pig-deep)";ring.style.strokeDashoffset=String(PAP_C*(1-Math.max(0,c.rem)/c.plan));msg.textContent=s.pausedAt?"Pausado. Respire e volte quando der.":c.rem<60000?"Quase lá!":""}}
+function papLive(op){const W=papLA();if(!W||!PAP.s)return;const s=PAP.s;const c=papCalc();const data={title:s.title,step:c.st.t,idx:s.i+1,total:s.steps.length,endsAt:Date.now()+Math.max(0,c.rem),paused:!!s.pausedAt,remain:Math.max(0,Math.round(c.rem/1000))};
+ try{(op==="start"?W.startActivity(data):op==="end"?W.endActivity({}):W.updateActivity(data)).catch(()=>{})}catch(e){}}
+function papNext(skipped){const s=PAP.s;const c=papCalc();s.doneSteps.push({i:s.i,ms:c.el,skip:!!skipped});
+ if(s.i>=s.steps.length-1){papFinish(true);return}
+ s.i++;s.stepStart=Date.now();s.paused=0;s.pausedAt=0;s.extra=0;s.warned=false;papSave();papDraw();papLive("update");try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+async function papEndBlock(){const s=PAP.s;if(s&&s.block){try{await BLOCK().parar()}catch(e){}try{blkSync()}catch(e){}}}
+async function papFinish(all){const s=PAP.s;if(!s)return;await papEndBlock();papLive("end");
+ const mins=Math.max(1,Math.round((Date.now()-s.started)/6e4));const doneN=s.doneSteps.filter(x=>!x.skip).length;
+ // marca o que foi feito
+ try{if(s.kind==="task"){const t=S.tasks.items[s.ref];if(t){const did=new Set(s.doneSteps.filter(x=>!x.skip).map(x=>s.steps[x.i].sub).filter(Boolean));if(did.size&&t.subs)t.subs.forEach(x=>{if(did.has(x.t))x.done=true});saveApp()}}
+  if(s.kind==="rot"&&all){const L=rotS().log;const d=today();L[d]=L[d]||{};L[d][s.ref]=1;markActive();saveApp()}}catch(e){}
+ const ref=s.ref,kind=s.kind;PAP.s=null;papSave();
+ const ov=document.getElementById("papOv");clearInterval(PAP.tick);
+ if(ov){ov.innerHTML=`<div style="flex:1"></div><div style="font-size:64px">${all?"🎉":"🌱"}</div><h1 style="text-align:center;margin:10px 0 6px">${all?"Você terminou!":"Tudo bem parar."}</h1>
+  <p class="small muted" style="text-align:center;max-width:360px;line-height:1.5">${all?`${doneN} ${doneN===1?"passo feito":"passos feitos"} em ${durFmt(mins)}. Um passo de cada vez, e foi.`:`Você fez ${doneN} de ${s.steps.length} ${s.steps.length>1?"passos":"passo"}. O que já foi feito ficou marcado. Dá para continuar depois.`}</p>
+  ${s.block?`<p class="tiny muted" style="text-align:center">🔓 Seus apps foram liberados.</p>`:""}<div style="flex:1"></div>
+  <button class="btn block" data-act="papClose" style="max-width:420px">${all&&kind==="task"?"Concluir a tarefa":"Fechar"}</button>`;UI.papEnd={kind,ref,all}}
+ if(all){try{oinc()}catch(e){}try{trackOnce("pap:terminou")}catch(e){}}}
+Object.assign(A,{
+ papDone:()=>{if(PAP.s)papNext(false)},
+ papSkip:()=>{if(PAP.s)papNext(true)},
+ papMore:()=>{const s=PAP.s;if(!s)return;const c=papCalc();if(c.over){s.extra+=(-c.rem)+5*6e4}else s.extra+=5*6e4;s.warned=false;papSave();papTickUI();papLive("update");toast("+5 minutos. Sem pressa.")},
+ papPause:()=>{const s=PAP.s;if(!s)return;if(s.pausedAt){s.paused+=Date.now()-s.pausedAt;s.pausedAt=0}else s.pausedAt=Date.now();papSave();const b=document.getElementById("papPB");if(b)b.textContent=s.pausedAt?"▶ Continuar":"⏸ Pausar";papTickUI();papLive("update")},
+ papStop:()=>{const s=PAP.s;const ov=document.getElementById("papOv");if(!s||!ov)return;
+  ov.innerHTML=`<div style="flex:1"></div><div style="font-size:52px">🫶</div><h1 style="text-align:center;margin:8px 0">Quer parar agora?</h1><p class="small muted" style="text-align:center;max-width:360px;line-height:1.5">Sem problema. Às vezes a vida chama. O que você já fez fica marcado${s.block?" e os apps são liberados na hora":""}.</p><div style="flex:1"></div>
+  <div class="stack" style="width:100%;max-width:420px;gap:10px"><button class="btn block" data-act="papResume">Continuar a atividade</button><button class="btn ghost block" data-act="papStopYes">Parar agora</button></div>`},
+ papResume:()=>papDraw(),
+ papStopYes:()=>papFinish(false),
+ papMin:()=>{papClose();render();toast("O Modo Passo a Passo continua contando. Toque na barra rosa para voltar.")},
+ papBack:()=>papOpen(),
+ papClose:()=>{const e=UI.papEnd;UI.papEnd=null;papClose();if(e&&e.all&&e.kind==="task"&&S.tasks.items[e.ref]&&S.tasks.items[e.ref].status!=="done")moveTask(e.ref,"done");render()},
+});
+/* barra para voltar quando minimizado */
+try{const st=document.createElement("style");st.textContent="body.pap-bar .fab{bottom:calc(136px + env(safe-area-inset-bottom,0px))}";document.head.appendChild(st)}catch(e){}
+{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{let bar=document.getElementById("papBar");if(PAP.s&&!document.getElementById("papOv")){if(!bar){bar=document.createElement("button");bar.id="papBar";bar.dataset.act="papBack";document.body.appendChild(bar)}
+  const c=papCalc();bar.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:14;border:0;border-radius:16px;background:var(--pig-deep);color:#fff;padding:12px 16px;font-weight:800;display:flex;justify-content:space-between;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer";
+  bar.innerHTML=`<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">▶ ${esc(c.st.t)}</span><span class="num">${c.over?"+"+papFmt(-c.rem):papFmt(c.rem)}</span>`}else if(bar)bar.remove();document.body.classList.toggle("pap-bar",!!document.getElementById("papBar"))}catch(e){}return r}}
+setInterval(()=>{try{if(PAP.s&&!document.getElementById("papOv")){const bar=document.getElementById("papBar");if(bar){const c=papCalc();const sp=bar.lastElementChild;if(sp)sp.textContent=c.over?"+"+papFmt(-c.rem):papFmt(c.rem)}}}catch(e){}},1000);
+/* volta para a atividade se o app fechou no meio */
+try{const raw=localStorage.getItem("prumo_pap");if(raw){const s=JSON.parse(raw);if(s&&s.steps&&s.steps.length&&Date.now()-s.started<12*3600e3){PAP.s=s;setTimeout(()=>{try{if(PAP.s)papOpen()}catch(e){}},1500)}else localStorage.removeItem("prumo_pap")}}catch(e){}
+/* no Perfil: explica o modo e leva às rotinas */
+/* põe um cartão logo depois do cartão do perfil (o primeiro cartão da tela), sem mexer no resto */
+function profAfterCard(h,card){const i=h.indexOf('<div class="card');if(i<0)return card+h;let d=0,re=/<div\b|<\/div>/g;re.lastIndex=i;let m;while((m=re.exec(h))){d+=m[0]==="</div>"?-1:1;if(d===0){const e=m.index+6;return h.slice(0,e)+card+h.slice(e)}}return h+card}
+{const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);if(TEAM)return h;const card=`<button class="card row" data-act="papInfo" style="gap:12px;align-items:center;text-align:left;width:100%"><span style="font-size:28px">🧩</span><span class="grow stack-s" style="gap:2px"><b class="small">Modo Passo a Passo</b><span class="tiny muted">Uma coisa de cada vez, com tempo visível. Pensado para TDAH.</span></span><span class="tiny" style="color:var(--pig-deep);font-weight:800">Ver</span></button>`;
+ return profAfterCard(h,card)}}
+A.papInfo=()=>{const open=taskList().filter(t=>t.status!=="done").sort((a,b)=>(a.date||"9").localeCompare(b.date||"9")).slice(0,6);
+ openModal("Modo Passo a Passo",`<div class="stack"><p class="small" style="margin:0;line-height:1.55">Para quem se perde no meio das coisas, esquece o que estava fazendo ou trava antes de começar. Feito pensando em quem tem TDAH, com ou sem diagnóstico.</p>
+ <div class="card flat stack-s small" style="gap:6px;line-height:1.5"><span>🎯 Mostra só o passo de agora</span><span>⏱️ Um anel de tempo que esvazia, para sentir o tempo passando</span><span>🔒 No iPhone, bloqueia seus apps até você terminar</span><span>📱 O tempo aparece na tela de bloqueio e na Ilha Dinâmica</span><span>🫶 Sempre dá para pausar, ganhar mais tempo ou parar</span></div>
+ <b class="small">Começar por uma tarefa</b>${open.length?open.map(t=>`<button class="btn ghost block" data-act="papStart" data-task="${t.id}" style="justify-content:flex-start;text-align:left">▶ ${esc(t.title)} <span class="tiny muted" style="margin-left:auto">${durFmt(durOf(t))}</span></button>`).join(""):`<span class="tiny muted">Você não tem tarefas abertas.</span>`}
+ <button class="btn block" data-act="papRot">🔁 Ver minhas rotinas</button></div>`)};
+A.papRot=()=>{closeModal();A.agRot()};
+
+/* ---------- Despejo mental + quebrar tarefa em passos (IA) ----------
+   Despejo mental: a pessoa escreve tudo o que está na cabeça, do jeito que vier, e o Prumo transforma em tarefas
+   (com passos, duração e dia quando ela disser). Mostra a prévia antes de criar; nada é criado sem confirmar.
+   Sem a IA ligada, cada linha do texto vira uma tarefa (funciona igual, só mais simples).
+   Quebrar em passos: transforma uma tarefa grande em passos pequenos, que viram subtarefas e passos no modo Passo a Passo. */
+const IA={on:null,busy:false};
+async function iaCheck(){try{const r=await fetch(`${CFG.supabaseUrl}/functions/v1/planejar?status=1`,{signal:AbortSignal.timeout(6000)});const j=await r.json();IA.on=!!j.on}catch(e){IA.on=false}return IA.on}
+function iaOn(){if(IA.on===null){IA.on=false;iaCheck().then(v=>{if(v)try{render()}catch(e){}})}return IA.on}
+setTimeout(()=>{try{iaOn()}catch(e){}},2500);
+const iaErr=e=>e==="limite"?"Você usou a IA bastante hoje. Amanhã libera de novo.":e==="login"?"Entre na sua conta para usar a IA.":"A IA não respondeu agora. Tente de novo em instantes.";
+async function iaCall(body){if(!SESSION)return {error:"login"};try{const {data,error}=await sb.functions.invoke("planejar",{body});if(error){let code="ia";try{const j=await error.context.json();code=j.error||code}catch(_){}return {error:code}}return data||{error:"ia"}}catch(e){return {error:"ia"}}}
+const iaHM=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+
+/* sem IA: cada linha (ou item separado por ; ou •) vira uma tarefa */
+function iaLocalSplit(txt){return String(txt||"").split(/\n|;|•|(?:^|\s)-\s/).map(s=>s.replace(/^[\s\d.)*-]+/,"").trim()).filter(s=>s.length>1).slice(0,15)
+ .map(t=>({title:t.charAt(0).toUpperCase()+t.slice(1,80),date:null,time:"",dur:durGuess(t),prio:"media",subs:[]}))}
+
+/* ---- despejo mental ---- */
+A.iaDump=()=>{if(TEAM){toast("O despejo mental funciona no seu espaço pessoal.");return}
+ const on=iaOn();
+ openModal("🧠 Despejo mental",`<div class="stack">
+ <p class="small muted" style="margin:0">Escreva tudo o que está na sua cabeça, do jeito que vier, sem organizar. ${on?"O Prumo separa em tarefas, sugere passos e quanto tempo cada uma leva.":"Cada linha vira uma tarefa."} Você confere antes de salvar.</p>
+ <textarea id="ia_txt" rows="8" maxlength="4000" placeholder="ex.: preciso pagar a luz até sexta, marcar dentista, comprar presente da Ana pro sábado, responder o e-mail do banco, arrumar o armário que tá um caos…" style="width:100%;resize:vertical">${esc(UI.iaDraft||"")}</textarea>
+ ${on?"":`<span class="tiny muted">A organização com IA ainda não está ligada neste momento. Por enquanto, uma tarefa por linha.</span>`}
+ <button class="btn" data-act="iaDumpGo">${on?"Organizar para mim":"Separar em tarefas"}</button></div>`)};
+A.iaDumpGo=async()=>{const el=document.getElementById("ia_txt");const txt=(el&&el.value||"").trim();UI.iaDraft=txt;
+ if(txt.length<3){toast("Escreva um pouco do que está na sua cabeça.");return}if(IA.busy)return;
+ let list=null;
+ if(iaOn()){IA.busy=true;const b=document.querySelector('[data-act="iaDumpGo"]');if(b){b.disabled=true;b.textContent="Organizando…"}
+  const r=await iaCall({modo:"despejo",texto:txt,hoje:today(),agora:iaHM()});IA.busy=false;
+  if(r.error||!Array.isArray(r.tarefas)){toast(iaErr(r.error));if(b){b.disabled=false;b.textContent="Organizar para mim"}if(r.error!=="limite")return;list=iaLocalSplit(txt)}else list=r.tarefas}
+ else list=iaLocalSplit(txt);
+ if(!list.length){toast("Não encontrei tarefas no texto.");return}
+ UI.iaList=list.map(t=>({...t,on:true}));iaPreview()};
+function iaPreview(){const L=UI.iaList||[];const tot=L.filter(t=>t.on).reduce((s,t)=>s+(+t.dur||0),0);
+ const dl=d=>{if(!d)return "sem dia";if(d===today())return "hoje";try{return new Date(d+"T12:00").toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"})}catch(e){return d}};
+ openModal("Confira suas tarefas",`<div class="stack">
+ <span class="small muted">Desmarque o que não quiser. Dá para editar tudo depois.</span>
+ <div class="stack-s" style="gap:6px;max-height:52vh;overflow:auto">${L.map((t,i)=>`<label class="card flat row" style="gap:10px;align-items:flex-start;padding:10px;cursor:pointer;${t.on?"":"opacity:.5"}">
+  <input type="checkbox" data-act="iaTog" data-v="${i}" ${t.on?"checked":""} style="width:20px;height:20px;margin-top:2px;flex:none">
+  <div class="stack-s" style="gap:2px;min-width:0"><b class="small">${tlIcon(t.title,true)} ${esc(t.title)}</b>
+  <span class="tiny muted">${dl(t.date)}${t.time?" · "+t.time:""} · ⏱ ${durFmt(+t.dur||30)}${t.prio==="alta"?" · 🔥 importante":""}</span>
+  ${(t.subs||[]).length?`<span class="tiny muted">${t.subs.map(s=>"• "+esc(s)).join("<br>")}</span>`:""}</div></label>`).join("")}</div>
+ <span class="tiny muted">Total: ${durFmt(tot)}</span>
+ <div class="row" style="gap:8px"><button class="btn ghost" data-act="iaDump">Voltar</button><button class="btn" data-act="iaCreate" style="flex:1">Criar ${L.filter(t=>t.on).length} tarefa${L.filter(t=>t.on).length===1?"":"s"}</button></div></div>`)}
+A.iaTog=el=>{const i=+el.dataset.v;const L=UI.iaList||[];if(!L[i])return;L[i].on=!L[i].on;iaPreview()};
+A.iaCreate=()=>{const L=(UI.iaList||[]).filter(t=>t.on);if(!L.length){toast("Marque pelo menos uma.");return}
+ if(!S.tasks||!S.tasks.items)S.tasks={...(S.tasks||{}),items:{}};
+ L.forEach(t=>{const id=rid();S.tasks.items[id]={id,title:String(t.title).slice(0,120),kind:"pessoal",prio:["alta","media","baixa"].includes(t.prio)?t.prio:"media",date:t.date||null,time:t.time||"",remind:0,cal:true,place:"",value:null,notes:"",
+  subs:(t.subs||[]).map(s=>({t:String(s).slice(0,80),done:false})),help:[],repeat:"",who:"",by:ME.uid,status:"todo",created:Date.now(),doneAt:null,resched:0,reschedLog:[],dur:+t.dur||null}});
+ UI.iaDraft="";UI.iaList=null;commit();try{trackOnce("ia:despejo")}catch(e){}closeModal();
+ toast(`${L.length} tarefa${L.length===1?"":"s"} criada${L.length===1?"":"s"} ✨`);UI.tab="agenda";UI.agendaSub="tasks";UI.agNotes=false;UI.agRot=false;try{render()}catch(e){}};
+
+/* ---- quebrar em passos ---- */
+A.iaSteps=async el=>{const id=el.dataset.v;const t=S.tasks&&S.tasks.items[id];if(!t)return;
+ if(!iaOn()){toast("A IA ainda não está ligada. Abra a tarefa e escreva os passos nas subtarefas.");return}
+ if(IA.busy)return;IA.busy=true;el.disabled=true;const old=el.textContent;el.textContent="🧠 Pensando nos passos…";
+ const r=await iaCall({modo:"passos",titulo:t.title,notas:t.notes||""});IA.busy=false;
+ if(r.error||!Array.isArray(r.passos)||!r.passos.length){toast(iaErr(r.error));el.disabled=false;el.textContent=old;return}
+ const keep=(t.subs||[]).filter(s=>s&&s.done);t.subs=[...keep,...r.passos.map(p=>({t:p.t,done:false,min:p.min}))];
+ t.dur=r.passos.reduce((s,p)=>s+p.min,0)||t.dur;commit();try{trackOnce("ia:passos")}catch(e){}
+ closeModal();PAP.s?null:A.papStart({dataset:{task:id}})};
+
+/* botão do despejo junto das formas de ver as tarefas (não muda nenhuma delas) */
+{const _pb=prioBar;prioBar=function(){const h=_pb.apply(this,arguments);if(TEAM)return h;return h.replace('data-act="prioPick">','data-act="prioPick" style="flex:none">').replace(/(<div class="chips")/,'<button class="btn ghost sm" data-act="iaDump" style="flex:none">🧠 Despejo mental</button>$1')}}
+
+/* ---------- Mural de sugestões ----------
+   Qualquer pessoa sugere uma ideia e vota nas dos outros. Ninguém vê quem escreveu (nem o admin, que só vê o texto e os votos).
+   Ideias novas aparecem para todos depois que o admin aprova; antes disso, só quem escreveu vê ("em análise"). */
+const SUG={itens:null,admin:false,busy:false};
+const SUG_ST={nova:["Em análise","#8A7A82"],aberta:["Votação aberta","var(--pig-deep)"],planejada:["Vamos fazer","#2E7D5B"],feita:["Já está no Prumo ✅","#2E7D5B"],recusada:["Não vamos fazer","#8A7A82"]};
+async function sugCall(body){if(!SESSION)return {error:"login"};try{const {data,error}=await sb.functions.invoke("sugestoes",{body});if(error){let code="erro";try{const j=await error.context.json();code=j.error||code}catch(_){}return {error:code}}return data||{error:"erro"}}catch(e){return {error:"erro"}}}
+async function sugLoad(){const r=await sugCall({acao:"lista"});if(r.error){SUG.itens=[];return}SUG.itens=r.itens||[];SUG.admin=!!r.admin}
+function sugHtml(){const L=SUG.itens;
+ if(L===null)return `<p class="small muted">Carregando…</p>`;
+ const row=s=>{const [n,c]=SUG_ST[s.st]||SUG_ST.aberta;const canVote=s.st==="aberta"||s.st==="planejada";
+  return `<div class="card flat row" style="gap:10px;align-items:flex-start;padding:12px">
+  <button class="btn ${s.eu?"":"ghost"} sm" ${canVote?`data-act="sugVote" data-v="${s.id}"`:"disabled"} style="flex:none;min-width:52px;flex-direction:column;gap:0;padding:6px 8px;line-height:1.1"><span>▲</span><b class="num">${s.v}</b></button>
+  <div class="stack-s grow" style="gap:4px;min-width:0"><span class="small" style="word-break:break-word">${esc(s.t)}</span>
+  <span class="tiny" style="color:${c};font-weight:700">${n}${s.minha?' · <span class="muted" style="font-weight:600">sua ideia</span>':""}</span>
+  ${SUG.admin?`<div class="chips" style="margin:2px 0 0">${["aberta","planejada","feita","recusada"].map(st=>`<button class="chip ${s.st===st?"on":""}" data-act="sugSt" data-v="${s.id}" data-st="${st}">${SUG_ST[st][0]}</button>`).join("")}</div>`:""}
+  </div></div>`};
+ const vis=L.filter(s=>s.st!=="recusada"||SUG.admin);
+ return `${vis.length?vis.map(row).join(""):`<p class="small muted">Ainda não tem ideias aqui. Seja a primeira pessoa!</p>`}`}
+A.sugOpen=async()=>{if(!SESSION){toast("Entre na sua conta para sugerir e votar.");return}
+ openModal("💡 Mural de sugestões",`<div class="stack">
+ <p class="small muted" style="margin:0">O que faria o Prumo te ajudar mais? Escreva sua ideia e vote nas que você também quer. As mais votadas sobem. Ninguém vê quem escreveu.</p>
+ <textarea id="sug_t" rows="3" maxlength="280" placeholder="ex.: queria poder dividir uma conta com amigos…" style="width:100%;resize:vertical"></textarea>
+ <button class="btn" data-act="sugSend">Enviar ideia</button>
+ <div id="sug_list" class="stack-s" style="gap:8px">${sugHtml()}</div></div>`);
+ await sugLoad();const el=document.getElementById("sug_list");if(el)el.innerHTML=sugHtml()};
+const sugRe=()=>{const el=document.getElementById("sug_list");if(el)el.innerHTML=sugHtml()};
+A.sugSend=async()=>{const el=document.getElementById("sug_t");const t=(el&&el.value||"").trim();if(t.length<8){toast("Conte um pouco mais da sua ideia.");return}if(SUG.busy)return;SUG.busy=true;
+ const r=await sugCall({acao:"nova",texto:t});SUG.busy=false;
+ if(r.error){toast(r.error==="limite"?"Você já mandou 3 ideias hoje. Amanhã tem mais!":"Não deu para enviar agora. Tente de novo.");return}
+ el.value="";toast(SUG.admin?"Ideia publicada.":"Obrigado! Sua ideia aparece para todos depois de uma olhadinha rápida.");try{trackOnce("sugestao")}catch(e){}await sugLoad();sugRe()};
+A.sugVote=async el=>{const id=el.dataset.v;const s=(SUG.itens||[]).find(x=>x.id===id);if(!s)return;
+ s.eu=!s.eu;s.v+=s.eu?1:-1;sugRe();const r=await sugCall({acao:"votar",id});if(r.error){s.eu=!s.eu;s.v+=s.eu?1:-1;sugRe();toast("Não deu para votar agora.");return}s.v=r.v;s.eu=r.eu;sugRe()};
+A.sugSt=async el=>{const id=el.dataset.v,st=el.dataset.st;const r=await sugCall({acao:"status",id,st});if(r.error){toast("Não deu para mudar.");return}await sugLoad();sugRe()};
+{const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);if(TEAM)return h;
+ const card=`<button class="card row" data-act="sugOpen" style="gap:12px;align-items:center;text-align:left;width:100%"><span style="font-size:28px">💡</span><span class="grow stack-s" style="gap:2px"><b class="small">Mural de sugestões</b><span class="tiny muted">Sugira ideias e vote no que o Prumo deve fazer depois.</span></span><span class="tiny" style="color:var(--pig-deep);font-weight:800">Abrir</span></button>`;
+ return profAfterCard(h,card)}}
 
 /* início */
 (function boot(){

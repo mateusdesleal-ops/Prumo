@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.96";
+const PRUMO_V="2.97";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11494,7 +11494,7 @@ AP_K.exercicio=x=>{const type=EXT[x.type]?x.type:"outro";const min=Math.max(1,Ma
 
 /* ---------- Notícias do dia (tela inicial) ----------
    Tecnologia, saúde e bem-estar, ciência e curiosidades. Sem política (o servidor filtra).
-   Só título, fonte e link: a matéria abre no site do veículo. Dá para esconder o card. */
+   Só título, fonte (com o logo pequeno do veículo) e link: a matéria abre no site do veículo. Dá para esconder o card. */
 const NTC={d:null,loading:false};
 const NTC_CAT={tec:["💻","Tecnologia"],saude:["🌿","Saúde"],ciencia:["🔭","Ciência"]};
 const ntcOff=()=>{try{return localStorage.getItem("prumo_news_off")==="1"}catch(e){return false}};
@@ -11503,8 +11503,12 @@ function ntcLoad(){if(NTC.loading)return;try{const c=JSON.parse(localStorage.get
 const ntcAgo=ts=>{if(!ts)return"";const m=Math.max(1,Math.round((Date.now()-ts)/60000));return m<60?`${m} min`:m<1440?`${Math.round(m/60)} h`:"ontem"};
 /* mistura os assuntos: um de cada vez, do mais novo para o mais velho */
 function ntcMix(list,n,cat){const L=(list||[]).filter(i=>!cat||i.cat===cat);if(cat)return L.slice(0,n);const by={};L.forEach(i=>(by[i.cat]=by[i.cat]||[]).push(i));const keys=Object.keys(NTC_CAT).filter(k=>by[k]);const out=[];let k=0;while(out.length<n&&keys.some(c=>by[c].length)){const c=keys[k++%keys.length];if(by[c].length)out.push(by[c].shift())}return out}
+/* logo do veículo (vem pela nossa função, com cache); se não carregar, fica o emoji do assunto */
+const ntcDom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return ""}};
+const ntcLogo=i=>{const em=(NTC_CAT[i.cat]||["📰"])[0],d=ntcDom(i.url);
+ return `<span style="width:34px;height:34px;flex:none;border-radius:10px;background:var(--card2,#fff);border:1px solid var(--line,rgba(0,0,0,.08));display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden">${d?`<img src="${CFG.supabaseUrl}/functions/v1/noticias?ico=${encodeURIComponent(d)}" alt="${esc(i.src)}" width="22" height="22" loading="lazy" style="width:22px;height:22px;object-fit:contain" onerror="this.replaceWith(document.createTextNode('${em}'))">`:em}</span>`};
 const ntcRow=i=>`<a href="${esc(i.url)}" target="_blank" rel="noopener" class="row" style="gap:12px;align-items:flex-start;text-decoration:none;color:inherit;padding:10px 0;border-top:1px solid var(--line,rgba(0,0,0,.06))">
- <span style="font-size:20px;line-height:1.2;flex:none">${(NTC_CAT[i.cat]||["📰"])[0]}</span>
+ ${ntcLogo(i)}
  <span class="stack-s" style="gap:3px;min-width:0"><b class="small" style="line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(i.t)}</b>
  <span class="tiny muted">${esc(i.src)}${i.ts?" · "+ntcAgo(i.ts):""}</span></span></a>`;
 function ntcCard(){if(ntcOff())return "";ntcLoad();const d=NTC.d;

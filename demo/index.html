@@ -8118,7 +8118,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.97";
+const PRUMO_V="2.98";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11527,6 +11527,14 @@ A.ntcHide=()=>{try{localStorage.setItem("prumo_news_off","1")}catch(e){}closeMod
 A.ntcShow=()=>{try{localStorage.removeItem("prumo_news_off")}catch(e){}toast("As notícias voltaram para a tela inicial.");UI.tab="home";render()};
 {const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);try{if(TEAM)return h;const c=ntcCard();return c?h.replace(/<\/div>\s*$/,c+"</div>"):h}catch(e){return h}}}
 {const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);if(!ntcOff())return h;return h.replace(/<\/div>\s*$/,`<button class="card row" data-act="ntcShow" style="gap:12px;align-items:center;text-align:left;width:100%"><span style="font-size:26px">📰</span><span class="grow stack-s" style="gap:2px"><b class="small">Notícias do dia</b><span class="tiny muted">Mostrar de novo na tela inicial.</span></span></button></div>`)}}
+
+/* funil do Plus também na tela cheia de planos (235) e no modo vitrine (244): antes só contava o modal antigo.
+   Continua só contagem por aparelho e por dia (trackOnce): ninguém é identificado. */
+{const _v=pwView;pwView=function(){try{PF("viu");PF("bloq:tela_de_planos");PF("viu_teste_acabou")}catch(e){}return _v.apply(this,arguments)}}
+{const _l=A.pwLook;A.pwLook=function(){PF("conhecer_sem_assinar");return _l.apply(this,arguments)}}
+{const _b=A.pwBack;if(_b)A.pwBack=function(){PF("voltou_sem_assinar");return _b.apply(this,arguments)}}
+{const _k=pwLock;pwLock=function(act){try{PF("vitrine_bloqueou")}catch(e){}return _k.apply(this,arguments)}}
+PF_NAMES.splice(4,0,["plus:conhecer_sem_assinar","Foram conhecer o app sem assinar (vitrine)"],["plus:vitrine_bloqueou","Tentaram salvar algo na vitrine"]);
 
 /* início */
 (function boot(){

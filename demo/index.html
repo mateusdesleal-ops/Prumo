@@ -8118,7 +8118,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.90";
+const PRUMO_V="2.91";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11405,6 +11405,30 @@ A.sugSt=async el=>{const id=el.dataset.v,st=el.dataset.st;const r=await sugCall(
 {const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);if(TEAM)return h;
  const card=`<button class="card row" data-act="sugOpen" style="gap:12px;align-items:center;text-align:left;width:100%"><span style="font-size:28px">💡</span><span class="grow stack-s" style="gap:2px"><b class="small">Mural de sugestões</b><span class="tiny muted">Sugira ideias e vote no que o Prumo deve fazer depois.</span></span><span class="tiny" style="color:var(--pig-deep);font-weight:800">Abrir</span></button>`;
  return profAfterCard(h,card)}}
+
+/* ---------- Setas nas fileiras de botões que rolam para o lado ----------
+   Toda fileira .chips que não cabe na largura ganha setas ‹ › nas pontas (útil no computador, onde não dá para arrastar
+   com o dedo). A seta só aparece do lado em que ainda tem mais coisa. Não muda nada nas fileiras que cabem inteiras. */
+try{const st=document.createElement("style");st.textContent=`
+.chips-wrap{position:relative}
+.chips-arr{position:absolute;top:0;bottom:2px;width:44px;border:0;padding:0;cursor:pointer;display:none;align-items:center;z-index:2;color:var(--ink,#2B1E24);font-size:22px;font-weight:800;line-height:1}
+.chips-arr span{width:30px;height:30px;border-radius:50%;background:var(--card,#fff);box-shadow:0 2px 8px rgba(43,30,36,.18);display:grid;place-items:center}
+.chips-arr.l{left:-2px;justify-content:flex-start;background:linear-gradient(90deg,var(--card,#fff) 45%,transparent)}
+.chips-arr.r{right:-2px;justify-content:flex-end;background:linear-gradient(270deg,var(--card,#fff) 45%,transparent)}
+.chips-arr.on{display:flex}`;document.head.appendChild(st)}catch(e){}
+function chipsArrows(){try{document.querySelectorAll(".chips").forEach(c=>{
+ const over=c.scrollWidth>c.clientWidth+4;let w=c.parentElement;const has=w&&w.classList.contains("chips-wrap");
+ if(!over&&!has)return;
+ if(!has){w=document.createElement("div");w.className="chips-wrap";const mb=getComputedStyle(c).marginBottom,mt=getComputedStyle(c).marginTop;w.style.margin=`${mt} 0 ${mb}`;c.style.marginTop="0";c.style.marginBottom="0";c.parentNode.insertBefore(w,c);w.appendChild(c);
+  ["l","r"].forEach(side=>{const b=document.createElement("button");b.type="button";b.className="chips-arr "+side;b.setAttribute("aria-label",side==="l"?"Ver anteriores":"Ver mais");b.innerHTML=`<span>${side==="l"?"‹":"›"}</span>`;
+   b.addEventListener("click",ev=>{ev.preventDefault();ev.stopPropagation();c.scrollBy({left:(side==="l"?-1:1)*Math.max(120,c.clientWidth*.7),behavior:"smooth"})});w.appendChild(b)});
+  c.addEventListener("scroll",()=>chipsArrUpd(c,w),{passive:true})}
+ chipsArrUpd(c,w)})}catch(e){}}
+function chipsArrUpd(c,w){const l=w.querySelector(".chips-arr.l"),r=w.querySelector(".chips-arr.r");if(!l||!r)return;const over=c.scrollWidth>c.clientWidth+4;
+ l.classList.toggle("on",over&&c.scrollLeft>4);r.classList.toggle("on",over&&c.scrollLeft+c.clientWidth<c.scrollWidth-4)}
+{let t=null;const run=()=>{clearTimeout(t);t=setTimeout(chipsArrows,120)};
+ try{new MutationObserver(muts=>{if(muts.some(m=>![...m.addedNodes].every(n=>n.nodeType===1&&n.classList&&n.classList.contains("chips-arr"))))run()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ window.addEventListener("resize",run);setTimeout(chipsArrows,800)}
 
 /* início */
 (function boot(){

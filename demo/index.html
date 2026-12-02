@@ -8118,7 +8118,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="2.99";
+const PRUMO_V="3.00";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11557,6 +11557,56 @@ AP_K.comida=x=>{const items=wfParse(x.texto);if(!items.length)return {skip:true}
   S.food.logs[id]={id,date:day,t:Date.now()+i,meal,n:f.n,por:f.por||"1 porção",kcal:f.kcal!=null?+f.kcal:null,nova:f.nova||"n",g:f.g||"",qty:Math.round(an/u.per*1000)/1000,un:u.k,an,amt:u.k==="p"&&an===1?"":unAmt(f,u,an),p:+f.p||0,c:+f.c||0,f:+f.f||0,fib:+f.fib||0};got.push(f.n.toLowerCase())});
  markActive(day);commit();try{trackOnce("wa:comida")}catch(e){}
  return {src:x.src,label:`${(MEALS.find(m=>m[0]===meal)||["","refeição"])[1].toLowerCase()}: ${got.slice(0,3).join(", ")}${got.length>3?"…":""}`,other:true}};
+
+/* ---------- alimento pelo código de barras ----------
+   Na busca de alimentos: "📷 Ler código de barras". Lê pela câmera (ao vivo) ou por foto; se a câmera não abrir, dá para digitar os números.
+   Leitor: BarcodeDetector do aparelho; se não tiver (iPhone), o mesmo leitor em WebAssembly (barcode-detector, carregado na hora).
+   Os dados vêm do Open Food Facts (aberto, ODbL) pela nossa função "alimento", e o produto vira um item de "Meus alimentos" com o código,
+   para a próxima vez achar na hora, mesmo sem internet. */
+const EAN={det:null,stream:null,timer:0,busy:false};
+async function eanDetector(){if(EAN.det)return EAN.det;const F=["ean_13","ean_8","upc_a","upc_e"];
+ try{if("BarcodeDetector" in window){const ok=await window.BarcodeDetector.getSupportedFormats();if(F.some(f=>ok.includes(f))){EAN.det=new window.BarcodeDetector({formats:F.filter(f=>ok.includes(f))});return EAN.det}}}catch(e){}
+ try{const m=await import("https://cdn.jsdelivr.net/npm/barcode-detector@3.2.0/dist/es/ponyfill.js/+esm");EAN.det=new m.BarcodeDetector({formats:F});return EAN.det}catch(e){console.warn("leitor",e);return null}}
+function eanOv(html){let o=document.getElementById("eanOv");if(!o){o=document.createElement("div");o.id="eanOv";o.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(20,14,17,.92);display:flex;align-items:center;justify-content:center;padding:16px";document.body.appendChild(o)}
+ o.innerHTML=`<div class="card" style="width:100%;max-width:420px;max-height:92vh;overflow:auto;margin:0">${html}</div>`;return o}
+function eanStop(){clearInterval(EAN.timer);EAN.timer=0;try{EAN.stream&&EAN.stream.getTracks().forEach(t=>t.stop())}catch(e){}EAN.stream=null}
+function eanClose(){eanStop();const o=document.getElementById("eanOv");if(o)o.remove()}
+A.eanClose=()=>eanClose();
+A.eanScan=async()=>{EAN.busy=false;
+ eanOv(`<div class="row between" style="align-items:center"><h3 style="margin:0">📷 Código de barras</h3><button class="iconbtn" data-act="eanClose" aria-label="Fechar">✕</button></div>
+ <div style="position:relative;margin:12px 0;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3"><video id="eanV" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>
+ <div style="position:absolute;left:10%;right:10%;top:42%;height:16%;border:3px solid #F28AA8;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.25)"></div>
+ <div id="eanMsg" class="tiny" style="position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff">Abrindo a câmera…</div></div>
+ <div class="row" style="gap:8px"><label class="btn line" style="flex:1;text-align:center;cursor:pointer">📸 Tirar foto<input id="eanF" type="file" accept="image/*" capture="environment" style="display:none"></label></div>
+ <div class="row" style="gap:8px;margin-top:10px"><input id="eanT" inputmode="numeric" placeholder="Ou digite os números" style="flex:1"><button class="btn" data-act="eanTyped">Buscar</button></div>
+ <p class="tiny muted" style="margin:10px 0 0">Dados de produtos: Open Food Facts (base aberta e colaborativa). Confira as calorias na embalagem.</p>`);
+ const f=document.getElementById("eanF");f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;eanMsg("Lendo a foto…");const d=await eanDetector();if(!d){eanMsg("Não consegui ler. Digite os números.");return}
+  try{const bmp=await createImageBitmap(file);const r=await d.detect(bmp);if(r&&r[0])eanFound(r[0].rawValue);else eanMsg("Não achei o código na foto. Tente mais perto e com luz.")}catch(e){eanMsg("Não consegui ler a foto. Digite os números.")}};
+ try{EAN.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false});const v=document.getElementById("eanV");if(!v){eanStop();return}v.srcObject=EAN.stream;await v.play().catch(()=>{});
+  eanMsg("Aponte para o código de barras");const d=await eanDetector();if(!d){eanMsg("Este aparelho não lê pela câmera. Use a foto ou digite.");return}
+  EAN.timer=setInterval(async()=>{if(EAN.busy||!v.videoWidth)return;EAN.busy=true;try{const r=await d.detect(v);if(r&&r[0]&&/^\d{8,14}$/.test(r[0].rawValue)){eanFound(r[0].rawValue);return}}catch(e){}EAN.busy=false},300)}
+ catch(e){eanMsg("Sem acesso à câmera. Use “Tirar foto” ou digite os números.")}};
+function eanMsg(t){const m=document.getElementById("eanMsg");if(m)m.textContent=t}
+A.eanTyped=()=>{const t=(document.getElementById("eanT")||{}).value||"";const c=t.replace(/\D/g,"");if(!/^\d{8,14}$/.test(c)){toast("O código tem de 8 a 14 números.");return}eanFound(c)};
+async function eanFound(code){eanStop();try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+ const mine=vals(S.food.custom||{}).find(c=>c.ean===code);if(mine){eanClose();eanAdd(mine);return}
+ eanOv(`<div class="stack" style="align-items:center;text-align:center;padding:18px 0"><div style="font-size:40px">🔎</div><b>Procurando o produto…</b><span class="tiny muted">${esc(code)}</span></div>`);
+ let r=null;try{const res=await fetch(`${CFG.supabaseUrl}/functions/v1/alimento?ean=${code}`,{signal:AbortSignal.timeout(15000)});r=await res.json()}catch(e){}
+ if(!r||!r.ok){UI.eanPend=code;
+  eanOv(`<div class="stack" style="text-align:center"><div style="font-size:40px">🤷</div><b>${r&&r.err==="fonte"?"Não consegui buscar agora.":"Ainda não conheço esse produto."}</b>
+  <span class="small muted">${r&&r.err==="fonte"?"Tente de novo em instantes.":"Cadastre uma vez em Meus alimentos (nome e calorias da embalagem). Da próxima vez, o código já acha ele."}</span>
+  <div class="row" style="gap:8px;justify-content:center"><button class="btn line" data-act="eanClose">Fechar</button>${r&&r.err==="fonte"?`<button class="btn" data-act="eanScan">Tentar de novo</button>`:`<button class="btn" data-act="eanCreate">Cadastrar</button>`}</div></div>`);return}
+ const g=r.porG>0&&r.porG<=1000?r.porG:100;const k=x=>x!=null?Math.round(x*g/100*10)/10:0;
+ const id=rid();const nm=(r.n+(r.marca&&!norm(r.n).includes(norm(r.marca))?" · "+r.marca:"")).slice(0,80);
+ S.food.custom[id]={id,n:nm,por:`1 porção (${Math.round(g)} g)`,kcal:r.kcal100!=null?Math.round(r.kcal100*g/100):null,nova:r.nova||"p",g:"",p:k(r.p100),c:k(r.c100),f:k(r.f100),fib:k(r.fib100),ean:code,src:"off"};
+ commit();try{trackOnce("ean:achou")}catch(e){}eanClose();eanAdd(S.food.custom[id])}
+function eanAdd(c){const f={...c,id:"c:"+c.id};try{trayAdd(f,1);if(typeof renderFoodBody==="function")renderFoodBody()}catch(e){}
+ toast(`${c.n}${c.kcal!=null&&showKcal()?` · ${c.kcal} kcal a porção`:""}. Ajuste a quantidade no prato.`)}
+A.eanCreate=()=>{eanClose();try{A.foodTab({dataset:{v:"meus"}})}catch(e){}setTimeout(()=>{const n=document.getElementById("cn");if(n)n.focus()},120);toast("Preencha com os dados da embalagem.")};
+/* ao salvar em Meus alimentos depois de um código não encontrado, guarda o código junto */
+{const _s=A.saveCustomFood;A.saveCustomFood=function(){const before=new Set(Object.keys(S.food.custom||{}));const r=_s.apply(this,arguments);try{if(UI.eanPend){const nid=Object.keys(S.food.custom).find(k=>!before.has(k));if(nid){S.food.custom[nid].ean=UI.eanPend;UI.eanPend=null;commit()}}}catch(e){}return r}}
+/* botão na busca */
+{const _r=renderFoodBody;renderFoodBody=function(){const r=_r.apply(this,arguments);try{if(UI.foodTab==="buscar"){const q=document.getElementById("fq");if(q&&!document.getElementById("eanBtn")){const b=document.createElement("button");b.id="eanBtn";b.className="btn line block";b.dataset.act="eanScan";b.textContent="📷 Ler código de barras";q.parentNode.insertBefore(b,q)}}}catch(e){}return r}}
 
 /* início */
 (function boot(){

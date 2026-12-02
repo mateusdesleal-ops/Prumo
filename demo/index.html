@@ -8118,7 +8118,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.05";
+const PRUMO_V="3.06";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11769,7 +11769,16 @@ ${Object.entries(TAB_COR).map(([k,c])=>`.tab[data-v="${k}"]{--tc:${c}}`).join(""
 .tab-tip{position:fixed;z-index:9998;transform:translate(-50%,-100%);background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:12px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}
 .tab-tip b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;margin-right:6px;color:#fff;font-family:var(--f-display)}
 </style>`);
+/* ícones em duas cores: contorno na cor da letra + preenchimento suave da mesma cor */
+const TAB_SVG={
+ home:'<path d="M3.5 10.6 12 3.8l8.5 6.8V19a1.6 1.6 0 0 1-1.6 1.6H5.1A1.6 1.6 0 0 1 3.5 19z" fill="currentColor" fill-opacity=".18"/><path d="M3.5 10.6 12 3.8l8.5 6.8V19a1.6 1.6 0 0 1-1.6 1.6H5.1A1.6 1.6 0 0 1 3.5 19z"/><path d="M9.5 20.6v-5.4h5v5.4"/>',
+ fin:'<rect x="2.8" y="6" width="18.4" height="12" rx="2.6" fill="currentColor" fill-opacity=".18"/><rect x="2.8" y="6" width="18.4" height="12" rx="2.6"/><circle cx="12" cy="12" r="2.7" fill="currentColor" fill-opacity=".35"/><path d="M6.3 9.6v4.8M17.7 9.6v4.8"/>',
+ study:'<path d="M4.5 5.2A2.2 2.2 0 0 1 6.7 3h12.8v15.6H6.7a2.2 2.2 0 0 0-2.2 2.2z" fill="currentColor" fill-opacity=".18"/><path d="M4.5 20.8V5.2A2.2 2.2 0 0 1 6.7 3h12.8v15.6H6.7a2.2 2.2 0 0 0-2.2 2.2 2.2 2.2 0 0 0 2.2 2.2h12.8"/><path d="M9 7.6h6.5"/>',
+ ex:'<path d="M12 20.3s-7.8-4.6-7.8-10.2A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.8 2.8c0 5.6-7.8 10.2-7.8 10.2z" fill="currentColor" fill-opacity=".18"/><path d="M12 20.3s-7.8-4.6-7.8-10.2A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.8 2.8c0 5.6-7.8 10.2-7.8 10.2z"/><path d="M6.8 12.3h2.6l1.4-2.4 2.2 4.4 1.4-2h2.8"/>',
+ agenda:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.6" fill="currentColor" fill-opacity=".18"/><rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 9.8h17M8 3v4M16 3v4"/><rect x="7.3" y="12.8" width="3.4" height="3.4" rx=".8" fill="currentColor" stroke="none"/>',
+ prayer:'<path d="M12 2.8c1.6 1.8 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.7-2.4 2.3-4.2z" fill="currentColor" fill-opacity=".45"/><rect x="8.4" y="10.6" width="7.2" height="9.2" rx="1.6" fill="currentColor" fill-opacity=".18"/><rect x="8.4" y="10.6" width="7.2" height="9.2" rx="1.6"/><path d="M12 9.3v1.3M5.8 20.8h12.4"/>'};
 function tabDecor(){document.querySelectorAll('.tab[data-act="tab"]').forEach(t=>{if(t.dataset.dec)return;t.dataset.dec=1;const svg=t.querySelector("svg");
+ if(svg&&TAB_SVG[t.dataset.v]){svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.8");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.innerHTML=TAB_SVG[t.dataset.v]}
  if(svg&&!svg.parentNode.classList.contains("tab-ic")){const w=document.createElement("span");w.className="tab-ic";svg.parentNode.insertBefore(w,svg);w.appendChild(svg)}
  const L=TAB_PRUMO[t.dataset.v];if(L){const p=PRUMO.find(x=>x.k===L);if(p)t.title=`${L} · ${p.n}`}
  let tm=0,long=false;

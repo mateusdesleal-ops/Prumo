@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.07";
+const PRUMO_V="3.08";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11789,6 +11789,22 @@ function tabTip(t){const L=TAB_PRUMO[t.dataset.v];tabTipHide();const r=t.getBoun
  d.style.left=Math.min(innerWidth-90,Math.max(90,r.left+r.width/2))+"px";d.style.top=(r.top-8)+"px";document.body.appendChild(d);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
 function tabTipHide(){const d=document.getElementById("tabTip");if(d)d.remove()}
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{tabDecor()}catch(e){}return r}}
+
+/* ---------- "Ferramentas" no Perfil + "Extras do dia" no Início ----------
+   As 5 letras do Prumo são as áreas da vida (as abas). O que não é uma área ganhou um lugar com nome:
+   - Ferramentas (Perfil): jeitos de usar o app (WhatsApp, família e equipes, Perguntar ao Prumo, Posso comprar?, cupom, voz, busca, sugestões).
+   - Extras do dia (Início): clima e notícias, juntos no fim da tela, com título. Dá para desligar em Personalizar. */
+const TOOLS=[["💬","WhatsApp","waOpen"],["👨‍👩‍👧","Família e equipes","teamPick"],["🗨️","Perguntar ao Prumo","aqOpen"],["🤔","Posso comprar?","goBuy"],["📸","Ler cupom","cvCupom"],["🎙️","Falar um gasto","cvVoice"],["🔎","Buscar no app","gsOpen"],["💡","Sugestões","sugOpen"]];
+function toolsCard(){return `<div class="card stack" id="toolsCard"><div><div class="label">🧰 Ferramentas</div><p class="tiny muted" style="margin:4px 0 0">Jeitos de usar o Prumo. As áreas da vida ficam nas abas, uma para cada letra.</p></div>
+ <div class="grid2">${TOOLS.filter(([, ,a])=>typeof A[a]==="function").map(([e,n,a])=>`<button class="btn line" data-act="${a}" style="justify-content:flex-start;gap:8px;text-align:left"><span style="flex:none">${e}</span>${n}</button>`).join("")}</div></div>`}
+{const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);try{if(TEAM||h.includes('id="toolsCard"'))return h;return typeof profAfterCard==="function"?profAfterCard(h,toolsCard()):h.replace(/<\/div>\s*$/,toolsCard()+"</div>")}catch(e){return h}}}
+/* Início: junta clima e notícias no fim, com título */
+function extrasTidy(){const st=document.querySelector('#app[data-tab="home"]>.stack');if(!st)return;const kids=[...st.children];
+ const wx=kids.filter(k=>k.style.display!=="none"&&(k.matches('[data-act="wxOpen"],[data-act="wxCity"]')||k.querySelector('[data-act="wxCity"]')||/Dados: MET Norway|Carregando a previs/.test(k.innerText||"")));
+ const nw=kids.filter(k=>k.id==="ntcCard"&&k.style.display!=="none");const items=[...wx,...nw];if(!items.length)return;
+ let lab=document.getElementById("extrasLab");if(!lab){lab=document.createElement("div");lab.id="extrasLab";lab.className="label";lab.style.cssText="margin:8px 4px -4px";lab.textContent="☀️ Extras do dia"}
+ const anchor=document.getElementById("hcCustom");st.insertBefore(lab,anchor||null);items.forEach(k=>st.insertBefore(k,anchor||null))}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(UI.tab==="home")extrasTidy()}catch(e){}return r}}
 
 /* início */
 (function boot(){

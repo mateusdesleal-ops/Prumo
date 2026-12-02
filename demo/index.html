@@ -8118,7 +8118,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.04";
+const PRUMO_V="3.05";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11752,6 +11752,35 @@ function snooze(msg,min){const at=Date.now()+min*60000;const l=snzGet();l.push({
  if(ln)try{ln.schedule({notifications:[{id:900000+Math.floor(Math.random()*90000),title:"⏰ Lembrete",body:msg,sound:"oinc.caf",schedule:{at:new Date(at)}}]}).catch(()=>{})}catch(e){}}
 setInterval(()=>{try{const now=Date.now();const l=snzGet();const due=l.filter(x=>x.at<=now),rest=l.filter(x=>x.at>now);if(!due.length)return;snzSet(rest);
  due.forEach(x=>{if(now-x.at<6*36e5){try{beep()}catch(e){}remToast(x.msg)}})}catch(e){}},20000);
+
+/* ---------- abas coloridas + letra do Método PRUMO ----------
+   Cada aba usa a cor da sua letra (P Oração, R Finanças, U Agenda, M Estudos, O Saúde).
+   Segurando o dedo na aba (ou passando o mouse no computador), aparece qual letra ela representa. */
+const TAB_PRUMO={prayer:"P",fin:"R",agenda:"U",study:"M",ex:"O"};
+const TAB_COR={home:"#D9547F",fin:"#1F8A6A",study:"#3C6FD1",ex:"#E0563F",agenda:"#D99A16",prayer:"#8A6FD1"};
+document.head.insertAdjacentHTML("beforeend",`<style>
+${Object.entries(TAB_COR).map(([k,c])=>`.tab[data-v="${k}"]{--tc:${c}}`).join("")}
+.tab svg{color:var(--tc,currentColor);transition:transform .15s}
+.tab .tab-ic{display:inline-grid;place-items:center;width:44px;height:30px;border-radius:999px;transition:background .2s}
+.tab.on{color:var(--tc,var(--pig-deep))!important}
+.tab.on .tab-ic{background:color-mix(in srgb,var(--tc) 16%,transparent)}
+.tab.on svg{transform:scale(1.06)}
+@media (min-width:1000px){.tab.on{background:color-mix(in srgb,var(--tc) 12%,transparent)!important}.tab .tab-ic{width:auto;height:auto;background:none!important}}
+.tab-tip{position:fixed;z-index:9998;transform:translate(-50%,-100%);background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:12px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}
+.tab-tip b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;margin-right:6px;color:#fff;font-family:var(--f-display)}
+</style>`);
+function tabDecor(){document.querySelectorAll('.tab[data-act="tab"]').forEach(t=>{if(t.dataset.dec)return;t.dataset.dec=1;const svg=t.querySelector("svg");
+ if(svg&&!svg.parentNode.classList.contains("tab-ic")){const w=document.createElement("span");w.className="tab-ic";svg.parentNode.insertBefore(w,svg);w.appendChild(svg)}
+ const L=TAB_PRUMO[t.dataset.v];if(L){const p=PRUMO.find(x=>x.k===L);if(p)t.title=`${L} · ${p.n}`}
+ let tm=0,long=false;
+ t.addEventListener("touchstart",()=>{long=false;clearTimeout(tm);tm=setTimeout(()=>{long=true;tabTip(t)},450)},{passive:true});
+ ["touchend","touchmove","touchcancel"].forEach(ev=>t.addEventListener(ev,()=>{clearTimeout(tm);setTimeout(tabTipHide,long?1400:0)},{passive:true}));
+ t.addEventListener("click",e=>{if(long){e.stopPropagation();e.preventDefault();long=false}},true)})}
+function tabTip(t){const L=TAB_PRUMO[t.dataset.v];tabTipHide();const r=t.getBoundingClientRect();const d=document.createElement("div");d.className="tab-tip";d.id="tabTip";
+ if(L){const p=PRUMO.find(x=>x.k===L);d.innerHTML=`<b style="background:${TAB_COR[t.dataset.v]}">${L}</b>${esc(p.n)} · ${esc(p.d)}`}else d.innerHTML=`<b style="background:${TAB_COR.home}">🐷</b>Início · o seu Prumo inteiro`;
+ d.style.left=Math.min(innerWidth-90,Math.max(90,r.left+r.width/2))+"px";d.style.top=(r.top-8)+"px";document.body.appendChild(d);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+function tabTipHide(){const d=document.getElementById("tabTip");if(d)d.remove()}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{tabDecor()}catch(e){}return r}}
 
 /* início */
 (function boot(){

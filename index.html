@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.01";
+const PRUMO_V="3.02";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11606,6 +11606,75 @@ A.eanCreate=()=>{eanClose();try{A.foodTab({dataset:{v:"meus"}})}catch(e){}setTim
 {const _s=A.saveCustomFood;A.saveCustomFood=function(){const before=new Set(Object.keys(S.food.custom||{}));const r=_s.apply(this,arguments);try{if(UI.eanPend){const nid=Object.keys(S.food.custom).find(k=>!before.has(k));if(nid){S.food.custom[nid].ean=UI.eanPend;UI.eanPend=null;commit()}}}catch(e){}return r}}
 /* botão na busca */
 {const _r=renderFoodBody;renderFoodBody=function(){const r=_r.apply(this,arguments);try{if(UI.foodTab==="buscar"){const q=document.getElementById("fq");if(q&&!document.getElementById("eanBtn")){const b=document.createElement("button");b.id="eanBtn";b.className="btn line block";b.dataset.act="eanScan";b.textContent="📷 Ler código de barras";q.parentNode.insertBefore(b,q)}}}catch(e){}return r}}
+
+/* ---------- refeição pulada ("não almocei") + jejum intermitente ----------
+   Refeição pulada: S.food.skip[dia][refeição]=true. Tom neutro: é só um registro, sem elogio nem bronca.
+   Jejum: S.food.fast = {plan:12|14|16|18, start:ts|null, ok:true (leu os cuidados), log:{id:{s,e,goal}}}.
+   Não aparece para quem informou idade menor que 18. Começa sugerindo 12 h; o máximo é 18 h. */
+const FAST_PLANS=[[12,"12:12","Para começar"],[14,"14:10","Intermediário"],[16,"16:8","Mais comum"],[18,"18:6","Avançado"]];
+/* o que costuma acontecer no corpo (varia de pessoa para pessoa) */
+const FAST_PH=[[0,"🍽️","Digestão","O corpo está digerindo a última refeição. O açúcar no sangue e a insulina sobem e depois voltam ao normal."],
+ [4,"⚖️","Açúcar estabilizando","A insulina baixa. O corpo usa a glicose que circula e começa a buscar a reserva guardada no fígado (glicogênio)."],
+ [8,"🔋","Usando as reservas","A reserva de glicogênio vai diminuindo, e o corpo passa a usar cada vez mais gordura como energia."],
+ [12,"🔥","Mais gordura como energia","Em geral, por volta daqui a queima de gordura aumenta e começam a aparecer corpos cetônicos. Fome em ondas é comum: beba água."],
+ [16,"✨","Cetose leve","Algumas pessoas entram em cetose leve. Estudos em animais mostram mais “limpeza celular” (autofagia); em pessoas, isso ainda não está bem comprovado."]];
+const fastOk=()=>!(+S.profile?.age>0&&+S.profile.age<18);
+const fastSt=()=>{S.food.fast=S.food.fast||{plan:12,start:null,log:{}};S.food.fast.log=S.food.fast.log||{};return S.food.fast};
+const fmtHM=ms=>{const m=Math.max(0,Math.floor(ms/60000));return `${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`};
+function fastPhase(h){let p=FAST_PH[0];FAST_PH.forEach(x=>{if(h>=x[0])p=x});return p}
+function fastCard(){if(!fastOk())return "";const f=fastSt();
+ if(!f.start)return `<div class="card row" style="gap:12px;align-items:center"><span style="font-size:28px">⏱️</span><div class="grow stack-s" style="gap:2px"><b>Jejum intermitente</b><span class="tiny muted">${f.ok?`Plano ${f.plan}h · comece quando terminar sua última refeição.`:"Entenda como funciona antes de ligar."}</span></div>
+  ${f.ok?`<button class="btn sm" data-act="fastStart">Começar</button>`:`<button class="btn ghost sm" data-act="fastInfo">Saiba mais</button>`}</div>`;
+ const el=Date.now()-f.start,h=el/36e5,goal=f.plan,pct=Math.min(100,h/goal*100),ph=fastPhase(h),done=h>=goal;
+ return `<div class="card stack" id="fastCard"><div class="row between" style="align-items:center"><b>⏱️ Jejum de ${goal}h ${done?"· meta atingida ✅":""}</b><button class="tiny" data-act="fastInfo" style="background:none;border:0;color:var(--pig-deep);font-weight:800;cursor:pointer">Como funciona</button></div>
+  <div class="row" style="gap:14px;align-items:center"><div style="flex:none;width:86px;height:86px;border-radius:50%;background:conic-gradient(var(--pig-deep) ${pct}%,var(--line,rgba(0,0,0,.08)) 0);display:flex;align-items:center;justify-content:center"><div style="width:68px;height:68px;border-radius:50%;background:var(--card,#fff);display:flex;align-items:center;justify-content:center;flex-direction:column"><b class="num" id="fastT" style="font-size:17px">${fmtHM(el)}</b><span class="tiny muted">de ${goal}h</span></div></div>
+  <div class="stack-s grow" style="gap:3px"><b class="small">${ph[1]} ${ph[2]}</b><span class="tiny muted" style="line-height:1.4">${ph[3]}</span></div></div>
+  <div class="row" style="gap:8px"><button class="btn ${done?"":"line"} block" data-act="fastEnd">${done?"Encerrar jejum":"Encerrar antes"}</button></div>
+  <span class="tiny muted">Sentiu tontura, fraqueza ou mal-estar? Encerre e coma algo. Seu bem-estar vem antes da meta.</span></div>`}
+A.fastInfo=()=>{const f=fastSt();
+ openModal("⏱️ Jejum intermitente",`<div class="stack">
+ <p class="small">É alternar um período sem comer com uma janela para as refeições, por exemplo <b>16 horas de jejum e 8 de alimentação</b>. Durante o jejum valem água, café e chá sem açúcar.</p>
+ <div class="card flat stack-s"><b class="small">Possíveis vantagens</b>
+  <span class="small">• Ajuda a organizar os horários e a diminuir os beliscos.</span>
+  <span class="small">• Em estudos, pode ajudar a perder peso e a melhorar a resposta à insulina, em geral por causa da redução de calorias.</span>
+  <span class="small">• Não é mágica: os resultados são parecidos com outras formas de comer menos. A qualidade do que você come continua sendo o principal.</span></div>
+ <div class="card flat stack-s"><b class="small">O que costuma acontecer no corpo</b>${FAST_PH.map(p=>`<span class="small"><b>${p[0]}h+ ${p[1]} ${p[2]}:</b> ${p[3]}</span>`).join("")}<span class="tiny muted">Os tempos são aproximados e variam de pessoa para pessoa.</span></div>
+ <div class="card stack-s" style="border:2px solid #C8433B;background:rgba(200,67,59,.06)"><b class="small">⚠️ Cuidados importantes</b>
+  <span class="small">• <b>Não é indicado</b> para gestantes ou quem amamenta, menores de 18 anos, pessoas com diabetes (principalmente quem usa insulina ou remédios que baixam o açúcar), histórico de transtorno alimentar, baixo peso ou doenças crônicas. Nesses casos, só com acompanhamento médico.</span>
+  <span class="small">• <b>Nunca fez jejum?</b> Fale antes com um médico ou nutricionista e comece com <b>12 horas</b>. Aumente aos poucos.</span>
+  <span class="small">• <b>Pare na hora</b> se sentir tontura, fraqueza, dor de cabeça forte, tremedeira ou mal-estar.</span>
+  <span class="small">• Beba bastante água e, na janela de alimentação, faça refeições completas.</span></div>
+ ${f.start?"":`<b class="small">Escolha o seu plano</b><div class="chips" style="flex-wrap:wrap">${FAST_PLANS.map(([h,n,d])=>`<button class="chip ${f.plan===h?"on":""}" data-act="fastPlan" data-v="${h}">${n} · ${d}</button>`).join("")}</div>
+ <label class="row" style="gap:10px;align-items:flex-start"><input type="checkbox" id="fastAck" ${f.ok?"checked":""} style="margin-top:3px"><span class="small">Li os cuidados e entendo que o jejum não substitui orientação de um profissional de saúde.</span></label>
+ <button class="btn block" data-act="fastStart">Começar o jejum agora</button>`}
+ ${f.ok?`<button class="btn ghost sm" data-act="fastOff" style="align-self:center">Esconder o jejum do app</button>`:""}</div>`)};
+A.fastPlan=el=>{fastSt().plan=+el.dataset.v||12;commit();A.fastInfo()};
+A.fastStart=()=>{const f=fastSt();const ack=document.getElementById("fastAck");if(!f.ok){if(!ack){A.fastInfo();return}if(!ack.checked){toast("Marque que leu os cuidados para começar.");return}f.ok=true}
+ if(ack&&!ack.checked){toast("Marque que leu os cuidados para começar.");return}
+ f.start=Date.now();f.notified=false;commit();closeModal();render();fastNotify();try{trackOnce("jejum:comecou")}catch(e){}toast(`Jejum de ${f.plan}h começou. Beba água! 💧`)};
+function fastNotify(){const ln=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;if(!ln)return;const f=fastSt();
+ try{ln.cancel({notifications:[{id:9801}]}).catch(()=>{});if(f.start)ln.schedule({notifications:[{id:9801,title:"⏱️ Meta do jejum atingida",body:`Você completou ${f.plan} horas. Quando for comer, prefira uma refeição completa. 🐷`,sound:"oinc.caf",schedule:{at:new Date(f.start+f.plan*36e5)}}]}).catch(()=>{})}catch(e){}}
+function fastStop(reason){const f=fastSt();if(!f.start)return 0;const el=Date.now()-f.start;const id=rid();f.log[id]={s:f.start,e:Date.now(),goal:f.plan};f.start=null;commit();fastNotify();return el}
+A.fastEnd=()=>{const el=fastStop();render();toast(`Jejum encerrado: ${fmtHM(el)}. ${el>=fastSt().plan*36e5?"Meta cumprida! 🎉":"Tudo bem parar antes. 🐷"}`)};
+A.fastOff=()=>{const f=fastSt();fastStop();f.ok=false;f.hidden=true;commit();closeModal();render();toast("O jejum saiu da tela. Para voltar: Preferências de alimentação.")};
+/* refeição pulada */
+const skipOf=d=>(S.food.skip=S.food.skip||{},S.food.skip[d]||{});
+A.mealSkip=el=>{const d=UI.foodDay||today(),m=el.dataset.v;S.food.skip=S.food.skip||{};S.food.skip[d]=S.food.skip[d]||{};if(S.food.skip[d][m])delete S.food.skip[d][m];else S.food.skip[d][m]=true;commit();render()};
+{const _fv=foodView;foodView=function(){let h=_fv.apply(this,arguments);try{const d=UI.foodDay||today();const sk=skipOf(d);
+  h=h.split('<div class="card" style="padding:12px 16px">').map((seg,i)=>{if(!i)return seg;const m=(seg.match(/data-act="addFood" data-v="(\w+)"/)||[])[1];
+   if(!m||!MAIN_MEALS.includes(m)||seg.includes('data-act="editFood"'))return seg;
+   if(sk[m])return seg.replace(/<button class="btn ghost sm" data-act="moreSuggest"[^>]*>Sugestão<\/button>/,"").replace(/(<b>[^<]+<\/b>)/,`$1<span class="tiny muted">Não fiz esta refeição · <button class="tiny" data-act="mealSkip" data-v="${m}" style="background:none;border:0;padding:0;color:var(--pig-deep);font-weight:800;cursor:pointer">desfazer</button></span>`);
+   return seg.replace(/(<button class="btn ghost sm" data-act="addFood")/,`<button class="btn ghost sm" data-act="mealSkip" data-v="${m}" title="Marcar que não fez">Não fiz</button>$1`)}).join('<div class="card" style="padding:12px 16px">');
+  const f=fastSt();if(fastOk()&&!f.hidden&&d===today()){const c=fastCard();const at=h.indexOf('<div class="card" style="padding:12px 16px">');if(c&&at>0)h=h.slice(0,at)+c+h.slice(at)}
+ }catch(e){}return h}}
+/* comeu algo durante o jejum: encerra sozinho; e tira o "não fiz" da refeição */
+{const _ts=A.traySave;A.traySave=function(){const f=fastSt();const meal=UI.foodMeal,d=UI.foodDay&&UI.tab==="ex"?UI.foodDay:today();const r=_ts.apply(this,arguments);
+ try{if(S.food.skip&&S.food.skip[d]&&S.food.skip[d][meal]){delete S.food.skip[d][meal];commit()}if(f.start&&d===today()){const el=fastStop();setTimeout(()=>toast(`Jejum encerrado ao registrar a refeição: ${fmtHM(el)}.`),900);render()}}catch(e){}return r}}
+/* nas preferências de alimentação: voltar a mostrar o jejum */
+{const _fp=A.foodPrefs;if(_fp)A.foodPrefs=function(){const r=_fp.apply(this,arguments);try{const f=fastSt();if(f.hidden&&fastOk()){const b=document.querySelector(".modal .stack, #modal .stack");if(b&&!document.getElementById("fastBack")){const x=document.createElement("button");x.id="fastBack";x.className="btn line block";x.dataset.act="fastBack";x.textContent="⏱️ Mostrar o jejum intermitente";b.appendChild(x)}}}catch(e){}return r}}
+A.fastBack=()=>{const f=fastSt();f.hidden=false;commit();closeModal();render()};
+/* relógio do jejum na tela */
+setInterval(()=>{try{const t=document.getElementById("fastT");const f=S.food&&S.food.fast;if(t&&f&&f.start){t.textContent=fmtHM(Date.now()-f.start);const h=(Date.now()-f.start)/36e5;if(h>=f.plan&&!f.notified){f.notified=true;commit();render();toast(`⏱️ Você completou ${f.plan}h de jejum!`);try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}}}catch(e){}},30000);
 
 /* início */
 (function boot(){

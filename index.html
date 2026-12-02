@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.06";
+const PRUMO_V="3.07";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11752,14 +11752,14 @@ function snooze(msg,min){const at=Date.now()+min*60000;const l=snzGet();l.push({
 setInterval(()=>{try{const now=Date.now();const l=snzGet();const due=l.filter(x=>x.at<=now),rest=l.filter(x=>x.at>now);if(!due.length)return;snzSet(rest);
  due.forEach(x=>{if(now-x.at<6*36e5){try{beep()}catch(e){}remToast(x.msg)}})}catch(e){}},20000);
 
-/* ---------- abas coloridas + letra do Método PRUMO ----------
-   Cada aba usa a cor da sua letra (P Oração, R Finanças, U Agenda, M Estudos, O Saúde).
+/* ---------- abas + letra do Método PRUMO ----------
+   As abas ficam neutras; só a aba aberta ganha a cor da sua letra (P Oração, R Finanças, U Agenda, M Estudos, O Saúde).
    Segurando o dedo na aba (ou passando o mouse no computador), aparece qual letra ela representa. */
 const TAB_PRUMO={prayer:"P",fin:"R",agenda:"U",study:"M",ex:"O"};
 const TAB_COR={home:"#D9547F",fin:"#1F8A6A",study:"#3C6FD1",ex:"#E0563F",agenda:"#D99A16",prayer:"#8A6FD1"};
 document.head.insertAdjacentHTML("beforeend",`<style>
 ${Object.entries(TAB_COR).map(([k,c])=>`.tab[data-v="${k}"]{--tc:${c}}`).join("")}
-.tab svg{color:var(--tc,currentColor);transition:transform .15s}
+.tab svg{color:currentColor;transition:transform .15s,color .15s}.tab.on svg{color:var(--tc,currentColor)}
 .tab .tab-ic{display:inline-grid;place-items:center;width:44px;height:30px;border-radius:999px;transition:background .2s}
 .tab.on{color:var(--tc,var(--pig-deep))!important}
 .tab.on .tab-ic{background:color-mix(in srgb,var(--tc) 16%,transparent)}

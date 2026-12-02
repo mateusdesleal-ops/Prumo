@@ -1015,7 +1015,7 @@ function quietMenu(){const on=quietOn();
  <p class="tiny muted" style="margin:0">Os lembretes perdidos nesse período não voltam depois. Os avisos das equipes ficam guardados no sininho.</p></div>`)}
 function checkReminders(){if(quietOn())return;checkWater();const now=new Date();
  for(const d of [today(),addDays(today(),1)])for(const e of [...eventsOn(d),...(TEAM&&PERS&&PERS.S===S?withPersonal(()=>eventsOn(d)):[])]){if(!e.time)continue;const [h,m]=e.time.split(":").map(Number);const at=parseDate(d);at.setHours(h,m,0,0);const rem=new Date(at.getTime()-(+e.remind||0)*60000);const key=e.id+d;
-  if(now>=rem&&now<=new Date(at.getTime()+5*60000)&&!notified.has(key)){notified.add(key);beep();toast(`${e.title} ${remWhen(Math.round((at-now)/60000),e.time)}`,8000);notify(e.title,(w=>w[0].toUpperCase()+w.slice(1))(remWhen(Math.round((at-now)/60000),e.time)))}}
+  if(now>=rem&&now<=new Date(at.getTime()+5*60000)&&!notified.has(key)){notified.add(key);beep();(typeof remToast==="function"?remToast:toast)(`${e.title} ${remWhen(Math.round((at-now)/60000),e.time)}`,8000);notify(e.title,(w=>w[0].toUpperCase()+w.slice(1))(remWhen(Math.round((at-now)/60000),e.time)))}}
 }
 function icsFor(list){const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Prumo//PT-BR","CALSCALE:GREGORIAN"];
  const f=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
@@ -2033,7 +2033,7 @@ function waterRemView(){const c=waterCfg();const sug=waterSuggest(c);const ev=+c
   document.querySelectorAll('[data-act="wrEvery"]').forEach(b=>b.classList.toggle("on",+b.dataset.v===e))};
   ["wr_from","wr_to","wr_every"].forEach(id=>$("#"+id).addEventListener("input",upd));upd()})}
 function checkWater(){const c=waterCfg();if(!c.on||quietOn())return;const now=new Date();const nm=now.getHours()*60+now.getMinutes();const d=today();
- for(const t of waterSlots()){const key="w"+d+t;if(nm>=t&&nm<=t+4&&!notified.has(key)){notified.add(key);const done=+S.food.water[d]||0,g=waterGoal();beep();toast(`Hora de beber água. Você está em ${done} de ${g} copos hoje.`,7000);if(typeof notify==="function")notify("Hora de beber água",`Você está em ${done} de ${g} copos hoje.`)}}}
+ for(const t of waterSlots()){const key="w"+d+t;if(nm>=t&&nm<=t+4&&!notified.has(key)){notified.add(key);const done=+S.food.water[d]||0,g=waterGoal();beep();(typeof remToast==="function"?remToast:toast)(`Hora de beber água. Você está em ${done} de ${g} copos hoje.`,7000);if(typeof notify==="function")notify("Hora de beber água",`Você está em ${done} de ${g} copos hoje.`)}}}
 
 
 /* ============================================================
@@ -4930,7 +4930,7 @@ Object.assign(A,{paretoToggle:()=>{UI.paretoOpen=UI.paretoOpen===false;render()}
 /* aviso com o app aberto */
 const medNotified=new Set();
 function checkMeds(){if(quietOn())return;const now=new Date(),d=today();for(const x of medDoses(d)){if(x.done||x.m.notify===false)continue;const [h,mi]=x.t.split(":").map(Number);const at=parseDate(d);at.setHours(h,mi,0,0);const key=x.m.id+d+x.t;
- if(now>=at&&now<=new Date(at.getTime()+10*60000)&&!medNotified.has(key)){medNotified.add(key);beep();toast(`💊 Hora do remédio: ${x.m.name}${medDoseTxt(x.m)?" "+medDoseTxt(x.m):""} · ${medQtyTxt(x.m)}`,10000)}}}
+ if(now>=at&&now<=new Date(at.getTime()+10*60000)&&!medNotified.has(key)){medNotified.add(key);beep();(typeof remToast==="function"?remToast:toast)(`💊 Hora do remédio: ${x.m.name}${medDoseTxt(x.m)?" "+medDoseTxt(x.m):""} · ${medQtyTxt(x.m)}`,10000)}}}
 setInterval(()=>{try{checkMeds()}catch(e){}},20000);setTimeout(()=>{try{checkMeds()}catch(e){}},2500);
 /* ---------- Contas: onde está o dinheiro ---------- */
 const ACC_TYPES=[["corrente","Conta corrente","🏦","livre"],["caixinha","Caixinha / cofrinho","🐷","guardado"],["poupanca","Poupança","💰","guardado"],["investimento","Investimento","📈","investido"],["dinheiro","Dinheiro em espécie","💵","livre"],["beneficio","Vale-refeição / benefício","🍽️","livre"],["outro","Outro","📦","livre"]];
@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.03";
+const PRUMO_V="3.04";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11727,6 +11727,30 @@ A.hcCustom=()=>{openModal("⚙️ Personalizar a tela inicial",`<div class="stac
 A.hcSave=()=>{const p={};document.querySelectorAll("[data-hc]").forEach(i=>p[i.dataset.hc]=i.checked);S.profile.homeCards=p;
  if(p.news){try{localStorage.removeItem("prumo_news_off")}catch(e){}}commit();closeModal();render();toast("Tela inicial atualizada.")};
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(UI.tab==="home")hcTidy()}catch(e){}return r}}
+
+/* ---------- lembretes com "Ok" e "Lembrar depois" ----------
+   Lembretes da agenda, da água e dos remédios (os que aparecem com o app aberto) ficam na tela até a pessoa tocar:
+   "Ok" fecha. "Lembrar depois" oferece 15 min, 1 hora ou 3 horas e o lembrete volta nessa hora
+   (no app do iPhone também vira notificação, para avisar mesmo com o app fechado). */
+const SNZ_K="prumo_snooze";
+const snzGet=()=>{try{return JSON.parse(localStorage.getItem(SNZ_K)||"[]")}catch(e){return []}};
+const snzSet=l=>{try{localStorage.setItem(SNZ_K,JSON.stringify(l.slice(-30)))}catch(e){}};
+document.head.insertAdjacentHTML("beforeend",`<style>.toast.rt{flex-direction:column;align-items:stretch;gap:10px}.rt-b{display:flex;gap:8px;flex-wrap:wrap}.rt-b button{flex:1;min-width:0;border:0;border-radius:10px;padding:9px 10px;font:inherit;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);color:inherit}.rt-b button.ok{background:var(--pig-deep,#D9547F);color:#fff}</style>`);
+function remToast(msg){if(typeof quietBlock==="function"&&quietBlock())return;const box=document.getElementById("toasts");if(!box)return;
+ const el=document.createElement("div");el.className="toast rt";el.setAttribute("role","alert");
+ const txt=document.createElement("div");txt.textContent=msg;el.appendChild(txt);
+ const bar=document.createElement("div");bar.className="rt-b";el.appendChild(bar);
+ const close=()=>{clearTimeout(el._t);el.remove()};
+ const main=()=>{bar.innerHTML="";const ok=document.createElement("button");ok.className="ok";ok.textContent="Ok";ok.onclick=close;
+  const later=document.createElement("button");later.textContent="Lembrar depois";later.onclick=pick;bar.append(ok,later)};
+ const pick=()=>{bar.innerHTML="";[[15,"15 min"],[60,"1 hora"],[180,"3 horas"]].forEach(([m,l])=>{const b=document.createElement("button");b.textContent=l;b.onclick=()=>{snooze(msg,m);close();toast(`Combinado, lembro de novo em ${l}.`)};bar.appendChild(b)});
+  const x=document.createElement("button");x.textContent="Voltar";x.onclick=main;bar.appendChild(x)};
+ main();box.appendChild(el);el._t=setTimeout(close,3*60000)}
+function snooze(msg,min){const at=Date.now()+min*60000;const l=snzGet();l.push({msg,at});snzSet(l);
+ const ln=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+ if(ln)try{ln.schedule({notifications:[{id:900000+Math.floor(Math.random()*90000),title:"⏰ Lembrete",body:msg,sound:"oinc.caf",schedule:{at:new Date(at)}}]}).catch(()=>{})}catch(e){}}
+setInterval(()=>{try{const now=Date.now();const l=snzGet();const due=l.filter(x=>x.at<=now),rest=l.filter(x=>x.at>now);if(!due.length)return;snzSet(rest);
+ due.forEach(x=>{if(now-x.at<6*36e5){try{beep()}catch(e){}remToast(x.msg)}})}catch(e){}},20000);
 
 /* início */
 (function boot(){

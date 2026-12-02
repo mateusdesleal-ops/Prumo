@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.02";
+const PRUMO_V="3.03";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11675,6 +11675,58 @@ A.mealSkip=el=>{const d=UI.foodDay||today(),m=el.dataset.v;S.food.skip=S.food.sk
 A.fastBack=()=>{const f=fastSt();f.hidden=false;commit();closeModal();render()};
 /* relógio do jejum na tela */
 setInterval(()=>{try{const t=document.getElementById("fastT");const f=S.food&&S.food.fast;if(t&&f&&f.start){t.textContent=fmtHM(Date.now()-f.start);const h=(Date.now()-f.start)/36e5;if(h>=f.plan&&!f.notified){f.notified=true;commit();render();toast(`⏱️ Você completou ${f.plan}h de jejum!`);try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}}}catch(e){}},30000);
+
+/* ---------- tela inicial mais limpa ----------
+   1) Avisos e campanhas (banner do servidor, fechamento, resumo, recado, 13º, desafio…): aparece só UM por vez, o mais importante.
+   2) Alertas do porquinho (sem exercício, sem estudo, tarefa atrasada): só UM; tarefa atrasada não repete o que já está em "Tarefas de hoje".
+   3) Card da sequência só quando falta pouco para o prêmio (ela continua no topo, no foguinho).
+   4) Atalhos: 4 fixos + "Mais atalhos".
+   5) Clima numa linha (toque para ver a previsão).
+   6) Extras liga/desliga em "Personalizar a tela inicial" (S.profile.homeCards). No computador, no máximo 2 colunas. */
+const HC_DEF={wx:true,news:true,licao:true,palavra:false,seq:false,prumo:false,meudia:false,metas:true};
+const HC_N={wx:"🌤️ Previsão do tempo",news:"📰 Notícias do dia",meudia:"🗓️ Meu dia (linha do tempo)",metas:"🎯 Metas de hoje",licao:"📚 Lição do dia",palavra:"📖 Palavra do dia",seq:"🔥 Suas sequências (para compartilhar)",prumo:"🧭 Seu Prumo (o método)"};
+const hcOn=k=>{const p=S.profile.homeCards||{};return k in p?!!p[k]:HC_DEF[k]};
+document.head.insertAdjacentHTML("beforeend",`<style>@media (min-width:1400px){#app[data-tab="home"]>.stack{column-count:2!important}}.qa-more-hide{display:none!important}</style>`);
+/* clima compacto */
+{const _w=weatherCard;weatherCard=function(){const full=_w.apply(this,arguments);try{if(UI.wxOpen||!hcOn("wx")&&full)return hcOn("wx")?full:"";const c=S.profile.city,d=typeof WX!=="undefined"&&WX.data;if(!c||!d||!d.now)return full;const t=d.daily[0]||{};
+ const rain=d.rainNow?" · chovendo agora":d.rainAt?` · pode chover ~${d.rainAt}`:t.rain>=1?" · pode chover":"";
+ return `<button class="card row" data-act="wxOpen" style="gap:10px;align-items:center;text-align:left;width:100%;padding:12px 16px"><span style="font-size:26px;line-height:1">${WX_ICO(d.now.sym)}</span><b class="num" style="font-size:20px">${d.now.t}°</b><span class="grow small muted" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)} · máx ${t.max}° mín ${t.min}°${rain}</span><span class="tiny muted">›</span></button>`}catch(e){return full}}}
+A.wxOpen=()=>{UI.wxOpen=!UI.wxOpen;render()};
+/* organiza depois de desenhar */
+const HC_PROMO=[[/^Novo:|^🆕|^📱/,1],[/fechamento de \S+ est[aá] pronto/i,2],[/resumo de \S+ chegou/i,3],[/^Um recado d[oa] /,4],[/tem um recado para voc[eê]/i,5],[/Para onde vai o seu 13/i,6],[/^🔥 Desafio Prumo/,7],[/^Simular a evolu/,9]];
+function hcTidy(){const st=document.querySelector('#app[data-tab="home"]>.stack');if(!st)return;const kids=[...st.children];const txt=k=>(k.innerText||"").replace(/\s+/g," ").trim();
+ const hide=k=>{k.style.display="none"};
+ /* banners do servidor (têm botão de fechar do aviso) contam como aviso de prioridade 1 */
+ const promos=[];kids.forEach(k=>{const t=txt(k);let pr=null;if(k.querySelector('[data-act^="ban"]'))pr=1;else for(const [re,p] of HC_PROMO)if(re.test(t)){pr=p;break}if(pr!=null)promos.push([pr,k])});
+ promos.sort((a,b)=>a[0]-b[0]).slice(1).forEach(([,k])=>hide(k));
+ const hasTasks=kids.some(k=>/^TAREFAS DE HOJE/i.test(txt(k)));let alertShown=false;
+ kids.forEach(k=>{const t=txt(k);
+  if(/est[aá] atrasada h[aá]|tarefas? atrasadas?/i.test(t)&&!/^TAREFAS DE HOJE/i.test(t)&&k.querySelector('[data-act]')&&t.length<400){if(hasTasks||alertShown)hide(k);else alertShown=true;return}
+  if(/dias sem (exerc[ií]cio|estudar|estudo)|sem se exercitar/i.test(t)&&t.length<400){if(alertShown)hide(k);else alertShown=true;return}
+  if(/^🔥 ?\d+ dias? seguidos?/.test(t)){if(!/Faltam [1-3] dias?\b|Falta 1 dia|prote[cç][aã]o usada|perdeu/i.test(t))hide(k);return}
+  if(/^🔥 ?SUAS SEQU/i.test(t)&&!hcOn("seq"))hide(k);
+  if(/^SEU PRUMO/i.test(t)&&!hcOn("prumo"))hide(k);
+  if(/PALAVRA DO DIA/i.test(t.slice(0,30))&&!hcOn("palavra"))hide(k);
+  if(/^LI[CÇ][AÃ]O DO DIA/i.test(t)&&!hcOn("licao"))hide(k);
+  if(/^🗓️ ?Meu dia/.test(t)&&!hcOn("meudia"))hide(k);
+  if(/^METAS DE HOJE/i.test(t)&&!hcOn("metas"))hide(k);
+  if(/^📰 Notícias do dia/.test(t)&&!hcOn("news"))hide(k);
+ });
+ /* atalhos: 4 fixos + Mais */
+ const g=kids.find(k=>k.classList.contains("grid2")&&k.querySelector('[data-act="addExpense"]'));
+ if(g&&!g.dataset.hc){g.dataset.hc=1;const keep=["addExpense","addFood","water","addEx"];const bs=[...g.children];
+  const order=keep.map(a=>bs.find(b=>b.dataset.act===a)).filter(Boolean);order.forEach(b=>g.appendChild(b));
+  bs.filter(b=>!order.includes(b)).forEach(b=>{g.appendChild(b);if(!UI.qaMore)b.classList.add("qa-more-hide")});
+  const m=document.createElement("button");m.className="btn ghost";m.style.gridColumn="1 / -1";m.dataset.act="qaMore";m.textContent=UI.qaMore?"Menos atalhos":"Mais atalhos (cupom, voz, estudo, evento, Perguntar…)";g.appendChild(m)}
+ /* personalizar, no fim */
+ if(!document.getElementById("hcCustom")){const b=document.createElement("button");b.id="hcCustom";b.className="btn ghost sm";b.style.cssText="align-self:center;margin:6px auto 0";b.dataset.act="hcCustom";b.textContent="⚙️ Personalizar a tela inicial";st.appendChild(b)}}
+A.qaMore=()=>{UI.qaMore=!UI.qaMore;render()};
+A.hcCustom=()=>{openModal("⚙️ Personalizar a tela inicial",`<div class="stack"><p class="small muted">Escolha o que aparece no início. O resto continua nas abas do app.</p>
+ ${Object.keys(HC_N).map(k=>`<label class="row between" style="gap:12px;padding:6px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.06))"><span class="small">${HC_N[k]}</span><input type="checkbox" data-hc="${k}" ${hcOn(k)?"checked":""} style="width:22px;height:22px"></label>`).join("")}
+ <button class="btn block" data-act="hcSave">Salvar</button></div>`)};
+A.hcSave=()=>{const p={};document.querySelectorAll("[data-hc]").forEach(i=>p[i.dataset.hc]=i.checked);S.profile.homeCards=p;
+ if(p.news){try{localStorage.removeItem("prumo_news_off")}catch(e){}}commit();closeModal();render();toast("Tela inicial atualizada.")};
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{if(UI.tab==="home")hcTidy()}catch(e){}return r}}
 
 /* início */
 (function boot(){

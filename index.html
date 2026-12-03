@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.09";
+const PRUMO_V="3.10";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11808,8 +11808,8 @@ function extrasTidy(){const st=document.querySelector('#app[data-tab="home"]>.st
 
 /* ---------- cobrança de orçamentos (Pix, "Já paguei" e lembretes no WhatsApp) ----------
    Ao enviar o orçamento, a pessoa escolhe: sem data, pagar em uma data ou pagar até uma data (q.pay={mode:"open"|"on"|"until",date}).
-   Depois que o cliente aprova, a página dele mostra o Pix e o botão "Já fiz o pagamento"; se o dono for Plus e o cliente aceitar,
-   o Prumo manda lembretes no WhatsApp do cliente (1 dia antes, no dia e a cada 3 dias, até 5). A função "cobranca" guarda o estado.
+   Depois que o cliente aprova, a página dele mostra o Pix e o botão "Já fiz o pagamento". Se o dono for Plus e informar o WhatsApp do cliente
+   (confirmando que ele sabe), o Prumo manda lembretes (1 dia antes, no dia e a cada 3 dias, até 5). A função "cobranca" guarda o estado.
    Aqui: escolha da data no envio e o card "💰 Cobranças" no Histórico, com "Recebi" / "Não recebi". */
 const COB={d:null,at:0};
 {const _s=qSnapshot;qSnapshot=function(q){const r=_s.apply(this,arguments);try{r.pay=q.pay&&q.pay.mode!=="open"&&q.pay.date?{mode:q.pay.mode,date:q.pay.date}:null}catch(e){}return r}}
@@ -11817,13 +11817,19 @@ function cobSection(q){const p=q.pay||{mode:"open"};const pix=!!(QS().cfg||{}).p
  return `<div class="card flat stack-s" id="cobBox" style="margin-top:4px"><b class="small">💰 Pagamento</b>
  <div class="chips" style="flex-wrap:wrap">${[["open","Sem data"],["on","Pagar em"],["until","Pagar até"]].map(([k,n])=>`<button class="chip ${p.mode===k?"on":""}" data-act="cobMode" data-id="${q.id}" data-v="${k}">${n}</button>`).join("")}</div>
  ${p.mode!=="open"?`<input type="date" id="cobDate" value="${esc(p.date||"")}" min="${today()}" data-id="${q.id}">`:""}
+ ${p.mode!=="open"&&isPlusUser()?`<div class="stack-s" style="border-top:1px solid var(--line,rgba(0,0,0,.06));padding-top:8px"><b class="small">🔔 Lembretes no WhatsApp do cliente</b>
+  <input id="cobPhone" inputmode="tel" placeholder="WhatsApp do cliente com DDD" value="${esc(p.phone!=null?p.phone:(q.client||{}).phone||"")}" data-id="${q.id}">
+  <label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" id="cobOk" data-id="${q.id}" ${p.ok?"checked":""} style="margin-top:3px;width:20px;height:20px;flex:none"><span class="tiny">O cliente sabe que vai receber lembretes deste pagamento pelo WhatsApp.</span></label>
+  <span class="tiny muted">Se não for pago, o Prumo lembra 1 dia antes, no dia e a cada 3 dias, até 5 vezes. Para quando você confirmar que recebeu.</span></div>`:""}
  ${pix?"":`<span class="tiny" style="color:var(--need)">Cadastre sua chave Pix em Orçamentos › Config para o cliente pagar pelo link.</span>`}
- <span class="tiny muted">${p.mode==="open"?"Sem data, o cliente só vê o Pix.":`Quando o cliente aprovar, ele vê o Pix e o botão “Já fiz o pagamento”, e você recebe o aviso para confirmar.${isPlusUser()?" Se ele aceitar, o Prumo manda lembretes no WhatsApp dele: 1 dia antes, no dia e a cada 3 dias, até 5.":" Com o Plus, o Prumo também lembra o cliente pelo WhatsApp."}`}</span></div>`}
+ <span class="tiny muted">${p.mode==="open"?"Sem data, o cliente só vê o Pix.":`Quando o cliente aprovar, ele vê o Pix e o botão “Já fiz o pagamento”, e você recebe o aviso para confirmar.${isPlusUser()?" ":" Com o Plus, o Prumo também lembra o cliente pelo WhatsApp."}`}</span></div>`}
 function isPlusUser(){try{return typeof pwNeeds==="function"?!pwNeeds():true}catch(e){return true}}
 {const _m=qSendModal;qSendModal=function(id){const r=_m.apply(this,arguments);try{const q=QS().items[id];const box=document.querySelector(".modal .stack, #modal .stack");if(q&&box&&!document.getElementById("cobBox")){box.insertAdjacentHTML("beforeend",cobSection(q))}}catch(e){}return r}}
 async function cobRepublish(q){try{if(q.pubId&&typeof qPublish==="function")await qPublish(q)}catch(e){}}
 A.cobMode=el=>{const q=QS().items[el.dataset.id];if(!q)return;const m=el.dataset.v;q.pay=Object.assign({},q.pay||{},{mode:m});if(m!=="open"&&!q.pay.date){const d=new Date(Date.now()-3*36e5);d.setDate(d.getDate()+7);q.pay.date=d.toISOString().slice(0,10)}
  saveApp();const b=document.getElementById("cobBox");if(b)b.outerHTML=cobSection(q);cobRepublish(q)};
+async function cobSetup(q){if(!q.pubId||!q.pay||q.pay.mode==="open")return;try{const ph=q.pay.ok?(q.pay.phone||""):"";const {data}=await sb.functions.invoke("cobranca",{body:{a:"setup",id:q.pubId,phone:ph,ok:!!q.pay.ok}});if(data&&data.items){COB.d=data.items;COB.at=Date.now()}if(data&&data.error==="telefone")toast("Confira o WhatsApp do cliente com DDD.")}catch(e){}}
+document.addEventListener("change",e=>{const el=e.target;if(el&&(el.id==="cobPhone"||el.id==="cobOk")){const q=QS().items[el.dataset.id];if(!q)return;const ph=document.getElementById("cobPhone"),ok=document.getElementById("cobOk");q.pay=Object.assign({},q.pay||{},{phone:ph?ph.value.trim():"",ok:!!(ok&&ok.checked)});saveApp();cobRepublish(q).then(()=>cobSetup(q))}});
 document.addEventListener("change",e=>{const el=e.target;if(el&&el.id==="cobDate"){const q=QS().items[el.dataset.id];if(!q)return;q.pay=Object.assign({},q.pay||{},{date:el.value});saveApp();cobRepublish(q)}});
 /* estado das cobranças (do servidor) */
 async function cobLoad(force){if(!force&&COB.d&&Date.now()-COB.at<60000)return;if(typeof qCanLink==="function"&&!qCanLink())return;
@@ -11835,7 +11841,7 @@ function cobCard(){const qs=qList().filter(q=>q&&q.pubId&&q.status==="aprovado"&
   if(c.paid){st=`<span class="tiny" style="color:var(--money)">✅ Pago</span>`}
   else if(c.claim){st=`<span class="tiny" style="color:var(--warn)">O cliente disse que pagou em ${qDateBR(new Date(Date.parse(c.claim)-3*36e5).toISOString().slice(0,10))}</span>`;act=`<div class="row" style="gap:6px"><button class="btn sm" data-act="cobOk" data-v="${q.pubId}">Recebi</button><button class="btn ghost sm" data-act="cobNo" data-v="${q.pubId}">Não recebi</button></div>`}
   else{const bits=[];if(c.undelivered)bits.push(`<span style="color:var(--need)">⚠️ Os lembretes não estão chegando (o cliente pode ter bloqueado ou trocado de número)</span>`);
-   else if(c.optout)bits.push("O cliente pediu para parar os lembretes");else if(c.ended)bits.push(`${c.sent} lembretes enviados · encerrados`);else if(c.optin)bits.push(c.sent?`${c.sent} lembrete(s) enviado(s)`:"Lembretes ativados pelo cliente");else bits.push("Aguardando o pagamento");
+   else if(c.optout)bits.push(`<span style="color:var(--need)">O cliente pediu para parar os lembretes. Cobre diretamente.</span>`);else if(c.ended)bits.push(`${c.sent} lembretes enviados · encerrados`);else if(c.optin)bits.push(c.sent?`${c.sent} lembrete(s) enviado(s)`:"Lembretes no WhatsApp ativados");else if(isPlusUser())bits.push("Sem WhatsApp do cliente: sem lembretes");else bits.push("Aguardando o pagamento");
    st=`<span class="tiny muted">${bits.join(" · ")}</span>`;act=`<button class="btn ghost sm" data-act="cobOk" data-v="${q.pubId}">Marcar como pago</button>`}
   return `<div class="stack-s" style="padding:10px 0;border-top:1px solid var(--line,rgba(0,0,0,.06))"><div class="row between"><b class="small">${esc(q.client.name||"Cliente")} · nº ${qNum(q)}</b><b class="num small">${brl(t)}</b></div><span class="tiny muted">Pagamento ${venc}</span>${st}${act}</div>`};
  return `<div class="card stack-s" id="cobCard"><b>💰 Cobranças</b>${qs.sort((a,b)=>String(a.pay.date).localeCompare(String(b.pay.date))).map(row).join("")}</div>`}

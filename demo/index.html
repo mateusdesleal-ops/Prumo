@@ -8118,7 +8118,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.12";
+const PRUMO_V="3.13";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10959,7 +10959,7 @@ const WA_NUM="554488059426";
 const WA={d:null,unsub:null};
 const waPath=()=>`data/users/${ME.uid}/wa`;
 const waOn=()=>!!(Store.cloud&&!Store.demo&&typeof ME!=="undefined"&&ME&&ME.uid);
-function waWatch(){if(WA.unsub||!waOn())return;try{WA.unsub=Store.db.doc(waPath()).onSnapshot(s=>{const was=WA.d&&WA.d.linked;WA.d=s&&s.exists?s.data():null;if(!was&&WA.d&&WA.d.linked){toast("💬 WhatsApp conectado! Mande “gastei 30 no mercado” para testar.",5000);const m=document.getElementById("modal");if(m&&m.querySelector("#wa_box"))A.waOpen()}render()})}catch(e){}}
+function waWatch(){if(WA.unsub||!waOn())return;try{WA.unsub=Store.db.doc(waPath()).onSnapshot(s=>{const first=!WA.loaded;WA.loaded=true;const was=WA.d&&WA.d.linked;WA.d=s&&s.exists?s.data():null;if(!first&&!was&&WA.d&&WA.d.linked){toast("💬 WhatsApp conectado! Mande “gastei 30 no mercado” para testar.",5000);const m=document.getElementById("modal");if(m&&m.querySelector("#wa_box"))A.waOpen()}render()})}catch(e){}}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(waOn()&&S.profile&&S.profile.created)waWatch()}catch(e){}return x}}
 const waCode=()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";const a=new Uint32Array(6);crypto.getRandomValues(a);a.forEach(n=>s+=c[n%c.length]);return s};
 const waMask=p=>{const d=String(p||"").replace(/\D/g,"");return d?"•••• "+d.slice(-4):""};

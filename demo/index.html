@@ -8118,7 +8118,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.10";
+const PRUMO_V="3.11";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10890,7 +10890,7 @@ function fmLocSet(txt,pos){FM().loc[ME.uid]={txt:String(txt).slice(0,60),at:Date
 Object.assign(A,{
  fmLoc:el=>fmLocSet(el.dataset.v),
  fmLocTxt:()=>{const t=v("fm_loct").trim();if(!t){toast("Escreva o aviso.");return}fmLocSet("📍 "+t)},
- fmLocGps:()=>{if(!navigator.geolocation){toast("Este aparelho não informa a localização.");return}toast("Pegando a sua localização…");navigator.geolocation.getCurrentPosition(p=>fmLocSet("📍 Estou aqui",{lat:p.coords.latitude,lng:p.coords.longitude}),()=>toast("Sem permissão de localização. Libere nos ajustes para usar."),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}});
+ fmLocGps:()=>{if(!navigator.geolocation){toast("Este aparelho não informa a localização.");return}toast("Pegando a sua localização…");navigator.geolocation.getCurrentPosition(p=>fmLocSet("📍 Estou aqui",{lat:p.coords.latitude,lng:p.coords.longitude}),e=>toast(e&&e.code===1?"Sem permissão de localização. No iPhone: Ajustes › Prumo › Localização › Durante o Uso.":"Não consegui achar a sua localização agora. Tente de novo em um lugar aberto."),{enableHighAccuracy:false,timeout:12000,maximumAge:120000})}});
 /* ---------------- compromisso a partir de mensagem ---------------- */
 function fmParseMsg(txt){const s=String(txt||"");const n=fmNorm(s);const td=parseDate(today());let date="",time="";
  let m=n.match(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/);if(m){let y=m[3]?+m[3]:td.getFullYear();if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&d<td)d.setFullYear(y+1);date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}

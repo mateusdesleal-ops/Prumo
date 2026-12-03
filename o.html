@@ -87,11 +87,27 @@ function qDocHTML(q,cfg,o){o=o||{};cfg=cfg||{};const sh=Object.assign({logo:true
   else if(R.status==="recusado")actions=`<div class="warn">Este orçamento foi encerrado.</div>`;
   else if(expired)actions=`<div class="warn">Este orçamento venceu em ${qDateBR(d.validUntil)}. Fale com quem enviou para atualizar.</div>`;
   else actions=`<div class="noprint" id="apBox"><input id="apName" placeholder="Seu nome (para confirmar)" value="${qEsc((q.client||{}).name||"")}"><button class="btn" id="apBtn" style="background:${col};color:#fff">Aprovar orçamento</button></div>`;
+  /* pagamento: data, "Já fiz o pagamento" e lembretes pelo WhatsApp (só depois de aprovado) */
+  const pay=d.pay&&(d.pay.mode==="on"||d.pay.mode==="until")&&d.pay.date?d.pay:null;
+  if(pay&&R.status!=="recusado")actions+=`<div class="noprint" id="payBox" style="border:1.5px solid ${col};border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px"><b>💰 Pagamento ${pay.mode==="until"?"até":"em"} ${qDateBR(pay.date)}</b><div id="payInner" style="font-size:14px;color:#555">${R.status==="aprovado"?"Carregando…":"Depois de aprovar, aqui aparece o botão para avisar que você pagou."}</div></div>`;
   root.innerHTML=qDocHTML(q,cfg,{qrSvg,pixButtons,actions})+`<button class="btn noprint" onclick="window.print()" style="background:#fff;color:#1f2328;border:1.5px solid #ddd">Salvar em PDF ou imprimir</button>`;
+  if(pay&&R.status==="aprovado")payLoad(pay,q,cfg,col);
   const cp=document.getElementById("copyPix");if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(d.pix);cp.textContent="Copiado! Cole no app do banco"}catch(e){prompt("Copie o código PIX:",d.pix)}};
   const ab=document.getElementById("apBtn");if(ab)ab.onclick=async()=>{const n=document.getElementById("apName").value.trim();if(!n){document.getElementById("apName").focus();return}ab.disabled=true;ab.textContent="Aprovando…";
    const {data,error}=await sb.rpc("approve_public_quote",{p_id:id,p_name:n});if(error||!data){ab.disabled=false;ab.textContent="Aprovar orçamento";alert("Não foi possível aprovar agora. Tente de novo.");return}R=data;draw();
    if(R.status==="aprovado"&&cfg.wa){const go=confirm("Orçamento aprovado! Quer avisar pelo WhatsApp?");if(go)location.href=qWaLink(cfg.wa,`Olá! Aprovei o orçamento nº ${qNum(q)}.`)}}}
+ async function cob(body){const r=await fetch(`${C.supabaseUrl}/functions/v1/cobranca`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({id},body))});return r.json()}
+ async function payLoad(pay,q,cfg,col){const box=document.getElementById("payInner");if(!box)return;let st;try{st=await cob({a:"status"})}catch(e){box.textContent="Não foi possível carregar agora.";return}payDraw(st,pay,q,cfg,col)}
+ function payDraw(st,pay,q,cfg,col){const box=document.getElementById("payInner");if(!box)return;const who=qEsc(cfg.name||"quem enviou");let h="";
+  if(st.paid)h=`<div class="ok">Pagamento confirmado por ${who}. Obrigado!</div>`;
+  else if(st.claim)h=`<div class="ok" style="background:#FFF6E0;color:#8a5a00">Você avisou que pagou em ${qDateBR(new Date(Date.parse(st.claim)-3*36e5).toISOString().slice(0,10))}. ${who} vai conferir e confirmar.</div>`;
+  else h=`${d0pix()}<button class="btn" id="paidBtn" style="background:${col};color:#fff">✅ Já fiz o pagamento</button>`;
+  if(!st.paid&&st.plus){if(st.optin)h+=`<div style="font-size:13px;color:#555">🔔 Lembretes no WhatsApp ativados${st.phone?" ("+qEsc(st.phone)+")":""}. Para parar, responda PARAR em qualquer lembrete.</div>`;
+   else if(!st.claim)h+=`<div style="border-top:1px solid #eee;padding-top:10px;display:flex;flex-direction:column;gap:6px"><b style="font-size:14px">Quer um lembrete no WhatsApp?</b><span style="font-size:13px;color:#555">O Prumo avisa 1 dia antes e no dia do pagamento e, se ainda não estiver confirmado, a cada 3 dias (no máximo 5 vezes). Para parar, é só responder PARAR.</span><input id="optPhone" inputmode="tel" placeholder="Seu WhatsApp com DDD" value="${qEsc((q.client||{}).phone||"")}" style="margin:0"><button class="btn" id="optBtn" style="background:#25D366;color:#fff">Quero receber lembretes</button></div>`}
+  box.innerHTML=h;
+  const pb=document.getElementById("paidBtn");if(pb)pb.onclick=async()=>{if(!confirm(`Confirmar que você já pagou ${who}? Vamos avisar para conferir.`))return;pb.disabled=true;pb.textContent="Avisando…";try{payDraw(await cob({a:"paid"}),pay,q,cfg,col)}catch(e){pb.disabled=false;pb.textContent="✅ Já fiz o pagamento";alert("Não foi possível avisar agora. Tente de novo.")}};
+  const ob=document.getElementById("optBtn");if(ob)ob.onclick=async()=>{const ph=document.getElementById("optPhone").value;if(String(ph).replace(/\D/g,"").length<10){document.getElementById("optPhone").focus();return}ob.disabled=true;ob.textContent="Ativando…";const r=await cob({a:"optin",phone:ph}).catch(()=>null);if(!r||r.error){ob.disabled=false;ob.textContent="Quero receber lembretes";alert(r&&r.error==="telefone"?"Confira o número com DDD.":"Não foi possível ativar agora.");return}payDraw(r,pay,q,cfg,col)}}
+ function d0pix(){return R&&R.data&&R.data.pix?`<span style="font-size:13px;color:#555">Pague pelo Pix acima e depois toque no botão para avisar.</span>`:""}
  sb.rpc("get_public_quote",{p_id:id}).then(({data,error})=>{if(error)return fail("Não foi possível carregar agora. Tente de novo em instantes.");if(!data)return fail("Este orçamento não existe mais.");R=data;draw()}).catch(()=>fail("Sem conexão com a internet."));
 })();
 </script>

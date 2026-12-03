@@ -8117,7 +8117,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.11";
+const PRUMO_V="3.12";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10560,8 +10560,10 @@ const ACCENTS={rosa:{n:"Rosa",c:"#D9577E"},verde:{n:"Verde",c:"#0E7C66",l:["#0E7
  roxo:{n:"Roxo",c:"#7A4CC2",l:["#7A4CC2","#E8DEF8","#A786E0"],d:["#B79CF0","#2E2445","#B79CF0"]},
  laranja:{n:"Laranja",c:"#C8601A",l:["#C8601A","#FBE3D0","#F0A060"],d:["#F4A262","#43301F","#F4A262"]},
  grafite:{n:"Grafite",c:"#2B1E24",l:["#2B1E24","#F1ECEE","#7A6A72"],d:["#E8DDE1","#3A3034","#B49FA8"]}};
-(function(){const v=([a,b,c])=>`--pig-deep:${a}!important;--want:${a}!important;--pig-soft:${b}!important;--pig:${c}!important;`;let css="";
- for(const [k,x] of Object.entries(ACCENTS)){if(!x.l)continue;css+=`html.ac-${k}{${v(x.l)}}@media (prefers-color-scheme: dark){html.ac-${k}:not([data-theme="light"]){${v(x.d)}}}html.ac-${k}[data-theme="dark"]{${v(x.d)}}`}
+(function(){const v=([a,b,c],on)=>`--pig-deep:${a}!important;--want:${a}!important;--pig-soft:${b}!important;--pig:${c}!important;--on-accent:${on}!important;`;let css="";
+ /* no tema escuro as cores de destaque são claras: o texto dos botões vira escuro para dar leitura */
+ for(const [k,x] of Object.entries(ACCENTS)){if(!x.l)continue;css+=`html.ac-${k}{${v(x.l,"#fff")}}@media (prefers-color-scheme: dark){html.ac-${k}:not([data-theme="light"]){${v(x.d,"#1E1519")}}}html.ac-${k}[data-theme="dark"]{${v(x.d,"#1E1519")}}`}
+ css+=`.btn:not(.line):not(.ghost):not(.money):not(.danger){color:var(--on-accent,#fff)}[style*="background:var(--pig-deep)"][style*="color:#fff"],.fab,.badge,.supdot,.tab-k,.envcount{color:var(--on-accent,#fff)!important}`;
  const st=document.createElement("style");st.id="accentCss";st.textContent=css;document.head.appendChild(st)})();
 function applyAccent(){try{const a=(S&&S.profile&&S.profile.accent)||"rosa";const h=document.documentElement;Object.keys(ACCENTS).forEach(k=>h.classList.toggle("ac-"+k,k===a&&k!=="rosa"))}catch(e){}}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);applyAccent();return x}}

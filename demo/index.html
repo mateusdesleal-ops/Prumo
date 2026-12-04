@@ -8123,7 +8123,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.17";
+const PRUMO_V="3.18";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11878,6 +11878,66 @@ A.qRenew=el=>{const id=el.dataset.v,q=QS().items[id];if(!q)return;const n=+q.val
  const c=new Date(String(q.created).slice(0,10)+"T12:00:00"),t=new Date(today()+"T12:00:00");
  q.validity=Math.round((t-c)/864e5)+n;commit();toast(`Validade renovada: até ${qDateBR(qValidUntil(q))}.`);closeModal();qSendModal(id,true)};
 A.qSendAnyway=el=>{closeModal();qSendModal(el.dataset.v,true)};
+
+/* ---------- Lembretes amigáveis ----------
+   Empurrõezinhos ao longo do dia, em tom leve: registrar o almoço e o jantar, mexer o corpo depois das 18h
+   e dar uma chance à meditação (um dia de manhã, outro à noite). Só chega se a pessoa ainda não registrou
+   aquilo no dia. Vão junto com os lembretes da agenda (servidor), então chegam com o app fechado.
+   Dá para desligar tudo ou cada um em Perfil › Lembretes amigáveis (S.profile.nudges). */
+const NUDGE_DEF={on:true,almoco:true,jantar:true,ex:true,medit:true};
+const nudgeCfg=()=>Object.assign({},NUDGE_DEF,(S.profile&&S.profile.nudges)||{});
+const NUDGE_CHATO="Sei que é chato receber notificação, mas estou aqui só para te ajudar a colocar sua vida em ordem ❤️";
+const NUDGE_TXT={
+ almoco:[["🍽️ E o almoço, saiu?","Conta pra mim o que você comeu. Leva 10 segundos e o seu dia fica completinho."],
+  ["🍛 Hora do almoço!","Já almoçou? Anota aqui antes que a memória vá embora junto com a sobremesa."],
+  ["🥗 Psiu, almoço!","Registra o que comeu hoje. Se pulou, marca \"não almocei\" que tá tudo certo também."],
+  ["🍽️ Bateu a fome?","Quando terminar, me conta o almoço."]],
+ jantar:[["🌙 E a janta?","Anota o que você jantou e fecha o dia de alimentação com chave de ouro."],
+  ["🍝 Jantar registrado?","Um toque e pronto. Se não jantou, marca \"não jantei\" sem culpa."],
+  ["🥘 Hora da janta!","Me conta o que tem no prato hoje."],
+  ["🌙 Quase fechando o dia","Só falta a janta para o seu diário de comida ficar completo."]],
+ ex:[["🏃 Bora mexer o corpo?","Uma caminhada de 20 minutos já conta. Depois é só registrar aqui."],
+  ["💪 Que tal um treininho?","Academia, corrida, dança na sala... vale tudo! Me conta quando fizer."],
+  ["🚶 Fim de tarde pede movimento","Nem que seja uma volta no quarteirão. Seu corpo agradece."],
+  ["🏋️ Já treinou hoje?","Se já, registra pra gente comemorar. Se não, ainda dá tempo!"]],
+ medit_m:[["🧘 Bom dia! 5 minutinhos?","Dá uma chance para a meditação antes do dia começar a correr."],
+  ["☀️ Respira fundo","Uma meditação curtinha de manhã muda o tom do dia inteiro."],
+  ["🧘 Café, água e... respiração","Que tal 3 minutos de respiração guiada antes de abrir as mensagens?"]],
+ medit_n:[["🌙 Desacelera um pouquinho","Uma meditação antes de dormir ajuda o sono a vir mais fácil."],
+  ["🧘 Fim de dia","Dá uma chance para a meditação: 5 minutos e a cabeça fica mais leve."],
+  ["😌 Hora de soltar o dia","Respira com o Prumo antes de deitar. Prometo que é rapidinho."]]};
+/* escolhe o texto pelo dia (fixo para o mesmo dia, para não mudar a cada sincronização) e às vezes inclui o recado carinhoso */
+const nudgeHash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+function nudgePick(k,d){const L=NUDGE_TXT[k];const h=nudgeHash(k+d);const [t,b]=L[h%L.length];return {title:t,body:h%3===0?`${b} ${NUDGE_CHATO}`:b}}
+const nudgeAte=(d,meal)=>{try{if(((S.food&&S.food.skip&&S.food.skip[d])||{})[meal])return true;return vals((S.food&&S.food.logs)||{}).some(l=>l&&l.date===d&&l.meal===meal)}catch(e){return false}};
+const nudgeMoved=d=>{try{return vals((S.ex&&S.ex.logs)||{}).some(l=>l&&l.date===d)}catch(e){return false}};
+const nudgeMeditated=d=>{try{return (Array.isArray(S.med&&S.med.log)?S.med.log:[]).some(x=>x&&x.d===d)}catch(e){return false}};
+function nudgeList(){const c=nudgeCfg();if(!c.on||!S.profile||!S.profile.created)return[];const out=[];const now=Date.now();
+ const add=(k,txtK,d,hm,url)=>{const [h,m]=hm.split(":").map(Number);const at=parseDate(d);at.setHours(h,m,0,0);if(at.getTime()<now-60000)return;
+  const p=nudgePick(txtK,d);out.push({id:`nudge|${k}|${d}`,at:at.toISOString(),title:p.title,body:p.body,url})};
+ for(let i=0;i<7;i++){const d=addDays(today(),i);
+  if(c.almoco&&!nudgeAte(d,"almoco"))add("almoco","almoco",d,"12:40","/?go=food&m=almoco");
+  if(c.jantar&&!nudgeAte(d,"jantar"))add("jantar","jantar",d,"20:10","/?go=food&m=jantar");
+  if(c.ex&&!nudgeMoved(d))add("ex","ex",d,"18:40","/?go=exlog");
+  if(c.medit&&!nudgeMeditated(d)){const manha=nudgeHash(d)%2===0;add("medit",manha?"medit_m":"medit_n",d,manha?"07:40":"21:40","/?go=medit")}}
+ return out}
+{const _rl=remList;remList=function(){const base=_rl.apply(this,arguments);try{return base.concat(nudgeList()).sort((a,b)=>a.at.localeCompare(b.at)).slice(0,300)}catch(e){return base}}}
+/* tocar na notificação: abre direto onde registra */
+function nudgeGo(q){const go=q.get("go");if(!["food","exlog","medit"].includes(go))return false;
+ if(typeof TEAM!=="undefined"&&TEAM&&typeof teamExit==="function")teamExit();try{closeModal()}catch(e){}
+ UI.tab="ex";if(go==="food"){UI.ex="comida";UI.foodDay=today();if(q.get("m"))UI.foodMeal=q.get("m")}else if(go==="medit")UI.ex="medit";else UI.ex="comida";
+ window.scrollTo(0,0);render();if(go==="exlog")setTimeout(()=>{try{exForm(null)}catch(e){}},80);return true}
+try{const q=new URLSearchParams(location.search);if(["food","exlog","medit"].includes(q.get("go"))){history.replaceState({},"",location.pathname);setTimeout(()=>nudgeGo(q),400)}}catch(e){}
+{const _nr=notifRoute;notifRoute=function(u){try{if(nudgeGo(new URL(u,location.origin).searchParams))return}catch(e){}return _nr.apply(this,arguments)}}
+/* Perfil: ligar e desligar */
+function nudgeCard(){const c=nudgeCfg();
+ const sw=(k,t,sub,last)=>`<label class="check sw${last?" nob":""}"><span class="grow"><b>${t}</b><br><span class="small muted">${sub}</span></span><input type="checkbox" class="nudgeT" data-k="${k}" role="switch" ${c[k]?"checked":""} ${k!=="on"&&!c.on?"disabled":""}></label>`;
+ return `<div class="card stack" id="nudgeCard" style="gap:0"><h3 style="margin:0 0 6px">🔔 Lembretes amigáveis</h3>
+ ${sw("on","Receber lembretes amigáveis","Um empurrãozinho para registrar o dia. Só chega se você ainda não registrou.")}
+ ${c.on?sw("almoco","🍽️ Almoço","Perto de 12h40")+sw("jantar","🌙 Jantar","Perto de 20h10")+sw("ex","🏃 Exercício","Depois das 18h (18h40)")+sw("medit","🧘 Meditação","Um dia de manhã (7h40), outro à noite (21h40)",1):""}</div>`}
+document.addEventListener("change",e=>{const el=e.target;if(!el||!el.classList||!el.classList.contains("nudgeT"))return;const n=Object.assign({},nudgeCfg());n[el.dataset.k]=el.checked;S.profile.nudges=n;commit();
+ try{remSync(true)}catch(x){}if(el.dataset.k==="on")render();toast(el.dataset.k==="on"?(el.checked?"Lembretes amigáveis ligados ❤️":"Lembretes amigáveis desligados. Se mudar de ideia, é só ligar aqui."):(el.checked?"Esse lembrete voltou.":"Pronto, esse eu não mando mais."))});
+{const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);try{return h.replace(/<\/div>\s*$/,nudgeCard()+"</div>")}catch(e){return h}}}
 
 /* início */
 (function boot(){

@@ -5804,10 +5804,15 @@ A.admSend=async el=>{const body=v("admMsg").trim();if(!body){toast("Escreva a me
 async function admLoadMsgs(email){try{const {data}=await sb.rpc("admin_user_messages",{p_email:email});ADM.msgs=data||[]}catch(e){ADM.msgs=[]}}
 
 /* ---------- Orçamentos: link público para o cliente ---------- */
-function qPublicUrl(pubId){return new URL("o.html?id="+pubId,document.baseURI).href}
+/* no app do iPhone o endereço é capacitor://localhost: o link do cliente sempre vai para o site */
+function qPublicUrl(pubId){const b=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname)?document.baseURI:"https://prumovidaemordem.com.br/";return new URL("o.html?id="+pubId,b).href}
 function qSnapshot(q){const c=Object.assign({},QS().cfg);return{q:{num:q.num,client:q.client,items:q.items,discount:q.discount,validity:q.validity,notes:q.notes,showPix:q.showPix,showWa:q.showWa,created:q.created},cfg:c,pix:qPixFor(q),validUntil:qValidUntil(q)}}
 async function qPublish(q){if(!qCanLink())throw new Error("entre com sua conta");const Q=QS().items[q.id]||q;if(!Q.pubId){Q.pubId=(crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));saveApp()}
- const {error}=await sb.from("quotes_public").upsert({id:Q.pubId,data:qSnapshot(Q),updated_at:new Date().toISOString()});if(error)throw error;return qPublicUrl(Q.pubId)}
+ const up=()=>sb.from("quotes_public").upsert({id:Q.pubId,data:qSnapshot(Q),updated_at:new Date().toISOString()});
+ let {error}=await up();
+ /* o link já foi criado por outra pessoa da equipe (ou outra conta): este orçamento ganha um link próprio */
+ if(error&&(error.code==="42501"||/row-level security/i.test(error.message||""))){Q.pubId=crypto.randomUUID?crypto.randomUUID():Q.pubId.replace(/.$/,c=>((parseInt(c,16)+1)%16).toString(16));saveApp();({error}=await up());if(!error&&Q.status&&!["rascunho","pendente"].includes(Q.status))try{await qPushStatus(Q)}catch(e){}}
+ if(error)throw error;return qPublicUrl(Q.pubId)}
 async function qPushStatus(q){if(!qCanLink()||!q.pubId)return;await sb.from("quotes_public").update({status:q.status==="rascunho"?"pendente":q.status}).eq("id",q.pubId)}
 async function qUnpublish(pubId){if(!qCanLink())return;await sb.from("quotes_public").delete().eq("id",pubId)}
 async function qSync(){if(!qCanLink())return;try{const {data,error}=await sb.from("quotes_public").select("id,status,approved_at,approved_name");if(error||!data)return;const by={};data.forEach(r=>by[r.id]=r);let changed=0,newly=[];
@@ -8117,7 +8122,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.13";
+const PRUMO_V="3.14";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros

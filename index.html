@@ -3749,7 +3749,7 @@ const A={
  mKeep:()=>{const b=document.getElementById("mConfirm");if(b)b.remove()},
  mDiscard:()=>{UI.mDirty=false;closeModal()},
  hideEl:el=>{document.getElementById(el.dataset.v).hidden=true},
- askDel:()=>{const b=document.querySelector(".sheet [id^=del]");if(b){b.hidden=false;b.scrollIntoView({block:"nearest"})}},
+ askDel:()=>{const b=document.querySelector(".sheet [id^=del],.sheet [id$=Del]");if(b){b.hidden=false;b.scrollIntoView({block:"nearest"})}},
  onbNext:()=>{onbSave();if(UI.onb===0&&!ONB.name){toast("Digite seu nome para continuar.");return}if(UI.onb===0){UI.focusSel=(ONB.focus||[]).slice();UI.onb=0.5}else if(UI.onb===0.5)UI.onb=1;else UI.onb++;render()},
  onbBack:()=>{onbSave();UI.onb=UI.onb===4&&ONB.pet?3.5:UI.onb===3.5?3:UI.onb===1?(UI.focusSel=(ONB.focus||[]).slice(),0.5):UI.onb===0.5?0:Math.max(-1,UI.onb-1);render()},
  onbPet:el=>{ONB.pet=el.dataset.v==="1";UI.onb=ONB.pet?3.5:4;render()},
@@ -8122,7 +8122,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.15";
+const PRUMO_V="3.16";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros

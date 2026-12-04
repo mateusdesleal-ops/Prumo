@@ -8123,7 +8123,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.14";
+const PRUMO_V="3.15";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11858,6 +11858,21 @@ A.cobOk=el=>cobConfirm(el.dataset.v,true);A.cobNo=el=>cobConfirm(el.dataset.v,fa
 {const _h=qViewHist;qViewHist=function(){const h=_h.apply(this,arguments);try{return cobCard()+h}catch(e){return h}}}
 /* notificação de pagamento abre direto o histórico de orçamentos */
 if(/[?&]go=orc\b/.test(location.search)){setTimeout(()=>{try{UI.tab="fin";UI.fin="orc";UI.qtab="hist";history.replaceState(null,"",location.pathname);render();cobLoad(true)}catch(e){}},1500)}
+
+/* ---------- Orçamento vencido na hora de enviar ----------
+   Vencido, o cliente não vê o botão de aprovar. Antes de enviar, o app avisa e oferece renovar a validade a partir de hoje
+   (mantém a data de emissão e o mesmo número de dias de validade, contados a partir de hoje). */
+const qExpired=q=>{if(!q||!["rascunho","pendente",undefined,""].includes(q.status))return false;const vu=qValidUntil(q);return !!vu&&vu<today()};
+{const _qs=qSendModal;qSendModal=function(id,force){const q=QS().items[id];
+ if(!force&&qExpired(q)){const n=+q.validity||7;
+  openModal("Este orçamento venceu",`<div class="stack"><p class="small">O orçamento nº ${qNum(q)} venceu em <b>${qDateBR(qValidUntil(q))}</b>. Vencido, o cliente consegue ver, mas <b>não consegue aprovar</b> pelo link.</p>
+  <button class="btn block" data-act="qRenew" data-v="${id}">Renovar validade a partir de hoje (${n} dia${n>1?"s":""})</button>
+  <button class="btn ghost block" data-act="qSendAnyway" data-v="${id}">Enviar assim mesmo</button></div>`);return}
+ return _qs.apply(this,arguments)}}
+A.qRenew=el=>{const id=el.dataset.v,q=QS().items[id];if(!q)return;const n=+q.validity||7;
+ const c=new Date(String(q.created).slice(0,10)+"T12:00:00"),t=new Date(today()+"T12:00:00");
+ q.validity=Math.round((t-c)/864e5)+n;commit();toast(`Validade renovada: até ${qDateBR(qValidUntil(q))}.`);closeModal();qSendModal(id,true)};
+A.qSendAnyway=el=>{closeModal();qSendModal(el.dataset.v,true)};
 
 /* início */
 (function boot(){

@@ -7257,7 +7257,7 @@ function plusRoute(){if(TEAM)return "Equipes";
 ["ccImport","paySlip","teamNew"].forEach(k=>{const o=A[k];if(typeof o!=="function")return;A[k]=function(el){if(!isPlus()){plusModal(k==="paySlip"?"Importar holerite":k==="ccImport"?"Importar fatura em PDF":"Equipes");return}return o.apply(this,arguments)}});
 if(typeof teamEnter==="function"){const _te=teamEnter;teamEnter=function(){if(!isPlus()){plusModal("Equipes");return}return _te.apply(this,arguments)}}
 
-function plusPerks(){return [["💳","Cartões, faturas e importação de PDF e holerite"],["📉","Dívidas, diagnóstico e plano para sair delas"],["🏦","Meu dinheiro: bancos, caixinhas e investimentos"],["📌","Contas fixas, orçamentos e “Posso comprar?”"],["🍎","Saúde completa: alimentação, água, peso e exercícios"],["🧘","Meditações e respirações guiadas"],["🗓️","Agenda, tarefas e projetos"],["👥","Equipes, vaquinhas e desafios em grupo"]]}
+function plusPerks(){return [["🍎","Saúde completa: alimentação, água, peso, exercícios e jejum"],["🧘","Meditações e respirações guiadas"],["🗓️","Agenda, tarefas, projetos e lembretes"],["📚","Estudos: audiolivros, cursos e resumos de livros"],["🤖","WhatsApp, Perguntar ao Prumo, cupons, importar faturas e gastos falando"],["👥","Equipes, família, vaquinhas e desafios em grupo"],["🙏","Oração, notas, metas e o seu porquinho"],["💳","Finanças continua grátis para sempre"]]}
 function plusPlanBtn(id){const p=(PLUS.prods||{})[id];const price=p&&p.price||PLUS_PRICE[id];const per=id==="anual"?"por ano":"por mês";
  const P=PLUS.prods||{},m=P.mensal,a=P.anual;let save=37,perMo="R$ 12,49";
  if(m&&a&&m.value>0&&a.value>0){save=Math.round((1-a.value/(m.value*12))*100);const cur=String(a.price).replace(/[\d\s.,\u00a0]+$/,"").trim()||"R$";perMo=cur+" "+(Math.floor(a.value/12*100)/100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -8122,7 +8122,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.18";
+const PRUMO_V="3.19";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10063,7 +10063,7 @@ const LP_FEAT=[
 const LP_CMP=[["💰","App de finanças","R$ 39,00/mês"],["✅","App de tarefas e agenda","R$ 24,90/mês"],["🏋️","App de treino em casa","R$ 14,90/mês"],["🧘","App de meditação","R$ 16,66/mês"],["📖","App de resumos de livros","R$ 59,90/mês"],["🙏","App de oração","R$ 20,83/mês"],["🔒","App de bloqueio de distrações","R$ 9,99/mês"]];
 const LP_ALL=["💰 Finanças do mês","💸 Pode gastar hoje","📸 Foto do cupom","📄 PDF do comprovante","🎙️ Gasto por voz","💬 WhatsApp do Prumo","💳 Cartões e faturas","🧮 Parcelas","🔮 Próximos 30 dias","🎯 Limites por categoria","🔎 Caçador de assinaturas","🔁 Contas fixas","📉 Plano de dívidas","🛒 Posso comprar?","🐷 Cofrinhos","👧 Cofrinho dos filhos","🤝 Me devem","🎁 Destino do 13º","🏦 Contas e saldos","📈 Carteira com cotação automática","🏢 Espaço da empresa (MEI/CNPJ)","📥 Importar extrato","📊 Relatório Excel e PDF","📸 Fechamento do mês","🍕 Dividir a conta","💑 Finanças do casal","🧾 Orçamentos para clientes","🎉 Vaquinhas","📅 Agenda","☑️ Tarefas e projetos","🔔 Lembretes no celular","⏱️ Modo foco e timer","🔒 Bloqueio de apps","☔ Aviso de chuva","💧 Água","💊 Remédios","🏃 Exercícios","🔥 Treino guiado por voz","🧘 Meditação","🥗 Alimentação","⚖️ Peso","⌚ App Saúde do iPhone","📖 Resumos de livros","🎓 Cursos com certificado","📚 Leituras","🎧 Audiolivros","🎙️ Podcasts","🙏 Oração","💗 Seu motivo","🧭 Check-up PRUMO","🗓️ Resumo da semana","👥 Equipes","🏆 Desafios em grupo","📷 Mural da equipe","🔥 Sequência com prêmios","🐷 Porquinho com roupinhas","🖤 Modo Foco","✨ Figurinhas","📱 Widget do iPhone","🌙 Modo escuro","🧮 Calculadoras grátis","📈 Previsão de 12 meses","💡 Alertas personalizados","⚙️ Regras automáticas","🏷️ Etiquetas","⏱️ Compra em horas de trabalho","📝 Notas e listas","🗓️ Meu dia","⏰ Aviso de horário que bate","🎨 Cor de destaque","👨‍👩‍👧 Espaço da família","🛒 Lista de compras da família","🍲 Cardápio e receitas","🎂 Aniversários","🎒 Horários das crianças","📇 Contatos da família","📄 Documentos da família","📍 Cheguei em casa","📺 Tela da cozinha","📲 Apple Pay automático"];
 const LP_FAQ=[
- ["Quanto custa o Prumo?","O Prumo custa R$ 19,90 por mês ou R$ 149,90 por ano. No plano anual, você testa tudo grátis por 7 dias e, se não gostar, cancela antes do fim do teste sem pagar nada. Antes de assinar, dá para criar a conta e conhecer todas as telas do app."],
+ ["Quanto custa o Prumo?","A parte de Finanças é grátis para sempre: gastos, renda, cartões, dívidas, contas fixas, orçamentos e o resto. O app completo (saúde, agenda, estudos, oração, equipes, WhatsApp e mais) custa R$ 19,90 por mês ou R$ 149,90 por ano. No plano anual, você testa tudo grátis por 7 dias e, se não gostar, cancela antes do fim do teste sem pagar nada."],
  ["Preciso conectar minha conta do banco?","Não. Você anota pelo app (digitando, falando ou com a foto do comprovante) ou importa o extrato do banco em OFX ou CSV. O Prumo nunca pede a senha do seu banco."],
  ["Funciona no iPhone e no Android?","No iPhone há o app na App Store. Em qualquer aparelho, inclusive Android e computador, o Prumo funciona direto no navegador, neste site, e dá para colocar o ícone na tela inicial."],
  ["Meus dados ficam seguros?","Seus dados ficam guardados na sua conta, com conexão segura, seguindo a LGPD. Não há anúncios no app. Você pode baixar uma cópia ou apagar sua conta quando quiser."],
@@ -10084,14 +10084,14 @@ function lpHTML(authCard){const pig=LP.mode==="pig";
   <h1>Chega de pagar um app <span>para cada coisa.</span></h1>
   <p class="lp-lead">Finanças, treino, saúde, estudos, agenda e fé num app só. Anote gastos falando ou com a foto do cupom, veja o que vence nos próximos 30 dias, treine em casa com voz te guiando, lembre dos remédios, leia resumos de livros e cuide da sua fé. Com um porquinho que comemora cada passo, ou no Modo Foco, sem mascote.</p>
   <div class="lp-cta"><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar conta e conhecer</button><button class="lp-btn ghost" data-act="howVideo">▶ Ver como funciona</button></div>
-  <div class="lp-trust"><span>✓ 7 dias grátis no plano anual</span><span>✓ Completo por R$ 19,90/mês</span><span>✓ Sem anúncios</span></div>
+  <div class="lp-trust"><span>✓ Finanças grátis para sempre</span><span>✓ Completo por R$ 19,90/mês</span><span>✓ Sem anúncios</span></div>
   <a class="lp-store" href="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965" target="_blank" rel="noopener"> Baixar na App Store</a>
  </div><div class="lp-auth" id="entrar">${authCard}</div></section>
  <section class="lp-strip">${lpPhone("inicio.jpg","Tela inicial","s1")}${lpPhone("financas.jpg","Finanças","s2")}${lpPhone("saude.jpg","Desafio Prumo","s3")}</section>
 
  <section class="lp-sec" id="precos"><span class="lp-eyebrow">Faça as contas</span><h2>Tudo separado custa caro. No Prumo, é um só.</h2><p class="lp-sub">Somando só um app popular de cada tipo, você gastaria mais de R$ 180 por mês, e ainda ficaria sem cofrinhos, cursos com certificado, equipes e muito mais.</p>
   <div class="lp-cmp"><div class="lp-cmp-l">${LP_CMP.map(([i,n,v])=>`<div class="lp-cmp-r"><span>${i} ${esc(n)}</span><s>${esc(v)}</s></div>`).join("")}<div class="lp-cmp-r tot"><span>Total, separado</span><s>R$ 186,18/mês</s></div></div>
-  <div class="lp-cmp-p"><span class="lp-eyebrow">Prumo</span><b>7 dias grátis no plano anual</b><span class="big">R$ 19,90<small>/mês</small></span><span class="small">com tudo liberado, ou R$ 149,90 por ano (R$ 12,49 por mês)</span><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar conta e conhecer</button></div></div>
+  <div class="lp-cmp-p"><span class="lp-eyebrow">Prumo</span><b>Finanças grátis para sempre</b><span class="big">R$ 19,90<small>/mês</small></span><span class="small">com tudo liberado, ou R$ 149,90 por ano (R$ 12,49 por mês) com 7 dias grátis</span><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar conta grátis</button></div></div>
   <h3 style="margin-top:34px;font-size:24px">E tudo isso está no Prumo:</h3><div class="lp-all">${LP_ALL.map(x=>`<span>${x}</span>`).join("")}</div>
   <p class="lp-foot-note">Comparação com assinaturas de apps populares de cada categoria na App Store do Brasil em novembro de 2026: finanças R$ 39,00/mês, tarefas e agenda R$ 24,90/mês, treino em casa R$ 14,90/mês, resumos de livros R$ 59,90/mês e, nos planos anuais divididos por 12, meditação R$ 199,90/ano, oração R$ 249,90/ano e bloqueio de distrações R$ 119,90/ano. Os preços de outros apps podem mudar.</p></section>
  <section class="lp-sec" id="metodo"><span class="lp-eyebrow">O Método PRUMO</span><h2>Cinco áreas que andam juntas</h2><p class="lp-sub">Quando uma área da vida fica para trás, ela puxa as outras. O Prumo mostra como está o seu equilíbrio e sugere por onde começar, com um check-up de 1 minuto no cadastro.</p>
@@ -10692,7 +10692,7 @@ function pwView(){UI.plusPick=UI.plusPick||"anual";const native=!!IAP();if(nativ
   <img src="/icons/icon-512.png" alt="Prumo" width="92" height="92" style="display:block;width:92px;height:92px;margin:6px auto 0;border-radius:22px;box-shadow:0 8px 24px rgba(43,30,36,.18)">
   <div class="stack-s" style="gap:6px;text-align:center"><b style="font-size:24px;line-height:1.2">${nome?esc(nome)+", vamos":"Vamos"} colocar a vida em ordem?</b>
    <span class="small muted" style="line-height:1.5">${d?`Escolha um plano e use tudo grátis por <b>${d} dias</b>. Se não gostar, cancele antes de ${pwChargeDate(d)} e não paga nada.`:"Escolha um plano para usar tudo o que o Prumo tem."}</span></div>
-  <div class="stack-s" style="gap:6px">${plusPerks().slice(0,6).map(([i,n])=>`<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">${i}</span><span>${n}</span></div>`).join("")}<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">🐷</span><span>E o seu porquinho, Estudos, Oração, notas, metas e muito mais</span></div></div>
+  <div class="stack-s" style="gap:6px">${plusPerks().slice(0,7).map(([i,n])=>`<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">${i}</span><span>${n}</span></div>`).join("")}<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">💳</span><span><b>Finanças continua grátis</b>, com ou sem plano</span></div></div>
   <div class="grid2" style="gap:10px">${pwPlan("mensal")}${pwPlan("anual")}</div>
   ${native?`<button class="btn block" style="min-height:54px;font-size:17px" data-act="plusBuy" ${PLUS.busy?"disabled":""}>${PLUS.busy?"Abrindo a App Store…":d?`Começar ${d} dias grátis`:"Assinar"}</button>
    <p class="tiny muted" style="margin:0;line-height:1.5;text-align:center">${d?`Grátis por ${d} dias, depois ${esc(price)} ${per}. `:`${esc(price)} ${per}. `}A assinatura renova sozinha até você cancelar, em Ajustes › seu nome › Assinaturas, até 24 horas antes da cobrança. <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Termos de uso</a> · <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
@@ -11446,11 +11446,12 @@ function chipsArrUpd(c,w){const l=w.querySelector(".chips-arr.l"),r=w.querySelec
    Quem ainda não assinou pode andar por todas as abas e ver tudo o que o Prumo tem, com os próprios dados guardados.
    O que não dá é salvar nada novo nem usar o conteúdo (audiolivros, cursos, resumos, treinos guiados, IA…):
    ao tentar, aparece um convite para escolher um plano. Nada do que já estava guardado se perde.
-   Ao abrir o app, a tela de planos aparece uma vez; dá para fechar e continuar conhecendo. */
+   Finanças inteira é grátis (gastos, renda, cartões, dívidas, Meu dinheiro, fixos, orçamentos, Posso comprar).
+   A tela de planos não abre sozinha: só quando a pessoa toca em "Ver planos" ou tenta usar algo do Plus. */
 const PWV={snap:null,t:null,seen:false};
 function pwBlock(){try{return pwNeeds()&&UI.booted&&!!S.profile&&!!S.profile.created}catch(e){return false}}
 /* tela cheia de planos: só quando a pessoa pede (ou uma vez ao abrir) */
-pwGated=function(){try{if(!pwBlock()||UI.tab==="profile")return false;if(!PWV.seen){PWV.seen=true;UI.pwFull=true}return !!UI.pwFull}catch(e){return false}};
+pwGated=function(){try{if(!pwBlock()||UI.tab==="profile")return false;return !!UI.pwFull}catch(e){return false}};
 A.pwShow=()=>{closeModal();UI.pwFull=true;window.scrollTo(0,0);render()};
 A.pwLook=()=>{UI.pwFull=false;window.scrollTo(0,0);render();setTimeout(()=>toast("Fique à vontade para conhecer tudo. Para salvar, é só escolher um plano."),200)};
 /* no fim da tela de planos, a opção de continuar olhando */
@@ -11468,16 +11469,21 @@ function pwLock(act){clearTimeout(PWV.t);PWV.t=setTimeout(()=>{try{const why=PW_
  <button class="btn ghost block" data-act="closeModal">Continuar olhando</button></div>`);try{trackOnce("vitrine:bloqueio")}catch(e){}}catch(e){}},60)}
 /* salvar: desfaz a mudança na tela e convida para assinar (nada vai para o servidor) */
 function pwUndo(){try{if(TEAM||!PWV.snap)return;const o=JSON.parse(PWV.snap);Object.keys(S).forEach(k=>{delete S[k]});Object.assign(S,o)}catch(e){}}
-{const _sa=saveApp;saveApp=function(){if(pwBlock()){pwUndo();pwLock();return}return _sa.apply(this,arguments)}}
+const PW_FREE_KEYS=["v","profile","activity","checkins","missionDays","quotes"];
+function pwFreeSave(){try{if(UI.tab==="fin")return true;if(TEAM||!PWV.snap)return false;const o=JSON.parse(PWV.snap);const cur=typeof personalS==="function"?personalS():S;
+ return [...new Set([...Object.keys(o),...Object.keys(cur)])].filter(k=>JSON.stringify(o[k])!==JSON.stringify(cur[k])).every(k=>PW_FREE_KEYS.includes(k))}catch(e){return false}}
+{const _sa=saveApp;saveApp=function(){if(pwBlock()){if(pwFreeSave()){const r=_sa.apply(this,arguments);try{if(!TEAM)PWV.snap=JSON.stringify(typeof personalS==="function"?personalS():S)}catch(e){}return r}pwUndo();pwLock();return}return _sa.apply(this,arguments)}}
 /* outros dados (finanças, família, equipes): bloqueia a gravação */
-function pwWrapDb(){try{const db=Store.db;if(!db||db.__pw)return;const _doc=db.doc.bind(db);db.doc=function(path){const o=_doc(path);["set","update","delete"].forEach(m=>{const f=o[m];if(typeof f!=="function")return;o[m]=async function(){if(pwBlock()){pwLock();throw {code:"plano",message:"Escolha um plano para salvar."}}return f.apply(o,arguments)}});return o};db.__pw=true}catch(e){}}
+/* Finanças é grátis: os documentos de finanças (pessoais e do casal) gravam normalmente */
+const pwFinPath=path=>/^data\/users\/[^/]+\/fin-|^households\//.test(String(path||""));
+function pwWrapDb(){try{const db=Store.db;if(!db||db.__pw)return;const _doc=db.doc.bind(db);db.doc=function(path){const o=_doc(path);["set","update","delete"].forEach(m=>{const f=o[m];if(typeof f!=="function")return;o[m]=async function(){if(pwBlock()&&!pwFinPath(path)){pwLock();throw {code:"plano",message:"Escolha um plano para salvar."}}return f.apply(o,arguments)}});return o};db.__pw=true}catch(e){}}
 /* conteúdo: audiolivros, cursos, resumos, treinos, IA… */
 document.addEventListener("click",ev=>{try{if(!pwBlock())return;const el=ev.target&&ev.target.closest&&ev.target.closest("[data-act]");if(!el||!PW_WHY[el.dataset.act])return;ev.preventDefault();ev.stopImmediatePropagation();pwLock(el.dataset.act)}catch(e){}},true);
 /* faixa no topo de todas as abas + foto do estado atual (para desfazer) */
 try{const st=document.createElement("style");st.textContent=`.pw-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pig-soft,#FCE3EB);border-radius:16px;padding:10px 12px 10px 14px;margin:0 0 12px;font-size:14px;line-height:1.35}.pw-strip .btn{flex:none}`;document.head.appendChild(st)}catch(e){}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{pwWrapDb();if(pwBlock()&&!document.body.classList.contains("pw-on")){
   if(!TEAM)PWV.snap=JSON.stringify(typeof personalS==="function"?personalS():S);
-  const app=$("#app");if(app&&!app.querySelector(".pw-strip")){const d=document.createElement("div");d.className="pw-strip";d.innerHTML=`<span>👀 Você está conhecendo o Prumo. Para salvar e usar tudo, escolha um plano.</span><button class="btn sm" data-act="pwShow">Ver planos</button>`;const top=app.querySelector(".top");top?top.after(d):app.prepend(d)}}}catch(e){}return x}}
+  const app=$("#app");if(app&&!app.querySelector(".pw-strip")){const d=document.createElement("div");d.className="pw-strip";d.innerHTML=UI.tab==="fin"?`<span>💳 Finanças é grátis: use à vontade. O resto do Prumo fica liberado com um plano.</span><button class="btn sm ghost" data-act="pwShow">Ver planos</button>`:`<span>👀 Você está conhecendo esta parte do Prumo. Finanças é grátis; para salvar aqui, escolha um plano.</span><button class="btn sm" data-act="pwShow">Ver planos</button>`;const top=app.querySelector(".top");top?top.after(d):app.prepend(d)}}}catch(e){}return x}}
 
 /* ---------- Água em ml (qualquer quantidade) + água e exercício pelo WhatsApp ----------
    A água continua guardada em "copos de 250 ml" (S.food.water[dia]), mas agora aceita frações:

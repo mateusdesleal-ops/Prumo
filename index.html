@@ -2986,7 +2986,7 @@ function viewPig(){
   <p class="small muted">Ganhe pontos estudando: 1 ponto a cada 5 minutos, 1 a cada 10 páginas, 10 por lição lida e 30 por livro terminado.</p>
   ${studyWarning()}${sd.lost?`<p class="small" style="color:var(--bad)">O porquinho guardou ${sd.lost} ${sd.lost===1?"acessório":"acessórios"} por ficar sem estudar. Estude mais ${RECOVER_MIN-sd.pool} minutos para recuperar o próximo.</p>`:""}
   ${ACC_SLOTS.map(([slot,sn])=>`<div class="tiny muted" style="font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin:12px 0 6px">${sn}</div><div class="closet">${ACCESSORIES.filter(a=>a.slot===slot).map(a=>{const owned=!!S.pet.owned[a.id];const tlost=taskDecay().lostIds.has(a.id);if(owned&&(sd.lostIds.has(a.id)||tlost))return `<button class="locked" data-act="acc" data-v="${a.id}" style="border-style:dashed;border-color:var(--bad)">${accThumb(a.id)}<span>${a.n}</span><span class="tiny" style="color:var(--bad)">${tlost?"Guardado: tarefa atrasada":"Guardado"}</span></button>`;const on=S.pet.equip[a.slot]===a.id;const canBuy=a.supporter?!!S.profile.supporter:a.tasks?(+S.tasks.doneTotal||0)>=a.tasks:a.med?medDays()>=a.med:a.water?waterDaysTotal()>=a.water:a.streak?bestStreak()>=a.streak:pts.avail>=a.cost;
-   return `<button class="${on?"on":""} ${!owned&&!canBuy?"locked":""}" data-act="acc" data-v="${a.id}" aria-pressed="${on}">${accThumb(a.id)}<span>${a.n}</span><span class="tiny muted">${owned?(on?"Usando":"Vestir"):a.supporter?"Apoiadores":a.tasks?`${a.tasks} tarefas`:a.med?`${a.med} dias meditando`:a.water?`${a.water} dias de água`:a.streak?`Sequência de ${a.streak} dias`:a.cost+" pts"}</span></button>`}).join("")}</div>`).join("")}</div>
+   return `<button class="${on?"on":""} ${!owned&&!canBuy?"locked":""}" data-act="acc" data-v="${a.id}" aria-pressed="${on}">${accThumb(a.id)}<span>${a.n}</span><span class="tiny muted">${owned?(on?"Usando":"Vestir"):a.natal?"Presente de Natal 🎁":a.supporter?"Apoiadores":a.tasks?`${a.tasks} tarefas`:a.med?`${a.med} dias meditando`:a.water?`${a.water} dias de água`:a.streak?`Sequência de ${a.streak} dias`:a.cost+" pts"}</span></button>`}).join("")}</div>`).join("")}</div>
  <div class="section"><div class="label">Ambiente</div>${envWarning()}
   <div class="card stack"><div class="row between"><b>${ENV_LEVELS[lv].n}</b><span class="small muted num">${exm} min de exercício</span></div>
   <div class="envsteps">${ENV_LEVELS.map((e,i)=>`<i class="${i<=lv?"on":i<=es.unlocked?"lost":""}"></i>`).join("")}</div>
@@ -8122,7 +8122,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.21";
+const PRUMO_V="3.22";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11949,9 +11949,23 @@ document.addEventListener("change",e=>{const el=e.target;if(!el||!el.classList||
 /* ---------- Natal ----------
    De 1/12 a 6/1 o "O" de focinho do logo ganha um gorro de Papai Noel. Sai sozinho depois do Dia de Reis. */
 const natalOn=()=>{const d=new Date(),m=d.getMonth()+1,dd=d.getDate();return m===12||(m===1&&dd<=6)};
-const NATAL_GORRO=`<svg aria-hidden="true" viewBox="0 0 120 80" style="position:absolute;left:-.12em;top:-.13em;width:.66em;height:.44em;overflow:visible;pointer-events:none"><g transform="rotate(-14 60 40)"><path d="M14 52 C20 22 42 8 64 8 C84 8 96 18 102 32 C105 38 108 42 112 44 C106 47 101 45 98 42 C96 48 96 52 96 56 Z" fill="#E03A3E" stroke="#2B1E24" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="46" width="94" height="20" rx="10" fill="#fff" stroke="#2B1E24" stroke-width="4"/><circle cx="113" cy="45" r="10" fill="#fff" stroke="#2B1E24" stroke-width="4"/></g></svg>`;
+const NATAL_GORRO=`<g transform="translate(50 50) scale(.1667) translate(-512 -615)"><g transform="rotate(-8 512 615)">
+<path d="M210.3 488.9 C240 259 472 143 592 143 C732 143 850 210 830.0 360.0 C805 340 834 459 813.7 488.9 A490 490 0 0 0 210.3 488.9 Z" fill="#E23B3F"/>
+<path d="M592 143 C732 143 850 210 830.0 360.0 C805 340 834 459 813.7 488.9 C744 379 602 273 592 143 Z" fill="#A9232A" opacity=".33"/>
+<path d="M163.6 459.8 A542.0 542.0 0 0 1 860.4 459.8 A52.0 52.0 0 0 1 793.5 539.5 A438.0 438.0 0 0 0 230.5 539.5 A52.0 52.0 0 0 1 163.6 459.8 Z" fill="#7A2A3E" opacity=".35" transform="translate(0 12)"/><path d="M163.6 459.8 A542.0 542.0 0 0 1 860.4 459.8 A52.0 52.0 0 0 1 793.5 539.5 A438.0 438.0 0 0 0 230.5 539.5 A52.0 52.0 0 0 1 163.6 459.8 Z" fill="#FFFFFF" stroke="#2B1E24" stroke-width="9"/>
+
+<circle cx="830" cy="360" r="64" fill="#fff" stroke="#2B1E24" stroke-width="9"/>
+</g></g>`;
 {const _lh=logoHTML;logoHTML=function(px){const h=_lh.apply(this,arguments);if(!natalOn())return h;
- return h.replace(/<svg aria-hidden="true" viewBox="0 0 100 100" style="display:inline-block;([^"]*)">([\s\S]*?)<\/svg>/,(m,st,inner)=>`<span style="position:relative;display:inline-block">${m}${NATAL_GORRO}</span>`)}}
+ /* o gorro vai dentro do próprio "O" (mesmo desenho do ícone do iPhone), sentado no topo do focinho */
+ return h.replace(/<svg aria-hidden="true" viewBox="0 0 100 100" style="display:inline-block;([^"]*)">([\s\S]*?)<\/svg>/,(m,st,inner)=>`<svg aria-hidden="true" viewBox="0 0 100 100" style="display:inline-block;overflow:visible;${st}">${inner}${NATAL_GORRO}</svg>`)}}
+/* Gorro de Papai Noel para o porquinho: presente de Natal para todo mundo (fica guardado no armário depois) */
+try{if(!ACCESSORIES.some(a=>a.id==="natal"))ACCESSORIES.push({id:"natal",n:"Gorro de Papai Noel",slot:"head",cost:0,natal:true})}catch(e){}
+{const _as=accSVG;accSVG=function(id,x,y,s){if(id!=="natal")return _as.apply(this,arguments);
+ return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-40 2 C-38 -30 -16 -50 8 -50 C30 -50 44 -38 50 -22 C52 -17 55 -14 58 -13 C50 -9 45 -12 42 -16 C40 -8 39 -3 39 2 Z" fill="#E23B3F"/><path d="M8 -50 C30 -50 44 -38 50 -22 C52 -17 55 -14 58 -13 C50 -9 45 -12 42 -16 C40 -8 39 -3 39 2 C30 -16 16 -34 8 -50 Z" fill="#A9232A" opacity=".3"/><rect x="-46" y="-8" width="92" height="18" rx="9" fill="#fff"/><circle cx="58" cy="-13" r="10" fill="#fff"/></g>`}}
+function natalGift(){try{if(!natalOn()||!S.pet||!S.profile||!S.profile.created||TEAM)return;if(typeof pwBlock==="function"&&pwBlock())return;S.pet.owned=S.pet.owned||{};if(S.pet.owned.natal)return;
+ S.pet.owned.natal=today();commit();setTimeout(()=>{try{toast("🎁 Presente de Natal: o seu porquinho ganhou um gorro de Papai Noel! Vista no Guarda-roupa do porquinho.")}catch(e){}},1500)}catch(e){}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(!natalGift.done&&typeof UI!=="undefined"&&UI.booted!==false){natalGift.done=true;setTimeout(natalGift,2500)}}catch(e){}return x}}
 
 /* início */
 (function boot(){

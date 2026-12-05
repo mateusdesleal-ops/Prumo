@@ -8123,7 +8123,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.22";
+const PRUMO_V="3.23";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11967,6 +11967,24 @@ try{if(!ACCESSORIES.some(a=>a.id==="natal"))ACCESSORIES.push({id:"natal",n:"Gorr
 function natalGift(){try{if(!natalOn()||!S.pet||!S.profile||!S.profile.created||TEAM)return;if(typeof pwBlock==="function"&&pwBlock())return;S.pet.owned=S.pet.owned||{};if(S.pet.owned.natal)return;
  S.pet.owned.natal=today();commit();setTimeout(()=>{try{toast("🎁 Presente de Natal: o seu porquinho ganhou um gorro de Papai Noel! Vista no Guarda-roupa do porquinho.")}catch(e){}},1500)}catch(e){}}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(!natalGift.done&&typeof UI!=="undefined"&&UI.booted!==false){natalGift.done=true;setTimeout(natalGift,2500)}}catch(e){}return x}}
+
+/* ---------- Pagamento de fatura vindo do WhatsApp ----------
+   O WhatsApp manda {k:"fatura", v, cartao, card?, at} quando a pessoa manda o comprovante da fatura
+   (ou diz "isso é fatura do cartão X"). Aqui não vira gasto: marca a fatura do cartão como paga
+   (ou registra o pagamento parcial), na fatura em aberto mais próxima da data do pagamento. */
+AP_K.fatura=x=>{
+ const pay=Math.round((+x.v||0)*100)/100;if(!(pay>0))return {skip:true};
+ let card=null;try{card=(x.card&&cardById(x.card))||apCard(x.cartao)||apCard(x.loja)}catch(e){}
+ if(!card)return {src:x.src,other:true,label:`pagamento de fatura de ${brl(pay)} (${x.cartao||x.loja||"cartão"}): não achei esse cartão. Marque em Finanças › Cartões`};
+ const d=apLocalDate(x.at);let invs=[];try{invs=cardInvoices(card).filter(i=>!i.paid&&i.left>0)}catch(e){}
+ if(!invs.length)return {src:x.src,other:true,label:`fatura do ${card.name}: não tinha fatura em aberto para o pagamento de ${brl(pay)}`};
+ const dist=i=>Math.abs(parseDate(i.due)-parseDate(d));
+ const inv=invs.slice().sort((a,b)=>dist(a)-dist(b))[0];
+ const mes=MONTHS[+inv.k.slice(5)-1];
+ if(pay>=inv.left-0.009){finPatch("meta",{cardPart:{[card.id]:{[ccKey(inv.k)]:null}},cardPaid:{[card.id]:{[ccKey(inv.k)]:1}}});try{markActive()}catch(e){}saveApp();
+  return {src:x.src,other:true,label:`fatura de ${mes} do ${card.name} marcada como paga (${brl(pay)})`}}
+ const tot=Math.round((inv.pv+pay)*100)/100;finPatch("meta",{cardPart:{[card.id]:{[ccKey(inv.k)]:{p:tot,j:inv.jv||0}}}});try{markActive()}catch(e){}saveApp();
+ return {src:x.src,other:true,label:`pagamento de ${brl(pay)} na fatura de ${mes} do ${card.name} (falta ${brl(Math.max(0,inv.left-pay))})`}};
 
 /* início */
 (function boot(){

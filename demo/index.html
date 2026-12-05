@@ -8123,7 +8123,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.20";
+const PRUMO_V="3.21";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -11946,6 +11946,13 @@ function nudgeCard(){const c=nudgeCfg();
 document.addEventListener("change",e=>{const el=e.target;if(!el||!el.classList||!el.classList.contains("nudgeT"))return;const n=Object.assign({},nudgeCfg());n[el.dataset.k]=el.checked;S.profile.nudges=n;commit();
  try{remSync(true)}catch(x){}if(el.dataset.k==="on")render();toast(el.dataset.k==="on"?(el.checked?"Lembretes amigáveis ligados ❤️":"Lembretes amigáveis desligados. Se mudar de ideia, é só ligar aqui."):(el.checked?"Esse lembrete voltou.":"Pronto, esse eu não mando mais."))});
 {const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);try{return h.replace(/<\/div>\s*$/,nudgeCard()+"</div>")}catch(e){return h}}}
+
+/* ---------- Natal ----------
+   De 1/12 a 6/1 o "O" de focinho do logo ganha um gorro de Papai Noel. Sai sozinho depois do Dia de Reis. */
+const natalOn=()=>{const d=new Date(),m=d.getMonth()+1,dd=d.getDate();return m===12||(m===1&&dd<=6)};
+const NATAL_GORRO=`<svg aria-hidden="true" viewBox="0 0 120 80" style="position:absolute;left:-.12em;top:-.13em;width:.66em;height:.44em;overflow:visible;pointer-events:none"><g transform="rotate(-14 60 40)"><path d="M14 52 C20 22 42 8 64 8 C84 8 96 18 102 32 C105 38 108 42 112 44 C106 47 101 45 98 42 C96 48 96 52 96 56 Z" fill="#E03A3E" stroke="#2B1E24" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="46" width="94" height="20" rx="10" fill="#fff" stroke="#2B1E24" stroke-width="4"/><circle cx="113" cy="45" r="10" fill="#fff" stroke="#2B1E24" stroke-width="4"/></g></svg>`;
+{const _lh=logoHTML;logoHTML=function(px){const h=_lh.apply(this,arguments);if(!natalOn())return h;
+ return h.replace(/<svg aria-hidden="true" viewBox="0 0 100 100" style="display:inline-block;([^"]*)">([\s\S]*?)<\/svg>/,(m,st,inner)=>`<span style="position:relative;display:inline-block">${m}${NATAL_GORRO}</span>`)}}
 
 /* início */
 (function boot(){

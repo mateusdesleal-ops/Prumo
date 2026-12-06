@@ -8122,7 +8122,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.25";
+const PRUMO_V="3.26";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12159,6 +12159,45 @@ A.pilShare=async el=>{const it=PIL.list[+el.dataset.i];if(!it)return;const L=it.
   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}
  try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){return}
  try{await navigator.clipboard.writeText(txt);toast("Copiado. É só colar onde quiser.")}catch(e){}};
+
+/* ---------- Pílulas em vídeo no feed ----------
+   Vídeos ilustrados e narrados (um por ideia) entram no meio do feed das Pílulas, 1 a cada 6 cartões, os ainda não vistos
+   primeiro. Vêm de prumovidaemordem.com.br/pilulas/videos.json (a rotina diária publica lá), sem nova versão do app.
+   Tocam sozinhos quando aparecem, começando sem som; um toque liga o som (vale para os próximos). */
+const PILV_URL="https://prumovidaemordem.com.br/pilulas/videos.json",PILV_K="prumo.pilvideos";
+let PILV=[];
+function pilvClean(list){return (Array.isArray(list)?list:[]).filter(v=>v&&+v.n>0&&/^https:\/\/prumovidaemordem\.com\.br\/pilulas\/v\/[0-9]{3,4}\.mp4$/.test(v.src||"")).map(v=>({
+ n:+v.n,livro:String(v.livro||"").replace(/[^a-z0-9]/g,"").slice(0,30),lt:String(v.lt||"").replace(/[<>`]/g,"").slice(0,80),la:String(v.la||"").replace(/[<>`]/g,"").slice(0,80),
+ c:/^#[0-9a-fA-F]{6}$/.test(v.c||"")?v.c:"#7A3E9C",t:String(v.t||"").replace(/[<>`]/g,"").slice(0,120),src:v.src,
+ poster:/^https:\/\/prumovidaemordem\.com\.br\/pilulas\/v\/[0-9]{3,4}\.jpg$/.test(v.poster||"")?v.poster:"",dur:+v.dur||0}))}
+try{PILV=pilvClean(JSON.parse(localStorage.getItem(PILV_K)||"[]"))}catch(e){}
+async function pilvFetch(){try{const r=await fetch(PILV_URL,{cache:"no-cache"});if(!r.ok)return;const j=await r.json();const l=pilvClean(j.videos||j);PILV=l;try{localStorage.setItem(PILV_K,JSON.stringify(l))}catch(e){}}catch(e){}}
+setTimeout(pilvFetch,3500);
+
+/* no feed: 1 vídeo a cada 6 cartões (não vistos primeiro, depois os vistos) */
+{const _b=pilBuild;pilBuild=function(){const out=_b.apply(this,arguments);try{if(!PILV.length||out.__saved)return out;const st=pilState();
+ const vs=PILV.slice().sort((a,b)=>(!!st.read["v:"+a.n])-(!!st.read["v:"+b.n])||b.n-a.n).map(v=>({k:"video",v,key:"v:"+v.n}));
+ const res=[];let ideas=0,vi=0;for(const it of out){res.push(it);if(it.k==="idea"){ideas++;if((ideas===2||ideas%6===2)&&vi<vs.length)res.push(vs[vi++])}}
+ return res}catch(e){return out}}}
+/* "Minhas salvas" não leva vídeo */
+{const _s=A.pilSaved;A.pilSaved=function(){const L=pilSavedList();L.__saved=1;const _b=pilBuild;pilBuild=()=>L;try{if(!L.length)return _s.apply(this,arguments);pilOpen()}finally{pilBuild=_b}
+ const t=document.querySelector("#pilFeed .pil-top b");if(t)t.textContent="❤️ Salvas"}}
+
+{const _sl=pilSlide;pilSlide=function(it,idx){if(it.k!=="video")return _sl.apply(this,arguments);const v=it.v;const r=v.livro&&pilBook(v.livro);
+ return `<section class="pil-s pil-vs" data-i="${idx}" data-key="${it.key}" style="background:linear-gradient(170deg,${v.c} 0%,#2B1E24 60%);padding:0">
+  <video class="pil-v" data-i="${idx}" src="${v.src}" ${v.poster?`poster="${v.poster}"`:""} playsinline webkit-playsinline muted loop preload="none"></video>
+  <button class="pil-snd" data-act="pilSnd" aria-label="Som">${PIL.som?"🔊":"🔇"}</button>
+  <div class="pil-side">${r?`<button data-act="pilFull" data-i="${idx}" aria-label="Resumo completo">📖<span>Resumo</span></button>`:""}</div></section>`}}
+{const _f=A.pilFull;A.pilFull=function(el){const it=PIL.list[+el.dataset.i];if(it&&it.k==="video"){const r=pilBook(it.v.livro);if(!r)return;pilClose();UI.tab="study";UI.study="resumos";try{A.resOpen({dataset:{v:r.id}})}catch(e){render()}return}return _f.apply(this,arguments)}}
+A.pilSnd=()=>{PIL.som=!PIL.som;document.querySelectorAll("#pilFeed .pil-v").forEach(v=>{v.muted=!PIL.som});document.querySelectorAll("#pilFeed .pil-snd").forEach(b=>b.textContent=PIL.som?"🔊":"🔇")};
+/* toca o vídeo que está na tela e pausa os outros; tocar no vídeo liga/desliga o som */
+function pilvObs(){if(PIL.vio)try{PIL.vio.disconnect()}catch(e){}
+ PIL.vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&e.intersectionRatio>.6){v.muted=!PIL.som;v.currentTime=0;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;v.play().catch(()=>{})});try{trackOnce("pilulas:video")}catch(_){}}else{try{v.pause()}catch(_){}}}),{threshold:[0,.6]})}
+{const _m=pilMore;pilMore=function(){const x=_m.apply(this,arguments);try{if(!PIL.vio)pilvObs();document.querySelectorAll("#pilFeed .pil-v:not([data-o])").forEach(v=>{v.dataset.o=1;v.preload="metadata";PIL.vio.observe(v);v.addEventListener("click",()=>A.pilSnd())})}catch(e){}return x}}
+{const _c=pilClose;pilClose=function(){try{document.querySelectorAll("#pilFeed .pil-v").forEach(v=>{v.pause();v.removeAttribute("src");v.load()});if(PIL.vio)PIL.vio.disconnect();PIL.vio=null}catch(e){}return _c.apply(this,arguments)}}
+{const st=document.createElement("style");st.textContent=`.pil-vs .pil-v{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
+.pil-vs .pil-snd{position:absolute;left:16px;bottom:calc(env(safe-area-inset-bottom) + 40px);z-index:2;width:46px;height:46px;border-radius:50%;border:0;background:#0007;color:#fff;font-size:20px}
+.pil-vs .pil-side{z-index:2}`;document.head.appendChild(st)}
 
 /* início */
 (function boot(){

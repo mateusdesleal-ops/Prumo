@@ -8123,7 +8123,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.23";
+const PRUMO_V="3.24";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10169,6 +10169,8 @@ body.landing{padding-left:0!important}body.landing .app{max-width:none!important
 A.lpGo=el=>{const t=document.getElementById(el.dataset.v);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})};
 A.lpEnter=el=>{const m=el.dataset.v||"entrar";if(AUTH.mode!==m){AUTH.mode=m;AUTH.msg="";render()}try{trackOnce("site:"+m)}catch(e){}setTimeout(()=>{const c=document.getElementById("entrar");if(c)c.scrollIntoView({behavior:"smooth",block:"center"});const e=document.getElementById("a_email");if(e)e.focus({preventScroll:true})},60)};
 A.lpMode=el=>{LP.mode=el.dataset.v;try{trackOnce("site:modo:"+LP.mode)}catch(e){}const root=document.querySelector(".lp");if(root)root.classList.toggle("lp-foco",LP.mode==="foco");document.querySelectorAll(".lp-switch button").forEach(b=>b.classList.toggle("on",b.dataset.v===LP.mode));const m=document.getElementById("lpMode");if(m)m.innerHTML=lpModeHTML()};
+/* ?criar=1 (vindo do quiz ou de anúncio): abre o site já na área de criar conta */
+try{const q=new URLSearchParams(location.search);if(q.get("criar")==="1"){history.replaceState({},"",location.pathname);setTimeout(()=>{try{if(typeof AUTH!=="undefined"&&!(S&&S.profile&&S.profile.created))A.lpEnter({dataset:{v:"criar"}});trackOnce("site:quiz")}catch(e){}},500)}}catch(e){}
 
 /* ---------- Disponível para gastar, fechamento do mês para compartilhar e relatório em Excel/PDF ---------- */
 /* ---- Disponível para gastar ----
@@ -11985,6 +11987,115 @@ AP_K.fatura=x=>{
   return {src:x.src,other:true,label:`fatura de ${mes} do ${card.name} marcada como paga (${brl(pay)})`}}
  const tot=Math.round((inv.pv+pay)*100)/100;finPatch("meta",{cardPart:{[card.id]:{[ccKey(inv.k)]:{p:tot,j:inv.jv||0}}}});try{markActive()}catch(e){}saveApp();
  return {src:x.src,other:true,label:`pagamento de ${brl(pay)} na fatura de ${mes} do ${card.name} (falta ${brl(Math.max(0,inv.left-pay))})`}};
+
+/* ---------- Pílulas: rolar com propósito (Estudos) ----------
+   Uma tela cheia de rolagem vertical, um cartão por vez, como nos vídeos curtos, só que com as ideias dos
+   resumos de livros do Prumo (texto escrito pela equipe, sem trechos dos livros). A cada 5 cartões, uma
+   pergunta rápida do mesmo livro. Conta como estudo: ao fechar, os minutos de leitura entram no dia
+   (tipo "artigo", "Pílulas de livros"). Salvar guarda o cartão em S.pil.saved.
+   Sem plano (modo vitrine): mostra 6 cartões e o convite; nada é gravado. */
+const PIL={on:false,list:[],shown:0,seen:{},t0:0,io:null,timers:{},today:0};
+const pilFree=()=>{try{return typeof pwBlock==="function"&&pwBlock()}catch(e){return false}};
+function pilState(){if(!S.pil||typeof S.pil!=="object")S.pil={read:{},saved:{},days:{}};S.pil.read=S.pil.read||{};S.pil.saved=S.pil.saved||{};S.pil.days=S.pil.days||{};return S.pil}
+const pilKey=(r,i)=>`${r.id}:${i}`;
+function pilBook(id){return (typeof RESUMOS!=="undefined"?RESUMOS:[]).find(r=>r.id===id)}
+/* ordem: livros embaralhados pelo dia, um cartão de cada livro por rodada; os já lidos vão para o fim */
+function pilBuild(){const R=(typeof RESUMOS!=="undefined"?RESUMOS:[]).filter(r=>r.l&&r.l.length);const st=pilState();
+ let seed=0;for(const ch of today())seed=(seed*31+ch.charCodeAt(0))%2147483647;const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647;
+ const books=R.slice().sort(()=>rnd()-.5);const fresh=[],old=[];
+ for(let i=0;i<5;i++)for(const r of books){if(!r.l[i])continue;const it={k:"idea",r,i,key:pilKey(r,i)};(st.read[it.key]?old:fresh).push(it)}
+ const all=fresh.concat(old);const out=[];let n=0;
+ for(const it of all){out.push(it);n++;
+  if(n%5===0){const prev=out.filter(x=>x.k==="idea").slice(-5);const pick=prev[Math.floor(rnd()*prev.length)];const q=pick&&pick.r.q&&pick.r.q[Math.floor(rnd()*pick.r.q.length)];if(q)out.push({k:"quiz",r:pick.r,q,key:"q:"+pick.r.id+":"+pick.r.q.indexOf(q)})}}
+ return out}
+function pilSlide(it,idx){const r=it.r,c=r.c||"#7A4FD0",st=pilState();
+ const bg=`background:linear-gradient(165deg,${c} 0%,#2B1E24 78%)`;
+ const head=`<div class="pil-book"><span style="font-size:22px">${r.e||"📚"}</span><span><b>${esc(r.t)}</b><br><span class="pil-sub">${esc(r.a||"")}</span></span></div>`;
+ if(it.k==="quiz"){const q=it.q;return `<section class="pil-s" data-i="${idx}" style="${bg}">${head}
+  <div class="pil-body"><span class="pil-tag">❓ Pergunta rápida</span><h2 class="pil-t">${esc(q.p)}</h2>
+  <div class="pil-opts">${q.o.map((o,j)=>`<button class="pil-opt" data-act="pilAns" data-i="${idx}" data-j="${j}">${esc(o)}</button>`).join("")}</div>
+  <p class="pil-exp" id="pilExp${idx}" hidden></p></div></section>`}
+ const L=r.l[it.i];const saved=!!st.saved[it.key];
+ return `<section class="pil-s" data-i="${idx}" data-key="${it.key}" style="${bg}">${head}
+  <div class="pil-body"><span class="pil-tag">Ideia ${it.i+1} de ${r.l.length}</span><h2 class="pil-t">${esc(L.t)}</h2><p class="pil-x">${esc(L.x)}</p>
+  ${it.i===r.l.length-1&&r.ap&&r.ap.d?`<p class="pil-ap">👉 <b>Na prática:</b> ${esc(r.ap.d)}</p>`:""}</div>
+  <div class="pil-side"><button data-act="pilSave" data-i="${idx}" aria-label="Salvar">${saved?"❤️":"🤍"}<span>${saved?"Salva":"Salvar"}</span></button>
+  <button data-act="pilShare" data-i="${idx}" aria-label="Compartilhar">↗️<span>Enviar</span></button>
+  <button data-act="pilFull" data-i="${idx}" aria-label="Resumo completo">📖<span>Resumo</span></button></div></section>`}
+function pilLock(idx){return `<section class="pil-s" data-i="${idx}" style="background:linear-gradient(165deg,#D9547F 0%,#2B1E24 80%)"><div class="pil-body" style="text-align:center;align-items:center">
+ <span style="font-size:64px">🐷</span><h2 class="pil-t">Gostou de rolar com propósito?</h2><p class="pil-x">Com um plano, você tem ${PIL.total} pílulas de ${(typeof RESUMOS!=="undefined"?RESUMOS:[]).length} livros, perguntas rápidas e o tempo contando como estudo.</p>
+ <button class="btn" data-act="pilPlans" style="margin-top:10px">Ver planos</button></div></section>`}
+const PIL_CSS=`#pilFeed{position:fixed;inset:0;z-index:9000;background:#1E1519;color:#fff}
+#pilFeed .pil-sc{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#pilFeed .pil-sc::-webkit-scrollbar{display:none}
+#pilFeed .pil-top{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:linear-gradient(#0008,#0000);pointer-events:none}
+#pilFeed .pil-top>*{pointer-events:auto}
+#pilFeed .pil-top b{font:600 20px Fredoka,system-ui}
+#pilFeed .pil-x0{width:42px;height:42px;border-radius:50%;border:0;background:#ffffff22;color:#fff;font-size:20px}
+#pilFeed .pil-cnt{font:700 14px Figtree,system-ui;background:#ffffff22;border-radius:20px;padding:7px 12px}
+.pil-s{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 70px) 22px calc(env(safe-area-inset-bottom) + 40px);overflow:hidden}
+.pil-book{position:absolute;left:22px;top:calc(env(safe-area-inset-top) + 64px);display:flex;gap:10px;align-items:center;font:500 14px/1.25 Figtree,system-ui;opacity:.92;right:22px}
+.pil-sub{opacity:.7;font-size:12.5px}
+.pil-body{display:flex;flex-direction:column;gap:14px;max-width:560px;margin:0 auto;padding-right:58px;width:100%}
+.pil-tag{align-self:flex-start;font:700 12px Figtree,system-ui;letter-spacing:.06em;text-transform:uppercase;background:#ffffff26;border-radius:20px;padding:6px 11px}
+.pil-t{font:600 clamp(26px,7.4vw,38px)/1.12 Fredoka,system-ui;margin:0;color:#fff}
+.pil-x{font:500 clamp(16px,4.4vw,19px)/1.5 Figtree,system-ui;margin:0;color:#ffffffe6}
+.pil-ap{font:500 15px/1.45 Figtree,system-ui;background:#ffffff1f;border-radius:16px;padding:12px 14px;margin:0}
+.pil-side{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 90px);display:flex;flex-direction:column;gap:18px}
+.pil-side button{background:none;border:0;color:#fff;font-size:28px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.pil-side span{font:600 11px Figtree,system-ui}
+.pil-opts{display:flex;flex-direction:column;gap:10px;padding-right:0}
+.pil-opt{text-align:left;border:2px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:16px;padding:14px 16px;font:600 16px/1.35 Figtree,system-ui;cursor:pointer}
+.pil-opt.ok{background:#1F9D6E;border-color:#1F9D6E}.pil-opt.bad{background:#B23A48;border-color:#B23A48}
+.pil-exp{font:500 15px/1.45 Figtree,system-ui;margin:4px 0 0}
+.pil-hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);text-align:center;font:600 13px Figtree,system-ui;opacity:.7;animation:pilUp 1.6s ease-in-out infinite}
+@keyframes pilUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}`;
+function pilCount(){const st=pilState();return +(st.days[today()]||0)+PIL.today}
+function pilTop(){const el=document.getElementById("pilCnt");if(el)el.textContent=`🔥 ${pilCount()} hoje`}
+function pilMore(){const sc=document.querySelector("#pilFeed .pil-sc");if(!sc)return;const free=pilFree();
+ const upto=free?Math.min(6,PIL.list.length):Math.min(PIL.shown+15,PIL.list.length);let h="";
+ for(let i=PIL.shown;i<upto;i++)h+=pilSlide(PIL.list[i],i);
+ if(free&&upto>=6&&!sc.querySelector("[data-lock]"))h+=pilLock(upto).replace('<section','<section data-lock="1"');
+ PIL.shown=upto;sc.insertAdjacentHTML("beforeend",h);
+ sc.querySelectorAll(".pil-s:not([data-obs])").forEach(s=>{s.dataset.obs=1;PIL.io&&PIL.io.observe(s)})}
+/* conta como lido quando o cartão fica 1,5 s na tela */
+function pilObs(){PIL.io=new IntersectionObserver(es=>{es.forEach(e=>{const s=e.target,i=+s.dataset.i;
+ if(e.isIntersecting&&e.intersectionRatio>.6){if(i>=PIL.shown-4)pilMore();const key=s.dataset.key;if(!key||PIL.seen[key])return;
+  PIL.timers[key]=setTimeout(()=>{if(PIL.seen[key])return;PIL.seen[key]=1;PIL.today++;pilTop();try{trackOnce("pilulas:leu")}catch(_){}},1500)}
+ else{const key=s.dataset.key;if(key&&PIL.timers[key]){clearTimeout(PIL.timers[key]);delete PIL.timers[key]}}})},{threshold:[0,.6,1]})}
+function pilOpen(){if(PIL.on)return;if(!document.getElementById("pilCss")){const st=document.createElement("style");st.id="pilCss";st.textContent=PIL_CSS;document.head.appendChild(st)}
+ PIL.list=pilBuild();PIL.total=PIL.list.filter(x=>x.k==="idea").length;PIL.shown=0;PIL.seen={};PIL.today=0;PIL.t0=Date.now();PIL.on=true;
+ const d=document.createElement("div");d.id="pilFeed";d.innerHTML=`<div class="pil-top"><button class="pil-x0" data-act="pilClose" aria-label="Fechar">✕</button><b>Pílulas</b><span class="pil-cnt" id="pilCnt"></span></div><div class="pil-sc"></div><div class="pil-hint">⬆️ deslize para a próxima</div>`;
+ document.body.appendChild(d);document.documentElement.style.overflow="hidden";pilObs();pilMore();pilTop();
+ d.querySelector(".pil-sc").addEventListener("scroll",()=>{const h=d.querySelector(".pil-hint");if(h)h.remove()},{once:true});
+ try{trackOnce("pilulas:abriu")}catch(e){}}
+function pilClose(){const d=document.getElementById("pilFeed");if(d)d.remove();document.documentElement.style.overflow="";PIL.on=false;try{PIL.io&&PIL.io.disconnect()}catch(e){}
+ Object.values(PIL.timers).forEach(clearTimeout);PIL.timers={};
+ if(pilFree())return;const st=pilState();const keys=Object.keys(PIL.seen);
+ if(keys.length){keys.forEach(k=>st.read[k]=today());st.days[today()]=(+st.days[today()]||0)+keys.length;
+  const min=Math.round((Date.now()-PIL.t0)/60000);
+  if(min>=1){const id=rid();S.study.logs[id]={id,date:today(),t:Date.now(),type:"artigo",bookId:null,min:Math.min(min,keys.length*2),desc:`Pílulas de livros (${keys.length})`}}
+  commit();toast(`📚 ${keys.length} ${keys.length===1?"pílula":"pílulas"} hoje${min>=1?` · ${Math.min(min,keys.length*2)} min de estudo`:""}. Boa!`)}
+ PIL.today=0;render()}
+A.pilOpen=()=>pilOpen();
+A.pilClose=()=>pilClose();
+A.pilPlans=()=>{pilClose();try{A.pwShow()}catch(e){}};
+A.pilSave=el=>{const it=PIL.list[+el.dataset.i];if(!it)return;if(pilFree()){toast("Para salvar pílulas, escolha um plano.");return}const st=pilState();
+ if(st.saved[it.key])delete st.saved[it.key];else st.saved[it.key]=today();const on=!!st.saved[it.key];el.innerHTML=`${on?"❤️":"🤍"}<span>${on?"Salva":"Salvar"}</span>`;try{saveApp()}catch(e){}};
+A.pilShare=async el=>{const it=PIL.list[+el.dataset.i];if(!it)return;const L=it.r.l[it.i];const txt=`“${L.t}” — ideia de ${it.r.t} (${it.r.a}).\n\n${L.x}\n\nVi no Prumo 🐷 prumovidaemordem.com.br`;
+ try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){return}try{await navigator.clipboard.writeText(txt);toast("Copiado. É só colar onde quiser.")}catch(e){}};
+A.pilFull=el=>{const it=PIL.list[+el.dataset.i];if(!it)return;pilClose();UI.tab="study";UI.study="resumos";try{A.resOpen({dataset:{v:it.r.id}})}catch(e){render()}};
+A.pilAns=el=>{const it=PIL.list[+el.dataset.i];if(!it||it.done)return;it.done=1;const j=+el.dataset.j,ok=j===it.q.c;
+ const box=el.parentElement;box.querySelectorAll(".pil-opt").forEach((b,k)=>{if(k===it.q.c)b.classList.add("ok");else if(k===j)b.classList.add("bad")});
+ const ex=document.getElementById("pilExp"+el.dataset.i);if(ex){ex.hidden=false;ex.textContent=(ok?"✅ Isso! ":"Quase. ")+(it.q.e||"")}
+ try{trackOnce(ok?"pilulas:acertou":"pilulas:errou")}catch(e){}};
+/* entrada: cartão no topo de Estudos › Hoje */
+function pilCard(){const n=pilCount(),total=(typeof RESUMOS!=="undefined"?RESUMOS:[]).reduce((s,r)=>s+((r.l||[]).length),0);
+ return `<button class="card row" data-act="pilOpen" style="gap:14px;align-items:center;text-align:left;width:100%;background:linear-gradient(135deg,#2B1E24,#5A2A3E);color:#fff;border:0">
+ <span style="font-size:34px">📲</span><span class="grow stack-s" style="gap:3px"><b style="font:600 19px Fredoka,system-ui;color:#fff">Rolar com propósito</b>
+ <span class="small" style="color:#ffffffcc">Pílulas de ${(typeof RESUMOS!=="undefined"?RESUMOS:[]).length} livros, uma por tela. ${n?`🔥 ${n} hoje`:`${total} ideias para deslizar`}.</span></span><span style="font-size:22px;color:#fff">›</span></button>`}
+{const _st=studyToday;studyToday=function(){const h=_st.apply(this,arguments);try{return pilCard()+h}catch(e){return h}}}
+try{const q=new URLSearchParams(location.search);if(q.get("go")==="pilulas"){history.replaceState({},"",location.pathname);setTimeout(()=>{UI.tab="study";UI.study="hoje";render();pilOpen()},600)}}catch(e){}
 
 /* início */
 (function boot(){

@@ -1,1 +1,16 @@
-{"videos":[]}
+{
+ "videos": [
+  {
+   "n": 1,
+   "livro": "dopamina",
+   "lt": "Nação Dopamina",
+   "la": "Anna Lembke",
+   "c": "#7A3E9C",
+   "t": "Por que é tão difícil parar de rolar a tela?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/001.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/001.jpg",
+   "dur": 45,
+   "em": "2026-12-06"
+  }
+ ]
+}

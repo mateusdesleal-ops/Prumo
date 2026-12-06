@@ -8122,7 +8122,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.24";
+const PRUMO_V="3.25";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12095,6 +12095,70 @@ function pilCard(){const n=pilCount(),total=(typeof RESUMOS!=="undefined"?RESUMO
  <span class="small" style="color:#ffffffcc">Pílulas de ${(typeof RESUMOS!=="undefined"?RESUMOS:[]).length} livros, uma por tela. ${n?`🔥 ${n} hoje`:`${total} ideias para deslizar`}.</span></span><span style="font-size:22px;color:#fff">›</span></button>`}
 {const _st=studyToday;studyToday=function(){const h=_st.apply(this,arguments);try{return pilCard()+h}catch(e){return h}}}
 try{const q=new URLSearchParams(location.search);if(q.get("go")==="pilulas"){history.replaceState({},"",location.pathname);setTimeout(()=>{UI.tab="study";UI.study="hoje";render();pilOpen()},600)}}catch(e){}
+
+/* ---------- Pílulas: livros novos pelo site, salvas e compartilhar como imagem ----------
+   1) Livros novos chegam de prumovidaemordem.com.br/pilulas/novas.json (a rotina diária publica lá), sem precisar de
+      nova versão do app. Entram em RESUMOS (aparecem nas Pílulas e em Resumos) e ficam guardados para usar offline.
+   2) "Minhas salvas": abre o feed só com as pílulas salvas (S.pil.saved).
+   3) Enviar: gera uma imagem 1080x1920 (story/status) com a ideia e abre o compartilhar do celular; sem suporte a
+      imagem, envia o texto; sem compartilhar, copia o texto. */
+const PILN_URL="https://prumovidaemordem.com.br/pilulas/novas.json",PILN_K="prumo.pilnovas";
+function pilnClean(b){const S_=(v,n)=>String(v==null?"":v).replace(/[<>`]/g,"").slice(0,n);
+ if(!b||!/^[a-z0-9]{2,30}$/.test(b.id||"")||!Array.isArray(b.l)||b.l.length<3)return null;
+ const okGo=["fin","study","ex","agenda","home","pig","vaq"];
+ const o={id:b.id,t:S_(b.t,80),a:S_(b.a,80),y:+b.y||"",cat:["dinheiro","habitos","foco","mente","pessoas"].includes(b.cat)?b.cat:"mente",
+  e:S_(b.e,4)||"📚",c:/^#[0-9a-fA-F]{6}$/.test(b.c||"")?b.c:"#7A4FD0",f:S_(b.f,240),s:S_(b.s,600),novo:1,
+  l:b.l.slice(0,5).map(x=>({t:S_(x&&x.t,80),x:S_(x&&x.x,420)})).filter(x=>x.t&&x.x),
+  ap:b.ap&&b.ap.d?{d:S_(b.ap.d,240),go:okGo.includes(b.ap.go)?b.ap.go:"study",b:S_(b.ap.b,30)||"Abrir"}:null,
+  q:(Array.isArray(b.q)?b.q:[]).slice(0,3).map(q=>({p:S_(q.p,160),o:(q.o||[]).slice(0,4).map(x=>S_(x,90)),c:+q.c||0,e:S_(q.e,160)})).filter(q=>q.p&&q.o.length>1&&q.c<q.o.length)};
+ if(!o.ap)delete o.ap;return o.l.length>=3?o:null}
+function pilnMerge(list){if(typeof RESUMOS==="undefined"||!Array.isArray(list))return 0;let n=0;
+ for(const b of list){const o=pilnClean(b);if(!o||RESUMOS.some(r=>r.id===o.id))continue;RESUMOS.push(o);n++}return n}
+try{pilnMerge(JSON.parse(localStorage.getItem(PILN_K)||"[]"))}catch(e){}
+async function pilnFetch(){try{const r=await fetch(PILN_URL,{cache:"no-cache"});if(!r.ok)return;const j=await r.json();const list=Array.isArray(j)?j:(j.livros||[]);
+ try{localStorage.setItem(PILN_K,JSON.stringify(list))}catch(e){}if(pilnMerge(list)&&!PIL.on&&UI.tab==="study")render()}catch(e){}}
+setTimeout(pilnFetch,3000);
+
+/* livros novos aparecem primeiro no feed (enquanto não lidos) */
+{const _b=pilBuild;pilBuild=function(){const out=_b.apply(this,arguments);try{const st=pilState();
+ const nv=out.filter(it=>it.k==="idea"&&it.r.novo&&!st.read[it.key]).sort((a,b)=>a.i-b.i);if(!nv.length)return out;
+ const rest=out.filter(it=>!nv.includes(it));return nv.slice(0,10).concat(rest,nv.slice(10))}catch(e){return out}}}
+
+/* Minhas salvas */
+function pilSavedList(){const st=pilState();return Object.keys(st.saved).sort((a,b)=>String(st.saved[b]).localeCompare(String(st.saved[a]))).map(key=>{const [id,i]=key.split(":");const r=pilBook(id);
+ return r&&r.l&&r.l[+i]?{k:"idea",r,i:+i,key}:null}).filter(Boolean)}
+A.pilSaved=()=>{const L=pilSavedList();if(!L.length){toast("Você ainda não salvou nenhuma pílula. Toque no 🤍 enquanto rola.");return}
+ const _b=pilBuild;pilBuild=()=>L;try{pilOpen()}finally{pilBuild=_b}
+ const t=document.querySelector("#pilFeed .pil-top b");if(t)t.textContent="❤️ Salvas"};
+{const _c=pilCard;pilCard=function(){const h=_c.apply(this,arguments);try{const n=pilSavedList().length;
+ return n?h+`<button class="chip" data-act="pilSaved" style="align-self:flex-start;margin:-4px 0 4px">❤️ Minhas pílulas salvas (${n})</button>`:h}catch(e){return h}}}
+
+/* Enviar como imagem */
+function pilWrap(ctx,txt,maxW){const words=String(txt).split(/\s+/);const lines=[];let cur="";
+ for(const w of words){const t=cur?cur+" "+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
+async function pilImage(it){const r=it.r,L=r.l[it.i];const W=1080,H=1920;const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+ try{await document.fonts.ready}catch(e){}
+ const g=x.createLinearGradient(0,0,W*.45,H);g.addColorStop(0,r.c||"#7A4FD0");g.addColorStop(.78,"#2B1E24");g.addColorStop(1,"#2B1E24");x.fillStyle=g;x.fillRect(0,0,W,H);
+ const P=96;let y=260;x.fillStyle="#ffffff";
+ x.font="600 40px Figtree, system-ui, sans-serif";x.globalAlpha=.9;x.fillText(`${r.e||"📚"}  ${r.t}`.slice(0,48),P,y);x.globalAlpha=.65;x.font="500 34px Figtree, system-ui, sans-serif";x.fillText(r.a||"",P,y+52);x.globalAlpha=1;
+ x.font="600 86px Fredoka, system-ui, sans-serif";const tl=pilWrap(x,L.t,W-2*P).slice(0,4);
+ let fs=48;x.font=`500 ${fs}px Figtree, system-ui, sans-serif`;let xl=pilWrap(x,L.x,W-2*P);if(xl.length>11){fs=42;x.font=`500 ${fs}px Figtree, system-ui, sans-serif`;xl=pilWrap(x,L.x,W-2*P)}
+ const bh=tl.length*98+40+Math.min(14,xl.length)*fs*1.42;y=Math.max(480,Math.round((H-bh)/2));
+ x.font="600 86px Fredoka, system-ui, sans-serif";for(const l of tl){x.fillText(l,P,y);y+=98}
+ y+=40;x.font=`500 ${fs}px Figtree, system-ui, sans-serif`;x.globalAlpha=.92;for(const l of xl.slice(0,14)){x.fillText(l,P,y);y+=fs*1.42}x.globalAlpha=1;
+ /* rodapé: logo com o focinho */
+ const fy=H-200;x.font="700 64px Fredoka, system-ui, sans-serif";x.fillText("Prum",P,fy);const lw=x.measureText("Prum").width,cx=P+lw+30,cy=fy-22,R=26;
+ x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle="#fff";x.fill();x.beginPath();x.arc(cx,cy,R*.84,0,7);x.fillStyle="#F28AA8";x.fill();x.fillStyle="#2B1E24";
+ for(const dx of[-.33,.33]){x.beginPath();x.ellipse(cx+dx*R,cy,R*.18,R*.32,0,0,7);x.fill()}
+ x.fillStyle="#ffffff";x.globalAlpha=.7;x.font="500 34px Figtree, system-ui, sans-serif";x.fillText("Pílulas de livros · prumovidaemordem.com.br",P,fy+62);x.globalAlpha=1;
+ return await new Promise(res=>cv.toBlob(res,"image/png"))}
+A.pilShare=async el=>{const it=PIL.list[+el.dataset.i];if(!it)return;const L=it.r.l[it.i];
+ const txt=`“${L.t}”, uma ideia de ${it.r.t} (${it.r.a}).\n\n${L.x}\n\nVi nas Pílulas do Prumo 🐷 prumovidaemordem.com.br`;
+ try{trackOnce("pilulas:enviou")}catch(e){}
+ try{const blob=await pilImage(it);const f=new File([blob],"pilula-prumo.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(txt);toast("Copiado. É só colar onde quiser.")}catch(e){}};
 
 /* início */
 (function boot(){

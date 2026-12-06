@@ -2383,7 +2383,7 @@ function viewPrayer(){if(!S.prayer.trad)return `<div class="stack"><h1 style="ma
   <div class="weekbars" style="height:auto">${days.map(x=>`<div><span style="height:22px;max-width:22px;border-radius:50%;background:${x.ok?"var(--warn)":"var(--surface2)"}"></span><small>${DOW[parseDate(x.d).getDay()]}</small></div>`).join("")}</div>
   ${S.profile.pet?`<p class="tiny muted">${peace>=7?"Uma semana inteira de oração: o porquinho está envolto em luz.":peace>=4?`Faltam ${7-peace} dias na semana para a luz suave em volta do porquinho.`:peace>=1?`Faltam ${4-peace} dias na semana para o brilho no ambiente.`:"Rezar hoje traz uma pombinha para o ambiente do porquinho."}</p>`:""}</div>
  </div>`}
-function prRow(p,ctx){if(!p)return"";const ok=prDone(p.id);return `<div class="item"><button class="iconbtn" role="checkbox" aria-checked="${ok}" aria-label="${esc(p.n)}" style="width:36px;height:36px;border-radius:50%;${ok?"background:var(--warn);color:#fff":"border:2px solid var(--line);background:none"}" data-act="prTick" data-v="${esc(p.id)}">${ok?I.check.replace('<svg','<svg width="16" height="16"'):""}</button>
+function prRow(p,ctx){if(!p)return"";const ok=prDone(p.id);return `<div class="item"><button class="iconbtn" role="checkbox" aria-checked="${ok}" aria-label="${esc(p.n)}" style="width:36px;height:36px;border-radius:50%;${ok?"background:var(--warn);color:#2B1E24":"border:2px solid var(--line);background:none"}" data-act="prTick" data-v="${esc(p.id)}">${ok?I.check.replace('<svg','<svg width="16" height="16"'):""}</button>
  <button class="grow stack-s" style="gap:1px;border:0;background:none;text-align:left;padding:0;min-width:0" data-act="prOpen" data-v="${esc(p.id)}"><p style="white-space:normal"><b>${esc(p.n)}</b></p><p class="tiny muted" style="white-space:normal">${p.ref?esc(p.ref)+(p.d?" · ":""):""}${esc(p.d||"")}</p></button>
  ${p.t?`<button class="btn ghost sm" data-act="prOpen" data-v="${esc(p.id)}">Ler</button>`:""}</div>`}
 function prMomentSuggest(m){const list=(PR_MOMENTS[S.prayer.trad]||PR_MOMENTS.outra)[m]||[];UI.prSug=UI.prSug||{};
@@ -2397,7 +2397,7 @@ function prayerTradPicker(onb){return `<div class="stack">${onb?"":`<p class="mu
 function prOpenView(id){const p=prItem(id);if(!p)return;const ok=prDone(id);const inDaily=prDaily().includes(id);
  openModal(p.n,`<div class="stack prose">${p.ref?`<p class="label">${esc(p.ref)}</p>`:""}${p.d?`<p class="small muted">${esc(p.d)}</p>`:""}
  ${p.t?`<div class="card flat" style="white-space:pre-line;font-size:17px;line-height:1.7">${esc(p.t)}</div>`:p.ref?`<p class="small">Abra sua Bíblia ou livro em ${esc(p.ref)} e leia com calma.</p>`:""}
- <button class="btn block" data-act="prTick" data-v="${esc(id)}" style="${ok?"background:var(--surface2);color:var(--ink)":"background:var(--warn);color:#fff"}">${ok?"Desmarcar de hoje":"Fiz esta oração hoje"}</button>
+ <button class="btn block" data-act="prTick" data-v="${esc(id)}" style="${ok?"background:var(--surface2);color:var(--ink)":"background:var(--warn);color:#2B1E24"}">${ok?"Desmarcar de hoje":"Fiz esta oração hoje"}</button>
  ${!inDaily&&!id.startsWith("s_")?`<button class="btn ghost" data-act="prAddDaily" data-v="${esc(id)}">Colocar no meu checklist diário</button>`:""}</div>`)}
 function prEditView(){const tr=PRAYER_TRADS[S.prayer.trad]||PRAYER_TRADS.outra;const daily=prDaily();const all=[...tr.items,...Object.keys(S.prayer.custom||{}).filter(k=>S.prayer.custom[k]).map(k=>"c_"+k)];
  openModal("Meu checklist de oração",`<div class="stack"><p class="small muted">Escolha o que entra no seu dia a dia.</p>
@@ -2441,7 +2441,7 @@ function analysisView(d){const a=dayAnalysis(d);const fd=a.fd;const kc=showKcal(
    ${src?`<p class="tiny muted">${esc(src.n)} foi a principal fonte hoje (${src.pct}%).</p>`:""}${low?`<p class="tiny">Boas fontes: ${richIn(k).join(", ")}.</p>`:""}</div>`}).join("")}
   <p class="tiny muted">Valores aproximados com base na Tabela TACO. Metas estimadas para o seu objetivo; um nutricionista pode ajustar para você.</p></div>
  ${mt?`<div class="card stack"><div class="row between"><div class="label">Calorias por refeição</div><b class="num small">${mt} kcal</b></div>
-  <div style="display:flex;height:26px;border-radius:9px;overflow:hidden;gap:2px">${mealK.map(x=>`<span style="flex:${x.k};background:${MC[x.id]};display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;min-width:0;overflow:hidden">${x.k/mt>=.12?Math.round(x.k/mt*100)+"%":""}</span>`).join("")}</div>
+  <div style="display:flex;height:26px;border-radius:9px;overflow:hidden;gap:2px">${mealK.map(x=>`<span style="flex:${x.k};background:${MC[x.id]};display:grid;place-items:center;color:#2B1E24;font-size:11px;font-weight:700;min-width:0;overflow:hidden">${x.k/mt>=.12?Math.round(x.k/mt*100)+"%":""}</span>`).join("")}</div>
   <div class="grid2">${mealK.map(x=>`<div class="row" style="gap:8px"><i class="dot" style="background:${MC[x.id]}"></i><span class="small">${x.n}<br><b class="num">${x.k} kcal</b></span></div>`).join("")}</div></div>`:""}`
  :`<div class="card stack"><div class="label">Fontes de proteína hoje</div><p class="small">${(()=>{const s=[...new Set(fd.ls.filter(l=>(+l.p||0)*portionsOf(l)>=8).map(l=>l.n))];return s.length?esc(s.join(", ")):"Nenhuma fonte forte de proteína registrada. Ovos, feijão, frango, peixe e iogurte são boas opções."})()}</p></div>`}
  </div>`)}
@@ -4621,8 +4621,8 @@ function qDocHTML(q,cfg,o){o=o||{};cfg=cfg||{};const sh=Object.assign({logo:true
   ${q.notes?`<div style="font-size:14px;color:#444;white-space:pre-wrap;background:#f7f7f7;border-radius:12px;padding:10px 12px">${qEsc(q.notes)}</div>`:""}
   ${pixOn?`<div style="border:1px dashed ${col};border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">${o.qrSvg?`<div style="width:120px;height:120px;flex:none">${o.qrSvg}</div>`:""}<div style="min-width:0;flex:1"><div style="font-weight:700">Pagamento por PIX</div><div style="font-size:13px;color:#555">Chave (${qEsc((Q_PIXT.find(x=>x[0]===cfg.pixType)||[,"PIX"])[1])}): <b style="overflow-wrap:anywhere">${qEsc(cfg.pixKey)}</b></div>${o.pixButtons||""}</div></div>`:""}
   ${o.actions||""}
-  ${waOn?`<a href="${qWaLink(cfg.wa,`Olá! Sobre o orçamento nº ${qNum(q)}`)}" target="_blank" rel="noopener" style="display:flex;justify-content:center;gap:8px;align-items:center;background:#25D366;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:12px">Falar no WhatsApp</a>`:""}
-  <div style="text-align:center;font-size:11px;color:#999">Orçamento feito com o Prumo: Vida em ordem</div>
+  ${waOn?`<a href="${qWaLink(cfg.wa,`Olá! Sobre o orçamento nº ${qNum(q)}`)}" target="_blank" rel="noopener" style="display:flex;justify-content:center;gap:8px;align-items:center;background:#128C4A;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:12px">Falar no WhatsApp</a>`:""}
+  <div style="text-align:center;font-size:11px;color:#6E6E6E">Orçamento feito com o Prumo: Vida em ordem</div>
  </div></div>`}
 
 /* ============================================================
@@ -8123,7 +8123,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.27";
+const PRUMO_V="3.28";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -9980,7 +9980,7 @@ const RS={cat:"todos",open:null,quiz:{},speaking:false};
 const resWords=r=>[r.f,r.s,...r.l.map(x=>x.t+" "+x.x),r.ap.d].join(" ").split(/\s+/).length;
 const resMin=r=>Math.max(5,Math.round(resWords(r)/150));
 const resMine=()=>{S.study.res=S.study.res||{};return S.study.res};
-function resCover(r,big){const w=big?120:64,h=big?168:90;return `<div style="width:${w}px;height:${h}px;flex:none;border-radius:${big?12:8}px;background:linear-gradient(160deg,${r.c},color-mix(in srgb,${r.c} 60%,#1b1020));color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:${big?12:7}px;box-shadow:0 4px 12px rgba(0,0,0,.18)"><span style="font-size:${big?30:20}px;line-height:1">${r.e}</span><b style="font-size:${big?13:9}px;line-height:1.15;font-family:var(--f-display)">${esc(r.t)}</b></div>`}
+function resCover(r,big){const w=big?120:64,h=big?168:90;return `<div style="width:${w}px;height:${h}px;flex:none;border-radius:${big?12:8}px;background:linear-gradient(160deg,color-mix(in srgb,${r.c} 78%,#1b1020),color-mix(in srgb,${r.c} 50%,#1b1020));color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:space-between;padding:${big?12:7}px;box-shadow:0 4px 12px rgba(0,0,0,.18)"><span style="font-size:${big?30:20}px;line-height:1">${r.e}</span><b style="font-size:${big?13:9}px;line-height:1.15;font-family:var(--f-display)">${esc(r.t)}</b></div>`}
 function resList(){const M=resMine();const L=RESUMOS.filter(r=>RS.cat==="todos"||r.cat===RS.cat);const done=RESUMOS.filter(r=>M[r.id]&&M[r.id].done).length;
  return `<div class="stack" style="gap:12px"><div class="card row" style="gap:12px;align-items:center;background:linear-gradient(135deg,#EFE7FF,#FFF4EE);color:#2B1E24;border:0"><span style="font-size:34px">📖</span><div class="stack-s" style="gap:2px"><b>Livros em 5 minutos</b><span class="small" style="color:#6E5A64">As ideias principais de livros que mudam a forma de lidar com dinheiro, hábitos e foco. Leia ou ouça.</span>${done?`<span class="tiny" style="color:#6E5A64">Você já concluiu ${done} de ${RESUMOS.length}.</span>`:""}</div></div>
  <div class="chips" style="flex-wrap:wrap">${RES_CATS.map(([k,n])=>`<button class="chip ${RS.cat===k?"on":""}" data-act="resCat" data-v="${k}">${n}</button>`).join("")}</div>
@@ -10583,6 +10583,14 @@ function applyAccent(){try{const a=(S&&S.profile&&S.profile.accent)||"rosa";cons
 function accentField(){const a=S.profile.accent||"rosa";return `<div class="field" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>Cor de destaque</span><div class="row wrap" style="gap:10px;margin-top:6px">${Object.entries(ACCENTS).map(([k,x])=>`<button type="button" data-act="accentSet" data-v="${k}" aria-label="${x.n}" aria-pressed="${k===a}" title="${x.n}" style="width:36px;height:36px;border-radius:50%;background:${x.c};border:3px solid ${k===a?"var(--ink)":"transparent"};box-shadow:0 0 0 2px var(--surface) inset;cursor:pointer"></button>`).join("")}</div><span class="tiny muted">Muda a cor dos botões e destaques do app.</span></div>`}
 A.accentSet=el=>{S.profile.accent=el.dataset.v;try{trackOnce("cor:"+el.dataset.v)}catch(e){}commit()};
 {const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);return h.replace(/(<label class="field" style="padding:10px 0;border-bottom:1px solid var\(--line\)"><span>Tema<\/span>[\s\S]*?<\/select><\/label>)/,`$1${accentField()}`)}}
+
+/* fundos de status (bom, atenção, dinheiro) com texto branco: no escuro e no âmbar o branco some; troca por texto escuro.
+   No claro: "atenção" e rótulos rosa sobre rosa-claro ficam mais escuros. */
+(function(){const dk=`[style*="background:var(--good)"][style*="color:#fff"]{color:#0E2A1C!important}[style*="background:var(--money)"][style*="color:#fff"]{color:var(--on-money,#0B2019)!important}[style*="background:var(--pig)"][style*="color:#fff"]{color:#2B1E24!important}`;
+ const lt=`[style*="color:var(--warn)"]:not([style*="background"]){color:color-mix(in srgb,var(--warn) 62%,#000)!important}[style*="background:var(--pig-soft)"][style*="color:var(--pig-deep)"]{color:color-mix(in srgb,var(--pig-deep) 72%,#000)!important}`;
+ const all=`[style*="background:var(--warn)"][style*="color:#fff"]{color:#2B1E24!important}`;
+ const st=document.createElement("style");st.textContent=all+`@media (prefers-color-scheme: dark){html:not([data-theme="light"]) ${dk.split("}").filter(Boolean).join(`}html:not([data-theme="light"]) `)}}}html[data-theme="dark"] ${dk.split("}").filter(Boolean).join(`}html[data-theme="dark"] `)}}`+
+  `@media (prefers-color-scheme: light){html:not([data-theme="dark"]) ${lt.split("}").filter(Boolean).join(`}html:not([data-theme="dark"]) `)}}}html[data-theme="light"] ${lt.split("}").filter(Boolean).join(`}html[data-theme="light"] `)}}`;document.head.appendChild(st)})();
 
 /* ---------- Apple Pay automático (app Atalhos do iPhone) ----------
    A automação "Transação" do app Atalhos manda cada compra com Apple Pay para a função "atalho",

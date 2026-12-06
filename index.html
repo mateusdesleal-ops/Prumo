@@ -2806,7 +2806,7 @@ function recapData(k){k=k||shiftMonth(mkey(),-1);const {incomes,expenses}=monthD
  const water=Object.keys(S.food.water||{}).filter(inMo).length;const ml=(S.med&&Array.isArray(S.med.log)?S.med.log:[]).filter(x=>inMo(x.d)&&medOk(x));const medDays=new Set(ml.map(x=>x.d)).size,medMin=ml.reduce((t,x)=>t+(+x.min||0),0);const pray=Object.keys((S.prayer||{}).log||{}).filter(d=>inMo(d)&&Object.keys(S.prayer.log[d]||{}).length).length;const tasks=vals((S.tasks||{}).items||{}).filter(t=>t.doneAt&&inMo(ymd(new Date(t.doneAt)))).length;const lessons=vals((S.learn||{}).read||{}).filter(d=>inMo(d)).length;const noSpend=Object.keys(S.checkins||{}).filter(d=>/^\d{4}-/.test(d)&&inMo(d)).length;
  const [y,m]=k.split("-");return{k,name:MES_N[+m-1],year:y,inc,exp,saved:inc-exp,pct:inc>0?Math.round((inc-exp)/inc*100):null,topCat,topV:top?top[1]:0,topPct:exp>0&&top?Math.round(top[1]/exp*100):0,n:expenses.length,missions,study,ex,water,noSpend,medDays,medMin,pray,tasks,lessons}}
 function recapCard(){if(!S.profile.created)return"";const d=+today().slice(8,10);if(d>7)return"";const r=recapData();if(!r.n&&!r.inc&&!r.missions&&!r.study&&!r.ex&&!r.medDays&&!r.tasks)return"";if((S.profile.recapSeen||{})[r.k])return"";
- return `<button class="card row" data-act="recapOpen" style="gap:12px;text-align:left;width:100%;background:linear-gradient(135deg,#FFE3EB,#FFF4EE)"><span style="font-size:34px">📊</span><div class="grow stack-s" style="gap:1px"><b>Seu resumo de ${r.name} chegou!</b><span class="small muted">${S.profile.pet?petCap()+" preparou a retrospectiva do seu mês.":"Veja como foi o seu mês."}</span></div><span class="tiny muted">›</span></button>`}
+ return `<button class="card row" data-act="recapOpen" style="gap:12px;text-align:left;width:100%;background:linear-gradient(135deg,#FFE3EB,#FFF4EE);color:#2B1E24;--muted:#5B4A52"><span style="font-size:34px">📊</span><div class="grow stack-s" style="gap:1px"><b>Seu resumo de ${r.name} chegou!</b><span class="small muted">${S.profile.pet?petCap()+" preparou a retrospectiva do seu mês.":"Veja como foi o seu mês."}</span></div><span class="tiny muted">›</span></button>`}
 function recapModal(k){const r=recapData(k);S.profile.recapSeen=Object.assign({},S.profile.recapSeen,{[r.k]:1});saveApp();
  const row=(i,t,v)=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${i} ${t}</span><b>${v}</b></div>`;
  openModal(`Seu ${r.name} em resumo`,`<div class="stack" style="gap:6px">
@@ -8122,7 +8122,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.26";
+const PRUMO_V="3.27";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -9174,7 +9174,7 @@ function wkData(start,end){const inR=x=>{x=String(x||"").slice(0,10);return x>=s
  return{spent:Math.round(spent*100)/100,n,top:top?{c:top[0],v:top[1]}:null,study,ex,water,pray,tasks,days,med}}
 function wkCard(){try{if(TEAM||!S.profile.created)return"";const dow=parseDate(today()).getDay();if(dow!==0&&dow!==1)return"";const r=wkRange();if((S.profile.wkSeen||"")===r.key)return"";if(r.start<S.profile.created)return"";
  const w=wkData(r.start,r.end);if(!w.n&&!w.study&&!w.ex&&!w.tasks&&!w.water)return"";
- return `<button class="card row" data-act="wkOpen" style="gap:12px;text-align:left;width:100%;background:linear-gradient(135deg,#E9F4FF,#FFF4EE)"><span style="font-size:34px">🗓️</span><div class="grow stack-s" style="gap:1px"><b>Sua semana em resumo</b><span class="small muted">${ddmm(r.start)} a ${ddmm(r.end)} · dinheiro, rotina e evolução</span></div><span class="tiny muted">›</span></button>`}catch(e){return""}}
+ return `<button class="card row" data-act="wkOpen" style="gap:12px;text-align:left;width:100%;background:linear-gradient(135deg,#E9F4FF,#FFF4EE);color:#2B1E24;--muted:#5B4A52"><span style="font-size:34px">🗓️</span><div class="grow stack-s" style="gap:1px"><b>Sua semana em resumo</b><span class="small muted">${ddmm(r.start)} a ${ddmm(r.end)} · dinheiro, rotina e evolução</span></div><span class="tiny muted">›</span></button>`}catch(e){return""}}
 A.wkOpen=()=>{const r=wkRange();const w=wkData(r.start,r.end);const p=wkData(addDays(r.start,-7),addDays(r.end,-7));S.profile.wkSeen=r.key;saveApp();try{trackOnce("semana:abriu")}catch(e){}
  const row=(i,t,v)=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${i} ${t}</span><b>${v}</b></div>`;
  const dif=p.spent>0?Math.round((w.spent-p.spent)/p.spent*100):null;

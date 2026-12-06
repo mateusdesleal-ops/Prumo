@@ -8123,7 +8123,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.28";
+const PRUMO_V="3.29";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12207,6 +12207,74 @@ function pilvObs(){if(PIL.vio)try{PIL.vio.disconnect()}catch(e){}
 {const st=document.createElement("style");st.textContent=`.pil-vs .pil-v{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
 .pil-vs .pil-snd{position:absolute;left:16px;bottom:calc(env(safe-area-inset-bottom) + 40px);z-index:2;width:46px;height:46px;border-radius:50%;border:0;background:#0007;color:#fff;font-size:20px}
 .pil-vs .pil-side{z-index:2}`;document.head.appendChild(st)}
+
+/* ---------- Consultor do Porquinho (Plus) ----------
+   O porquinho analisa renda, gastos, cartões, dívidas e reservas (o mesmo resumo do "Perguntar ao Prumo") e monta um plano
+   de ação em passos, apoiado em princípios conhecidos de educação financeira (prioridades, bola de neve x avalanche, reserva
+   de emergência, 50/30/20, pague-se primeiro). Depois a pessoa conta o que fez ou o que mudou, por texto ou falando, e ele
+   atualiza o plano. Tudo fica em S.fplan {plano, hist, at}. Servidor: função "consultor". */
+const CS={busy:false,rec:null};
+const csName=()=>S.profile&&S.profile.pet?(S.pet&&S.pet.name?esc(S.pet.name):"Porquinho"):"Consultor";
+const csState=()=>{if(!S.fplan||typeof S.fplan!=="object")S.fplan={plano:null,hist:[],at:0};if(!Array.isArray(S.fplan.hist))S.fplan.hist=[];return S.fplan};
+const csFmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+const CS_FASE={"apagar incêndio":["🔥","#C8433B"],"sair das dívidas":["⛓️","#C98A12"],"montar a reserva":["🛟","#2F6FD0"],"construir o futuro":["🌱","#1E8A5A"]};
+function csPlanoHTML(P){if(!P)return"";const f=CS_FASE[P.fase]||["🧭","var(--pig-deep)"];
+ const passos=(P.passos||[]).slice().sort((a,b)=>({agora:0,depois:1,feito:2}[a.status]??1)-({agora:0,depois:1,feito:2}[b.status]??1));
+ return `<div class="card stack" style="gap:10px">
+  <div class="row between" style="gap:8px"><span class="pill" style="background:${f[1]};color:#fff">${f[0]} ${esc(P.fase||"plano")}</span><span class="tiny muted">${S.fplan.at?"atualizado "+ddmm(new Date(S.fplan.at).toISOString().slice(0,10)):""}</span></div>
+  <p class="small" style="margin:0;line-height:1.5">${csFmt(P.resumo||"")}</p>
+  ${(P.numeros||[]).length?`<div class="grid2" style="gap:8px">${P.numeros.slice(0,6).map(n=>`<div class="stack-s" style="gap:1px;background:var(--surface2);border-radius:12px;padding:8px 10px"><span class="tiny muted">${esc(n.k)}</span><b class="num">${esc(n.v)}</b></div>`).join("")}</div>`:""}
+  <div class="label" style="margin-top:2px">Plano de ação</div>
+  <div class="stack" style="gap:8px">${passos.map((p,i)=>{const ok=p.status==="feito";return `<div class="row" style="gap:10px;align-items:flex-start;${ok?"opacity:.6":""}">
+   <button class="csChk" data-act="csDone" data-v="${esc(p.id)}" aria-label="${ok?"Desmarcar":"Marcar como feito"}" style="flex:none;width:26px;height:26px;border-radius:50%;border:2px solid ${ok?"var(--good)":"var(--line)"};background:${ok?"var(--good)":"transparent"};color:#fff;font-size:14px;display:grid;place-items:center;margin-top:1px">${ok?"✓":""}</button>
+   <div class="grow stack-s" style="gap:2px"><b class="small" style="${ok?"text-decoration:line-through":""}">${esc(p.titulo||"")}</b>
+   ${p.porque?`<span class="small muted" style="line-height:1.4">${csFmt(p.porque)}</span>`:""}
+   <span class="row" style="gap:6px;flex-wrap:wrap">${p.status==="agora"&&!ok?`<span class="pill" style="background:var(--pig-soft);color:var(--pig-deep)">fazer agora</span>`:""}${p.quanto?`<span class="pill info">${esc(p.quanto)}</span>`:""}${p.quando?`<span class="pill">${esc(p.quando)}</span>`:""}</span>
+   ${p.base?`<span class="tiny muted">📚 ${esc(p.base)}</span>`:""}</div></div>`}).join("")}</div></div>`}
+function csChatHTML(){const st=csState();
+ return `<div id="cs_log" class="stack" style="gap:8px">${st.hist.slice(-20).map(x=>`<div style="align-self:${x.r==="u"?"flex-end":"flex-start"};max-width:88%;background:${x.r==="u"?"var(--pig-deep)":"var(--surface2)"};color:${x.r==="u"?"var(--on-accent,#fff)":"inherit"};border-radius:16px;padding:10px 13px;line-height:1.45" class="small">${x.r==="a"?`<b class="tiny" style="display:block;opacity:.7;margin-bottom:2px">${S.profile.pet?"🐷 ":""}${csName()}</b>`:""}${csFmt(x.t)}</div>`).join("")}
+ ${CS.busy?`<div class="small muted">${S.profile.pet?"🐷 ":""}${csName()} está fazendo as contas…</div>`:""}</div>`}
+function csHTML(){const st=csState(),P=st.plano;const pet=S.profile.pet;
+ if(!P&&!CS.busy)return `<div class="stack" style="gap:12px;text-align:center;align-items:center">
+  ${pet&&typeof pigSVG==="function"?`<div style="width:150px">${pigSVG({score:80,mood:"feliz",equip:typeof effectiveEquip==="function"?effectiveEquip():{},mini:true})}</div>`:`<span style="font-size:48px">🧭</span>`}
+  <p class="small" style="margin:0;line-height:1.55;max-width:420px">${pet?`Oi! Eu viro seu consultor financeiro.`:`Seu consultor financeiro.`} Olho sua renda, seus gastos, cartões, dívidas e reservas e monto um <b>plano de ação</b>: o que pagar primeiro, o que negociar e quanto guardar. Depois é só me contar o que você fez ou o que mudou, e eu vou ajustando.</p>
+  <label class="field" style="width:100%;text-align:left"><span>Quer me contar algo antes? (opcional)</span><textarea id="cs_intro" rows="3" placeholder="Ex.: tenho uma dívida de R$ 4.000 no banco que não lancei; quero trocar de carro em 2027"></textarea></label>
+  <button class="btn block" data-act="csStart">${pet?"🐷 ":""}Montar meu plano</button>
+  <span class="tiny muted" style="line-height:1.4">Para montar o plano, um resumo dos seus números vai para a inteligência artificial. É educação financeira, não recomendação de investimento.</span></div>`;
+ const sr=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+ const chips=["Fiz o primeiro passo","Negociei uma dívida","Recebi um dinheiro extra","Tenho uma dívida que não está no app","Minha renda mudou"];
+ return `<div class="stack" style="gap:12px">${csPlanoHTML(P)}
+  ${P&&P.proxima&&!CS.busy?`<p class="small" style="margin:0"><b>${S.profile.pet?"🐷 ":""}${csName()}:</b> ${csFmt(P.proxima)}</p>`:""}
+  ${csChatHTML()}
+  <div class="chips" style="flex-wrap:wrap">${chips.map(c=>`<button type="button" class="chip" data-act="csChip" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  <div class="row" style="gap:8px">${sr?`<button class="btn line" data-act="csMic" id="csMic" aria-label="Falar" style="min-width:48px;padding:0 12px">🎙️</button>`:""}<input id="cs_q" placeholder="${sr?"Escreva ou fale":"Escreva (ou use o 🎤 do teclado)"}" autocomplete="off" enterkeyhint="send" style="flex:1"><button class="btn" data-act="csSend" ${CS.busy?"disabled":""}>Enviar</button></div>
+  <div class="row between"><button class="btn ghost sm" data-act="csRedo">↻ Refazer o plano do zero</button><span class="tiny muted">Não é recomendação de investimento.</span></div></div>`}
+function csRender(){openModal(`${S.profile.pet?"🐷":"🧭"} ${S.profile.pet?"Plano com o "+csName():"Consultor financeiro"}`,csHTML(),()=>{const i=$("#cs_q");if(i)i.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();A.csSend()}});const l=$("#cs_log");if(l&&l.lastElementChild)l.lastElementChild.scrollIntoView({block:"nearest"})})}
+const csGate=()=>{if(Store.demo){toast("Na conta de demonstração o consultor não monta planos. Crie sua conta para usar.",4500);return false}
+ if(typeof isPlus==="function"&&!isPlus()){openModal("Consultor financeiro",`<div class="stack"><p class="small" style="margin:0;line-height:1.5">O plano de ação com o ${S.profile.pet?"porquinho":"consultor"} (o que pagar primeiro, o que negociar, quanto guardar, e ajustes conversando) faz parte do Prumo Plus.</p><button class="btn block" data-act="plusOpen">Conhecer o Plus</button></div>`);return false}return true};
+async function csCall(modo,msg){const st=csState();CS.busy=true;csRender();try{trackOnce("consultor:"+modo)}catch(e){}
+ let ctx="";try{ctx=aqCtx()}catch(e){}
+ try{const {data,error}=await sb.functions.invoke("consultor",{body:{modo,ctx,plano:st.plano,msg,hist:st.hist.slice(-8)}});
+  if(error||!data||!data.fala){const e=data&&data.error;st.hist.push({r:"a",t:e==="limite"?"Chegamos ao limite de conversas destes 30 dias. Continue seguindo o plano, e logo a gente conversa de novo.":e==="plus"?"Essa parte é do Prumo Plus.":"Não consegui fazer as contas agora. Tente de novo daqui a pouco."})}
+  else{st.hist.push({r:"a",t:data.fala});if(data.plano){st.plano=data.plano;st.at=Date.now()}}}
+ catch(e){st.hist.push({r:"a",t:"Não consegui falar com o servidor. Confira a internet e tente de novo."})}
+ st.hist=st.hist.slice(-30);CS.busy=false;commit();if($("#cs_log")||$("#cs_intro")||document.querySelector("#modal .sheet"))csRender()}
+A.csOpen=()=>{if(!csGate())return;try{trackOnce("consultor:abriu")}catch(e){}csRender()};
+A.csStart=()=>{const t=(($("#cs_intro")||{}).value||"").trim();const st=csState();if(t)st.hist.push({r:"u",t});csCall("plano",t)};
+A.csRedo=()=>{const st=csState();st.plano=null;st.hist=[];commit();csRender()};
+A.csChip=el=>{const i=$("#cs_q");if(i){i.value=el.dataset.v+(/não está no app|mudou/.test(el.dataset.v)?": ":"");i.focus()}};
+A.csSend=()=>{const i=$("#cs_q");const q=(i&&i.value||"").trim();if(!q||CS.busy)return;try{CS.rec&&CS.rec.stop()}catch(e){}const st=csState();st.hist.push({r:"u",t:q});csCall("conversa",q)};
+A.csDone=el=>{const st=csState();const p=(st.plano&&st.plano.passos||[]).find(x=>x.id===el.dataset.v);if(!p)return;
+ p.status=p.status==="feito"?"agora":"feito";st.at=Date.now();commit();csRender();if(p.status==="feito"){try{pigSay&&pigSay("task")}catch(e){}toast("Boa! Me conte no chat como foi, que eu ajusto os próximos passos.",3500)}};
+A.csMic=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;const b=$("#csMic");if(CS.rec){try{CS.rec.stop()}catch(e){}return}
+ try{const r=new SR();CS.rec=r;r.lang="pt-BR";r.interimResults=true;r.onresult=ev=>{let t="";for(let k=0;k<ev.results.length;k++)t+=ev.results[k][0].transcript;const i=$("#cs_q");if(i)i.value=t};
+  r.onerror=ev=>{CS.rec=null;if(b)b.textContent="🎙️";if(ev.error==="not-allowed"||ev.error==="service-not-allowed")toast("O microfone não foi liberado. Escreva ou use o 🎤 do teclado.",4000)};
+  r.onend=()=>{CS.rec=null;if(b)b.textContent="🎙️"};r.start();if(b)b.textContent="🔴"}catch(e){CS.rec=null}};
+/* entrada: cartão no topo de Finanças (fora das equipes) */
+{const _vf=viewFin;viewFin=function(){const h=_vf.apply(this,arguments);try{if(typeof TEAM!=="undefined"&&TEAM)return h;const st=csState(),P=st.plano;const pet=S.profile.pet;
+ const nx=P&&(P.passos||[]).find(p=>p.status==="agora")||P&&(P.passos||[]).find(p=>p.status!=="feito");
+ const card=`<button class="card row" data-act="csOpen" style="gap:12px;width:100%;text-align:left;padding:12px 14px;background:linear-gradient(135deg,#E6F4EE,#FFF6F1);color:#2B1E24;--muted:#5B4A52"><span style="font-size:28px">${pet?"🐷":"🧭"}</span><div class="grow stack-s" style="gap:1px"><b class="small">${P?(pet?"Seu plano com o "+csName():"Seu plano financeiro"):(pet?"Plano financeiro com o "+csName():"Consultor financeiro: monte seu plano")}</b><span class="tiny" style="color:#5B4A52">${nx?"Próximo passo: "+esc(nx.titulo||""):"O que pagar primeiro, o que negociar e quanto guardar"}</span></div><span class="tiny">›</span></button>`;
+ return h.replace(/(<div class="subtabs" role="tablist">)/,card+"$1")}catch(e){return h}}}
 
 /* início */
 (function boot(){

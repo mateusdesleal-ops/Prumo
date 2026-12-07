@@ -1,0 +1,21 @@
+{
+ "_leia": "Fila dos Reels das Pílulas no Instagram (versão completa, com a cena final). Um por dia, às 12h15, pela tarefa agendada 'Pílulas no Instagram'. postado = data AAAA-MM-DD em que foi publicado (null = ainda na fila).",
+ "fila": [
+  {
+   "n": 2,
+   "livro": "Conversas Difíceis",
+   "video": "https://prumovidaemordem.com.br/pilulas/ig/002.mp4",
+   "thumb_offset": 1500,
+   "legenda": "Você falou sem maldade, mas a pessoa ficou magoada. Já aconteceu com você? 💬\nO livro Conversas Difíceis mostra que a gente se julga pela intenção e julga os outros pelo impacto. Antes de se defender, conte como aquilo te afetou e pergunte o que o outro quis dizer.\nAs 5 ideias do livro estão no app, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#conversasdificeis #comunicacao #relacionamentos #livros #prumo",
+   "postado": null
+  },
+  {
+   "n": 3,
+   "livro": "Quatro Mil Semanas",
+   "video": "https://prumovidaemordem.com.br/pilulas/ig/003.mp4",
+   "thumb_offset": 1500,
+   "legenda": "Uma vida de 80 anos tem mais ou menos 4 mil semanas. ⏳\nEm Quatro Mil Semanas, Oliver Burkeman lembra que a lista de tarefas nunca vai acabar, e que a saída é escolher bem o que fica de fora. Que tal começar com até 3 prioridades nesta semana?\nMais ideias do livro no app, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#quatromilsemanas #produtividade #tempo #livros #prumo",
+   "postado": null
+  }
+ ]
+}

@@ -11,6 +11,30 @@
    "poster": "https://prumovidaemordem.com.br/pilulas/v/001.jpg",
    "dur": 45,
    "em": "2026-12-06"
+  },
+  {
+   "n": 2,
+   "livro": "conversasdificeis",
+   "lt": "Conversas Difíceis",
+   "la": "Douglas Stone, Bruce Patton e Sheila Heen",
+   "c": "#8A3B2E",
+   "t": "Você disse algo sem maldade e a pessoa ficou magoada?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/002.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/002.jpg",
+   "dur": 43,
+   "em": "2026-12-07"
+  },
+  {
+   "n": 3,
+   "livro": "quatromil",
+   "lt": "Quatro Mil Semanas",
+   "la": "Oliver Burkeman",
+   "c": "#3D4F8A",
+   "t": "E se a sua lista de tarefas nunca fosse acabar?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/003.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/003.jpg",
+   "dur": 41,
+   "em": "2026-12-07"
   }
  ]
 }

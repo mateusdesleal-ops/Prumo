@@ -1,1 +1,74 @@
-{"livros":[]}
+{
+ "livros": [
+  {
+   "id": "conversasdificeis",
+   "t": "Conversas Difíceis",
+   "a": "Douglas Stone, Bruce Patton e Sheila Heen",
+   "y": 1999,
+   "cat": "pessoas",
+   "e": "🗣️",
+   "c": "#8A3B2E",
+   "f": "Toda conversa difícil esconde três conversas: o que aconteceu, o que sentimos e o que aquilo diz sobre nós. Trocar a certeza pela curiosidade muda o rumo.",
+   "s": "Escrito por pesquisadores do Projeto de Negociação de Harvard, o livro ajuda a encarar aquelas conversas que a gente adia: cobrar alguém, discordar do chefe, falar de dinheiro com a família. A proposta não é vencer a discussão, e sim entender melhor o que está em jogo e conversar de um jeito que preserve a relação.",
+   "l": [
+    {
+     "t": "São três conversas ao mesmo tempo",
+     "x": "Por baixo de toda conversa difícil correm três camadas: a do que aconteceu (quem tem razão, de quem é a culpa), a dos sentimentos (mágoa, raiva, medo) e a da identidade (o que aquilo diz sobre quem eu sou). Quando você enxerga as três, fica mais fácil entender por que a conversa trava e onde ela precisa de cuidado."
+    },
+    {
+     "t": "Troque a certeza pela curiosidade",
+     "x": "Cada pessoa chega com a sua história do que aconteceu, montada com informações e experiências diferentes. Discutir quem está certo costuma girar em círculos. Os autores sugerem perguntar como o outro enxergou a situação, com vontade real de entender. As duas versões podem ter um pedaço de verdade, e é aí que a conversa avança."
+    },
+    {
+     "t": "Intenção não é o mesmo que impacto",
+     "x": "A gente julga os outros pelo efeito que eles causam e julga a si mesmo pelas boas intenções. Assim, é comum acusar alguém de querer ferir quando ele nem percebeu. Um caminho melhor é separar as coisas: contar como aquilo afetou você sem supor o motivo, e ouvir o impacto que você causou sem se defender logo de cara."
+    },
+    {
+     "t": "Em vez de culpa, contribuição",
+     "x": "Procurar um culpado faz todo mundo se proteger e esconder informação. O livro propõe olhar para a contribuição: o que cada um fez, ou deixou de fazer, para a situação chegar onde chegou. Assumir a sua parte não é aceitar toda a responsabilidade; é abrir espaço para o outro também reconhecer a dele e para os dois resolverem juntos."
+    },
+    {
+     "t": "Comece pela terceira história",
+     "x": "Em vez de abrir com a sua versão, comece descrevendo a diferença como alguém de fora descreveria, de um jeito que os dois concordariam. Algo como: parece que a gente vê isso de formas diferentes e eu queria entender a sua. Depois, ouça de verdade, fale dos seus sentimentos com clareza e busquem juntos uma saída."
+    }
+   ],
+   "ap": {
+    "d": "Pense numa conversa que você vem adiando e marque na Agenda um horário para ela. Antes, anote como você a abriria contando a terceira história.",
+    "go": "agenda",
+    "b": "Abrir Agenda"
+   },
+   "q": [
+    {
+     "p": "Quais são as três conversas escondidas numa conversa difícil?",
+     "o": [
+      "Passado, presente e futuro",
+      "O que aconteceu, sentimentos e identidade",
+      "Fatos, números e prazos"
+     ],
+     "c": 1,
+     "e": "Enxergar as três ajuda a entender onde a conversa trava."
+    },
+    {
+     "p": "Qual é o problema de julgar o outro só pelo impacto?",
+     "o": [
+      "Nenhum, impacto é o que importa",
+      "A gente supõe más intenções que talvez não existam",
+      "Faz a conversa ficar curta demais"
+     ],
+     "c": 1,
+     "e": "Conte o efeito que sentiu sem adivinhar o motivo do outro."
+    },
+    {
+     "p": "O que é começar pela terceira história?",
+     "o": [
+      "Contar a sua versão primeiro",
+      "Descrever a diferença como alguém de fora descreveria",
+      "Pedir para um terceiro decidir"
+     ],
+     "c": 1,
+     "e": "É um começo que os dois podem aceitar, e convida o outro a conversar."
+    }
+   ]
+  }
+ ]
+}

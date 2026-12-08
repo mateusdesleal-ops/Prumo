@@ -69,6 +69,76 @@
      "e": "É um começo que os dois podem aceitar, e convida o outro a conversar."
     }
    ]
+  },
+  {
+   "id": "microhabitos",
+   "t": "Micro-hábitos",
+   "a": "BJ Fogg",
+   "y": 2019,
+   "cat": "habitos",
+   "e": "🌱",
+   "c": "#2F7A4A",
+   "f": "Hábito não nasce de força de vontade. Nasce de um gesto bem pequeno, preso a algo que você já faz, e de uma comemoração logo em seguida.",
+   "s": "BJ Fogg pesquisa comportamento humano na Universidade Stanford e passou anos ajudando milhares de pessoas a criar hábitos. O livro troca a culpa pelo planejamento: se um hábito não pega, o problema não é você, é o desenho do hábito. A proposta é começar pequeno, de um jeito quase bobo, e deixar crescer.",
+   "l": [
+    {
+     "t": "Comportamento = motivação, capacidade e lembrete",
+     "x": "Para qualquer ação acontecer, três coisas precisam aparecer no mesmo instante: vontade de fazer, facilidade para fazer e algo que lembre você de fazer. Se falta uma delas, nada acontece. Quando um hábito falha, vale perguntar qual das três ficou faltando, em vez de concluir que você não tem jeito."
+    },
+    {
+     "t": "Não aposte tudo na motivação",
+     "x": "A motivação sobe e desce ao longo do dia e da semana. Num domingo animado você planeja uma hora de academia; na terça cansada, nada sai. Fogg sugere mexer no que é mais estável: deixar o hábito tão fácil que ele aconteça até no dia em que você está sem vontade nenhuma."
+    },
+    {
+     "t": "Comece minúsculo",
+     "x": "Escolha uma versão do hábito que leve menos de meio minuto: uma flexão, ler uma linha, guardar um único prato. Parece pouco, e é de propósito. O que se quer no começo é criar a rotina, não o resultado. Depois que o gesto vira automático, ele cresce sozinho nos dias em que você tem mais energia."
+    },
+    {
+     "t": "Prenda o hábito a algo que você já faz",
+     "x": "Em vez de contar com a memória, use um momento que já acontece todo dia como gatilho. A receita é: depois que eu fizer tal coisa, vou fazer o novo hábito. Por exemplo, depois de servir o café, anoto o gasto de ontem. A rotina antiga vira o lembrete da nova."
+    },
+    {
+     "t": "Comemore na hora",
+     "x": "Logo depois do gesto, faça algo que te dê uma sensação boa: um sorriso, um sim baixinho, um punho fechado de vitória. Para Fogg, é essa emoção positiva, sentida no momento, que ajuda o cérebro a guardar o hábito. Parece estranho no início, mas é a parte que mais faz diferença."
+    }
+   ],
+   "ap": {
+    "d": "Escreva uma receita de micro-hábito (depois que eu..., vou...) e coloque na Agenda, logo após algo que você já faz todo dia. Comece com algo de 30 segundos.",
+    "go": "agenda",
+    "b": "Abrir Agenda"
+   },
+   "q": [
+    {
+     "p": "Segundo o livro, quais três coisas precisam aparecer juntas para uma ação acontecer?",
+     "o": [
+      "Disciplina, tempo e dinheiro",
+      "Motivação, capacidade e lembrete",
+      "Meta, prazo e recompensa"
+     ],
+     "c": 1,
+     "e": "Se o hábito não acontece, veja qual das três está faltando."
+    },
+    {
+     "p": "Por que começar com um hábito minúsculo?",
+     "o": [
+      "Porque resultado pequeno é o bastante",
+      "Porque assim ele acontece até nos dias sem vontade",
+      "Porque hábitos grandes são proibidos"
+     ],
+     "c": 1,
+     "e": "O primeiro objetivo é criar a rotina; o tamanho cresce depois."
+    },
+    {
+     "p": "Qual é o papel da comemoração logo após o gesto?",
+     "o": [
+      "Gerar uma emoção boa que ajuda a fixar o hábito",
+      "Contar para os outros que você conseguiu",
+      "Ganhar um prêmio no fim do mês"
+     ],
+     "c": 0,
+     "e": "A sensação boa, na hora, é o que ajuda o cérebro a guardar o hábito."
+    }
+   ]
   }
  ]
 }

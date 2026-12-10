@@ -139,6 +139,76 @@
      "e": "A sensação boa, na hora, é o que ajuda o cérebro a guardar o hábito."
     }
    ]
+  },
+  {
+   "id": "negocie",
+   "t": "Negocie Como se Sua Vida Dependesse Disso",
+   "a": "Chris Voss",
+   "y": 2016,
+   "cat": "pessoas",
+   "e": "🤝",
+   "c": "#1F5F7A",
+   "f": "Negociar não é vencer uma discussão. É fazer o outro se sentir entendido, porque é aí que ele baixa a guarda e começa a buscar uma saída com você.",
+   "s": "Chris Voss foi o principal negociador de sequestros internacionais do FBI. No livro, ele mostra que as técnicas usadas em situações extremas servem para o dia a dia: pedir um aumento, combinar regras em casa, resolver um problema com um vizinho ou com o banco. A base de tudo é a empatia usada com intenção: entender o que o outro sente antes de tentar convencê-lo.",
+   "l": [
+    {
+     "t": "Empatia que tem método",
+     "x": "Para Voss, as pessoas decidem muito mais pela emoção do que pela lógica. Por isso, antes de apresentar argumentos, vale mostrar que você entendeu como o outro se sente e por quê. Não é concordar com tudo nem fingir simpatia: é prestar atenção de verdade. Quem se sente ouvido fica bem mais disposto a ouvir também."
+    },
+    {
+     "t": "Repita as últimas palavras",
+     "x": "Uma técnica simples é o espelhamento: repetir, em tom de pergunta, as duas ou três últimas palavras que a pessoa disse. Se ela fala que o prazo está apertado, você responde: apertado? Quase sempre ela continua explicando e revela o que realmente está pesando. É um jeito de mostrar interesse e de colher informação sem pressionar."
+    },
+    {
+     "t": "Dê nome ao que o outro sente",
+     "x": "Em vez de ignorar a irritação ou o medo do outro, diga em voz alta o que você está percebendo, começando com algo como parece que você está cansado disso. Nomear a emoção ajuda a pessoa a se acalmar e mostra que você enxergou o lado dela. Também vale fazer isso antes, citando as críticas que ela provavelmente tem contra você."
+    },
+    {
+     "t": "Busque o isso mesmo, não o você tem razão",
+     "x": "Você tem razão muitas vezes é só um jeito educado de encerrar a conversa. O sinal de que a pessoa se sentiu entendida é quando ela diz algo como isso mesmo. Para chegar lá, resuma com suas palavras o que ela pensa e sente, até ela reconhecer que você captou. A partir desse momento, a conversa costuma destravar."
+    },
+    {
+     "t": "Pergunte como e o que",
+     "x": "Em vez de dizer não ou dar ordens, faça perguntas abertas que começam com como ou o que, por exemplo: como eu posso fazer isso com esse orçamento? Elas convidam o outro a pensar na solução junto com você e dão a ele a sensação de estar no controle. Voss também lembra que ouvir um não é normal: muitas vezes é só o começo da conversa."
+    }
+   ],
+   "ap": {
+    "d": "Antes de uma conversa importante (aumento, conta dividida, combinado em casa), anote na Agenda duas perguntas que começam com como ou o que, e uma frase que dê nome ao que o outro deve estar sentindo.",
+    "go": "agenda",
+    "b": "Abrir Agenda"
+   },
+   "q": [
+    {
+     "p": "O que é o espelhamento proposto por Chris Voss?",
+     "o": [
+      "Copiar a postura corporal do outro",
+      "Repetir as últimas palavras da pessoa em tom de pergunta",
+      "Concordar com tudo para agradar"
+     ],
+     "c": 1,
+     "e": "Repetir as últimas palavras convida a pessoa a explicar mais."
+    },
+    {
+     "p": "Qual frase do outro mostra que ele se sentiu realmente entendido?",
+     "o": [
+      "Você tem razão",
+      "Tanto faz",
+      "Isso mesmo"
+     ],
+     "c": 2,
+     "e": "Você tem razão muitas vezes é só um jeito de encerrar a conversa."
+    },
+    {
+     "p": "Por que fazer perguntas que começam com como ou o que?",
+     "o": [
+      "Porque convidam o outro a pensar na solução com você",
+      "Porque deixam o outro sem saída",
+      "Porque evitam qualquer conversa"
+     ],
+     "c": 0,
+     "e": "Perguntas abertas dividem o problema e dão ao outro sensação de controle."
+    }
+   ]
   }
  ]
 }

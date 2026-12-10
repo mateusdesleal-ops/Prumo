@@ -7867,12 +7867,12 @@ addEventListener("online",()=>{if(UI.needAuth&&!UI.podOffline)try{render()}catch
    ============================================================ */
 const PH_MAX=6;
 const PH_KINDS={
- exp:{btn:"saveExpense",del:"delExpYes",label:"Foto do comprovante ou da nota",
+ exp:{btn:"saveExpense",del:"delExpYes",label:"Foto ou PDF do comprovante ou da nota",
   key:id=>{if(!id)return null;const e=findTx("expenses",id);return e?(e.grp||e.id):id},
   snap:()=>{const o=new Set();try{for(const k of allMonths()){const m=finDocs()[mid(k)];if(m&&m.expenses)for(const id in m.expenses){const x=m.expenses[id];if(x)o.add(x.grp||id)}}}catch(e){}return o}},
- ev:{btn:"saveEvent",del:"delEventYes",label:"Foto (receita, documento, ingresso)",
+ ev:{btn:"saveEvent",del:"delEventYes",label:"Foto ou PDF (receita, documento, ingresso)",
   key:id=>id||null,snap:()=>new Set(Object.keys(S.agenda.events||{}))},
- task:{btn:"saveTask",del:"delTaskYes",label:"Foto (documento, lista, referência)",
+ task:{btn:"saveTask",del:"delTaskYes",label:"Foto ou PDF (documento, lista, referência)",
   key:id=>id||null,snap:()=>new Set(Object.keys(S.tasks.items||{}))}};
 const phOn=()=>!!window.__PHT||(typeof sb!=="undefined"&&!!sb&&!!Store.cloud&&ME.uid&&ME.uid!=="local");
 const phSt=()=>(window.__PHT||sb.storage).from("fotos");
@@ -7891,10 +7891,10 @@ let PHF=null;
 function phFormCancel(){if(PHF&&PHF.saving)return;if(PHF&&PHF.fresh.length){const f=PHF.fresh.slice();PHF.fresh=[];phRemoveFiles(f)}PHF=null}
 function phBlock(kind){return `<div class="field" id="phBox"><span>${esc(PH_KINDS[kind].label)}</span>
  <div class="row wrap" id="phThumbs" style="gap:8px"></div>
- <label class="btn ghost sm" style="align-self:flex-start;cursor:pointer" id="phAdd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Adicionar foto<input type="file" accept="image/*" id="phFile" hidden></label>
- <span class="tiny muted">As fotos ficam só para você, guardadas na sua conta.</span></div>`}
+ <label class="btn ghost sm" style="align-self:flex-start;cursor:pointer" id="phAdd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Adicionar foto ou PDF<input type="file" accept="image/*,application/pdf,.pdf" id="phFile" hidden></label>
+ <span class="tiny muted">Os arquivos ficam só para você, guardados na sua conta. PDF até 10 MB.</span></div>`}
 function phRenderThumbs(){const el=document.getElementById("phThumbs");if(!el||!PHF)return;
- el.innerHTML=PHF.list.map((p,i)=>`<button type="button" class="phT" data-act="phView" data-v="${i}" aria-label="Ver foto ${i+1}" style="width:64px;height:64px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);padding:0;overflow:hidden;flex:none"><img alt="" data-ph="${esc(p)}" style="width:100%;height:100%;object-fit:cover;display:block"></button>`).join("")+(PHF.busy?`<span class="tiny muted" style="align-self:center">Enviando…</span>`:"");
+ el.innerHTML=PHF.list.map((p,i)=>`<button type="button" class="phT" data-act="phView" data-v="${i}" aria-label="Ver ${phIsPdf(p)?"PDF":"foto"} ${i+1}" style="width:64px;height:64px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);padding:0;overflow:hidden;flex:none">${phIsPdf(p)?`<span style="display:grid;place-items:center;height:100%;font-size:11px;font-weight:800;color:var(--bad)"><span style="font-size:24px;line-height:1">📄</span>PDF</span>`:`<img alt="" data-ph="${esc(p)}" style="width:100%;height:100%;object-fit:cover;display:block">`}</button>`).join("")+(PHF.busy?`<span class="tiny muted" style="align-self:center">Enviando…</span>`:"");
  el.querySelectorAll("img[data-ph]").forEach(async im=>{try{im.src=await phUrl(im.dataset.ph)}catch(e){}});
  const add=document.getElementById("phAdd");if(add)add.style.display=PHF.list.length>=PH_MAX?"none":""}
 function phMount(sheet){if(!phOn())return;let kind=null,btn=null;for(const k in PH_KINDS){btn=sheet.querySelector(`[data-act="${PH_KINDS[k].btn}"]`);if(btn){kind=k;break}}
@@ -7902,10 +7902,11 @@ function phMount(sheet){if(!phOn())return;let kind=null,btn=null;for(const k in 
  const key=PH_KINDS[kind].key(btn.dataset.v||"");if(PHF&&PHF.btn!==btn)phFormCancel();
  PHF={kind,key,btn,list:phList(key),fresh:[],busy:false};btn.insertAdjacentHTML("beforebegin",phBlock(kind));phRenderThumbs();
  const inp=document.getElementById("phFile");inp.addEventListener("change",async()=>{const f=inp.files&&inp.files[0];inp.value="";if(!f||!PHF)return;
-  if(PHF.list.length>=PH_MAX){toast(`Até ${PH_MAX} fotos por registro.`);return}
-  const me=PHF;me.busy=true;phRenderThumbs();try{const b=await phCompress(f);if(!b)throw new Error("img");const path=`${ME.uid}/${rid()}.jpg`;
-   const up=await phSt().upload(path,b,{contentType:"image/jpeg",cacheControl:"3600"});if(up.error)throw up.error;
-   me.list.push(path);me.fresh.push(path);UI.mDirty=true}catch(e){toast(navigator.onLine===false?"Sem internet. A foto precisa de conexão para ser enviada.":"Não consegui enviar a foto. Tente de novo.")}
+  if(PHF.list.length>=PH_MAX){toast(`Até ${PH_MAX} arquivos por registro.`);return}
+  const pdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name||"");if(pdf&&f.size>10*1024*1024){toast("Esse PDF passa de 10 MB. Tente um arquivo menor.");return}
+  const me=PHF;me.busy=true;phRenderThumbs();try{const b=pdf?f:await phCompress(f);if(!b)throw new Error("img");const path=`${ME.uid}/${rid()}.${pdf?"pdf":"jpg"}`;
+   const up=await phSt().upload(path,b,{contentType:pdf?"application/pdf":"image/jpeg",cacheControl:"3600"});if(up.error)throw up.error;
+   me.list.push(path);me.fresh.push(path);UI.mDirty=true}catch(e){toast(navigator.onLine===false?"Sem internet. O arquivo precisa de conexão para ser enviado.":"Não consegui enviar o arquivo. Tente de novo.")}
   finally{me.busy=false;if(PHF===me)phRenderThumbs()}})}
 /* depois de salvar: liga as fotos ao registro (que pode ter ganhado um id novo) */
 (function(){
@@ -7925,10 +7926,15 @@ function phMount(sheet){if(!phOn())return;let kind=null,btn=null;for(const k in 
  const da=A.deleteAccountGo;if(da)A.deleteAccountGo=async function(){try{if(phOn()){const r=await phSt().list(ME.uid,{limit:1000});const ps=(r.data||[]).map(x=>`${ME.uid}/${x.name}`);if(ps.length)await phSt().remove(ps)}}catch(e){}return da.apply(this,arguments)};
 })();
 /* ver a foto em tela cheia (por cima do formulário) */
-function phViewer(i){if(!PHF)return;const p=PHF.list[i];if(!p)return;const d=document.createElement("div");d.id="phView";
+const phIsPdf=p=>/\.pdf$/i.test(p||"");
+function phViewer(i){if(!PHF)return;const p=PHF.list[i];if(!p)return;if(phIsPdf(p))return phPdfViewer(i,p);const d=document.createElement("div");d.id="phView";
  d.style.cssText="position:fixed;inset:0;z-index:80;background:rgba(10,6,8,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))";
  d.innerHTML=`<img alt="Foto anexada" style="max-width:100%;max-height:78vh;border-radius:12px;object-fit:contain;background:#222"><div class="row" style="gap:10px"><button class="btn ghost" data-act="phClose">Fechar</button><button class="btn danger" style="background:#fff" data-act="phDel" data-v="${i}">Apagar foto</button></div>`;
  document.body.appendChild(d);phUrl(p).then(u=>{d.querySelector("img").src=u}).catch(()=>toast("Não consegui abrir a foto agora."))}
+function phPdfViewer(i,p){const d=document.createElement("div");d.id="phView";
+ d.style.cssText="position:fixed;inset:0;z-index:80;background:rgba(10,6,8,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));color:#fff;text-align:center";
+ d.innerHTML=`<span style="font-size:64px;line-height:1">📄</span><b style="font-size:18px">PDF anexado</b><a class="btn" id="phPdfA" href="#" target="_blank" rel="noopener" style="min-width:200px;text-decoration:none">Abrir o PDF</a><div class="row" style="gap:10px"><button class="btn ghost" data-act="phClose">Fechar</button><button class="btn danger" style="background:#fff" data-act="phDel" data-v="${i}">Apagar PDF</button></div>`;
+ document.body.appendChild(d);phUrl(p).then(u=>{d.querySelector("#phPdfA").href=u}).catch(()=>toast("Não consegui abrir o PDF agora."))}
 Object.assign(A,{
  phView:el=>phViewer(+el.dataset.v),
  phClose:()=>{const d=document.getElementById("phView");if(d)d.remove()},
@@ -8124,7 +8130,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.35";
+const PRUMO_V="3.36";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros

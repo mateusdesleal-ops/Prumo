@@ -8122,7 +8122,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.33";
+const PRUMO_V="3.34";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12429,8 +12429,8 @@ A.csMic=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;i
    Também troca o desenho do porquinho do cofrinho (de frente, no estilo do mascote). */
 dreamPig=function(p){const f=Math.max(0,Math.min(1,p||0));const id="dj"+Math.random().toString(36).slice(2,7);const top=86-60*f;
  return `<svg viewBox="0 0 100 100" width="60" height="60" aria-hidden="true" style="flex:none"><defs><clipPath id="${id}"><ellipse cx="50" cy="56" rx="36" ry="31"/></clipPath></defs>
- <path d="M20 36 Q13 17 22 13 Q32 13 41 26Z" fill="#F48FAE"/><path d="M80 36 Q87 17 78 13 Q68 13 59 26Z" fill="#F48FAE"/>
- <path d="M24 30 Q20 19 25 18 Q31 19 35 26Z" fill="#E86F95"/><path d="M76 30 Q80 19 75 18 Q69 19 65 26Z" fill="#E86F95"/>
+ <path d="M25 34 Q20 22 26 19 Q33 19 39 28Z" fill="#F48FAE"/><path d="M75 34 Q80 22 74 19 Q67 19 61 28Z" fill="#F48FAE"/>
+ <path d="M28 30 Q25 24 28 23 Q32 23 35 28Z" fill="#E86F95"/><path d="M72 30 Q75 24 72 23 Q68 23 65 28Z" fill="#E86F95"/>
  <rect x="27" y="80" width="12" height="13" rx="5" fill="#EE7FA1"/><rect x="61" y="80" width="12" height="13" rx="5" fill="#EE7FA1"/>
  <ellipse cx="50" cy="56" rx="36" ry="31" fill="#FBD3DF"/>
  ${f>0?`<path d="M6 ${top} q10 -4 20 0 t20 0 t20 0 t20 0 t20 0 V96 H6Z" fill="#F59AB6" clip-path="url(#${id})"/>`:""}

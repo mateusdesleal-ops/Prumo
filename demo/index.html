@@ -8123,7 +8123,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.32";
+const PRUMO_V="3.33";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12421,6 +12421,100 @@ A.csMic=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;i
  const nx=P&&(P.passos||[]).find(p=>p.status==="agora")||P&&(P.passos||[]).find(p=>p.status!=="feito");
  const card=`<button class="card row" data-act="csOpen" style="gap:12px;width:100%;text-align:left;padding:12px 14px;background:linear-gradient(135deg,#E6F4EE,#FFF6F1);color:#2B1E24;--muted:#5B4A52"><span style="font-size:28px">${pet?"🐷":"🧭"}</span><div class="grow stack-s" style="gap:1px"><b class="small">${P?(pet?"Seu plano com o "+csName():"Seu plano financeiro"):(pet?"Plano financeiro com o "+csName():"Consultor financeiro: monte seu plano")}</b><span class="tiny" style="color:#5B4A52">${nx?"Próximo passo: "+esc(nx.titulo||""):"O que pagar primeiro, o que negociar e quanto guardar"}</span></div><span class="tiny">›</span></button>`;
  return h.replace(/(<div class="subtabs" role="tablist">)/,card+"$1")}catch(e){return h}}}
+
+/* ---------- Cofrinhos com plano (sugestão de usuária) ----------
+   Cada cofrinho mostra quanto guardar por mês para chegar no valor até a data escolhida, quanto falta guardar
+   este mês e se está adiantado ou atrasado. Cofrinhos sem prazo recebem uma parte da fatia "Futuro" da renda
+   (regra 50/30/20 adaptada): o prioritário recebe o dobro. Um quadro "Quanto guardar por mês" compara o total
+   com o que cabe na renda. Se ainda não há reserva de emergência, sugere criar uma.
+   Também troca o desenho do porquinho do cofrinho (de frente, no estilo do mascote). */
+dreamPig=function(p){const f=Math.max(0,Math.min(1,p||0));const id="dj"+Math.random().toString(36).slice(2,7);const top=86-60*f;
+ return `<svg viewBox="0 0 100 100" width="60" height="60" aria-hidden="true" style="flex:none"><defs><clipPath id="${id}"><ellipse cx="50" cy="56" rx="36" ry="31"/></clipPath></defs>
+ <path d="M20 36 Q13 17 22 13 Q32 13 41 26Z" fill="#F48FAE"/><path d="M80 36 Q87 17 78 13 Q68 13 59 26Z" fill="#F48FAE"/>
+ <path d="M24 30 Q20 19 25 18 Q31 19 35 26Z" fill="#E86F95"/><path d="M76 30 Q80 19 75 18 Q69 19 65 26Z" fill="#E86F95"/>
+ <rect x="27" y="80" width="12" height="13" rx="5" fill="#EE7FA1"/><rect x="61" y="80" width="12" height="13" rx="5" fill="#EE7FA1"/>
+ <ellipse cx="50" cy="56" rx="36" ry="31" fill="#FBD3DF"/>
+ ${f>0?`<path d="M6 ${top} q10 -4 20 0 t20 0 t20 0 t20 0 t20 0 V96 H6Z" fill="#F59AB6" clip-path="url(#${id})"/>`:""}
+ <ellipse cx="50" cy="56" rx="36" ry="31" fill="none" stroke="#E8789C" stroke-width="2"/><rect x="41" y="27" width="18" height="4.5" rx="2.2" fill="#C95A7E"/>
+ ${f>0&&f<1?`<circle cx="50" cy="18" r="6.5" fill="#FFD23F" stroke="#D9A514" stroke-width="1.6"/><text x="50" y="21" text-anchor="middle" font-size="8" font-weight="700" fill="#B5850C" font-family="sans-serif">$</text>`:""}
+ <path d="M33 50 q4 -4 8 0" stroke="#2B1E24" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M59 50 q4 -4 8 0" stroke="#2B1E24" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+ <ellipse cx="29" cy="60" rx="5" ry="3" fill="#F48FAE" opacity=".7"/><ellipse cx="71" cy="60" rx="5" ry="3" fill="#F48FAE" opacity=".7"/>
+ <ellipse cx="50" cy="64" rx="12" ry="8.5" fill="#F48FAE" stroke="#E8789C" stroke-width="1.6"/><ellipse cx="45.5" cy="64" rx="2.2" ry="3.2" fill="#B84A6C"/><ellipse cx="54.5" cy="64" rx="2.2" ry="3.2" fill="#B84A6C"/>
+ ${f>=1?`<path d="M44 74 q6 5 12 0" stroke="#2B1E24" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:""}</svg>`};
+
+const drMonAbbr=k=>`${MONTHS[+k.slice(5)-1].slice(0,3).toLowerCase()}/${k.slice(2,4)}`;
+const drMonthsBetween=(a,b)=>{const [y1,m1]=a.split("-").map(Number),[y2,m2]=b.split("-").map(Number);return (y2-y1)*12+(m2-m1)};
+function drSavedThisMonth(id){const k=mkey();let s=0;try{for(const e of monthData(k).expenses)if(e.dr===id&&e.st!=="apagar")s+=+e.v||0}catch(e){}return s}
+function drFuture(){try{const inc=refIncome(mkey());const pl=planFor(inc);return {inc,pct:pl.F||20,fut:Math.round(inc*(pl.F||20)/100)}}catch(e){return {inc:0,pct:20,fut:0}}}
+function drAvgSpent(){let s=0,n=0;for(let i=1;i<=3;i++){try{const t=totals(shiftMonth(mkey(),-i),true);if(t.spent>0){s+=t.spent;n++}}catch(e){}}if(!n){try{const t=totals(mkey(),true);return t.spent||0}catch(e){return 0}}return s/n}
+/* plano de todos os cofrinhos: quanto por mês, previsão, falta este mês, adiantado/atrasado */
+function drPlan(){const L=dreamsList();const {inc,fut,pct}=drFuture();const now=mkey();const out={};let dated=0;
+ for(const d of L){const s=dreamSaved(d.id),t=+d.target||0,left=Math.max(0,t-s);const o={s,t,left,month:drSavedThisMonth(d.id)};out[d.id]=o;
+  if(left<=0){o.done=true;continue}
+  if(d.due){const mo=Math.max(1,drMonthsBetween(now,d.due));o.per=Math.ceil(left/mo);o.mo=mo;o.prev=d.due;dated+=o.per;
+   /* adiantado/atrasado: compara com o caminho em linha reta desde a criação */
+   const c=(d.created||today()).slice(0,7);const total=Math.max(1,drMonthsBetween(c,d.due)),gone=Math.max(0,drMonthsBetween(c,now)+1);
+   const exp=t*Math.min(1,gone/total);const step=t/total;if(gone>=1&&step>0){const diff=(s-exp)/step;if(diff>=1)o.ahead=Math.floor(diff);else if(diff<=-1&&gone>1)o.late=Math.floor(-diff)}}}
+ const und=L.filter(d=>!d.due&&!out[d.id].done);const free=Math.max(0,fut-dated);const w=und.reduce((a,d)=>a+(d.pri?2:1),0);
+ for(const d of und){const o=out[d.id];o.per=w&&free?Math.max(1,Math.floor(free*(d.pri?2:1)/w)):0;if(o.per){const n=Math.ceil(o.left/o.per);o.prev=shiftMonth(now,n);o.auto=true}}
+ const need=Object.values(out).reduce((a,o)=>a+(o.done?0:o.per||0),0);
+ return {by:out,inc,fut,pct,dated,need,free}}
+dreamCard=function(d,P){P=P||drPlan();const o=P.by[d.id]||{};const p=o.t?o.s/o.t:0;
+ const badge=(txt,bg,fg)=>`<span class="pill" style="background:${bg};color:${fg};font-size:11px;padding:2px 8px">${txt}</span>`;
+ const badges=[d.pri?badge("prioridade","color-mix(in srgb,var(--warn) 22%,transparent)","color-mix(in srgb,var(--warn) 70%,var(--ink))"):"",o.ahead?badge(`adiantou ${o.ahead} ${o.ahead===1?"mês":"meses"}`,"color-mix(in srgb,var(--good) 18%,transparent)","color-mix(in srgb,var(--good) 75%,var(--ink))"):"",o.late?badge(`atrasou ${o.late} ${o.late===1?"mês":"meses"}`,"color-mix(in srgb,var(--bad) 15%,transparent)","color-mix(in srgb,var(--bad) 80%,var(--ink))"):""].join("");
+ let line;if(o.done)line="🎉 Meta alcançada!";
+ else if(o.per){const falta=Math.max(0,o.per-o.month);line=`${brl0(o.per)}/mês · ${o.auto?"previsão":"até"} ${drMonAbbr(o.prev)} · ${falta?`falta guardar ${brl0(falta)} este mês`:"✓ guardou o deste mês"}`}
+ else line=`Faltam ${brl0(o.left||0)} · defina um prazo para ver quanto guardar`;
+ return `<button class="card row" data-act="dreamOpen" data-v="${d.id}" style="gap:12px;width:100%;text-align:left;cursor:pointer;align-items:center">${dreamPig(p)}
+ <div class="grow stack-s" style="gap:3px;min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">${esc(d.emo||"🐷")} ${esc(d.name)}</b>${badges}</div>
+ <span class="small num">${brl0(o.s||0)} <span class="muted">de ${brl0(o.t||0)}</span></span><div class="meter" style="height:8px"><i style="width:${Math.min(100,p*100).toFixed(1)}%;background:var(--future)"></i></div>
+ <span class="tiny muted" style="line-height:1.35">${line}</span></div></button>`};
+function drSummary(P){const L=dreamsList();if(!L.length)return"";const act=L.filter(d=>!P.by[d.id].done);if(!act.length)return"";
+ const rows=act.slice().sort((a,b)=>(b.pri?1:0)-(a.pri?1:0)||(P.by[b.id].per||0)-(P.by[a.id].per||0)).map(d=>{const o=P.by[d.id];return `<div class="row between small"><span>${esc(d.emo||"🐷")} ${esc(d.name)}${o.auto?` <span class="tiny muted">(sem prazo)</span>`:""}</span><b class="num">${o.per?brl0(o.per):"—"}</b></div>`}).join("");
+ const fits=P.fut&&P.dated<=P.fut;const sobra=Math.max(0,P.fut-P.need);
+ const msg=!P.inc?`Lance sua renda do mês para eu dizer quanto cabe guardar.`:
+  fits?`Cabe na sua fatia <b>Futuro</b> (${brl0(P.fut)} por mês, ${P.pct}% da renda).${sobra?` Sobram <b>${brl0(sobra)}</b> para a reserva e investimentos.`:""}`:
+  `Os prazos pedem <b>${brl0(P.dated)}</b> por mês, mais do que a fatia <b>Futuro</b> (${brl0(P.fut)}). Dá para esticar um prazo, baixar um valor ou guardar menos em Desejos por um tempo.`;
+ return `<div class="card stack" style="gap:8px"><div class="label">Quanto guardar por mês</div>${rows}
+  <div class="row between" style="border-top:1px solid var(--line);padding-top:8px"><b>Total</b><b class="num">${brl0(P.need)}</b></div>
+  <p class="small" style="margin:0;line-height:1.5">${msg}</p>
+  <span class="tiny muted">Cofrinho sem prazo recebe uma parte do que sobra da fatia Futuro; o marcado como prioridade recebe o dobro.</span></div>`}
+function drReserveTip(){const L=dreamsList();if(L.some(d=>d.emo==="🛡️"||/reserva|emerg/i.test(d.name||"")))return"";const avg=drAvgSpent();if(!avg)return"";
+ const alvo=Math.round(avg*3/100)*100;
+ return `<button class="card row" data-act="dreamReserve" data-v="${alvo}" style="gap:12px;width:100%;text-align:left;border-style:dashed;align-items:center"><span style="font-size:30px">🛟</span><div class="grow stack-s" style="gap:2px"><b class="small">Comece pela reserva de emergência</b><span class="tiny muted" style="line-height:1.4">3 meses dos seus gastos: cerca de ${brl0(alvo)}. Ela segura um imprevisto sem cartão nem empréstimo. Toque para criar.</span></div><span class="tiny">›</span></button>`}
+dreamsSection=function(){if(finScope&&finScope()==="t")return"";const L=dreamsList();const P=drPlan();
+ const order=L.slice().sort((a,b)=>(b.pri?1:0)-(a.pri?1:0));
+ return `<div class="section" style="margin-top:0"><div class="row between"><div class="label">🐷 Cofrinhos dos seus sonhos</div><button class="btn sm" data-act="dreamNew">${I.plus.replace('<svg','<svg width="16" height="16"')} Cofrinho</button></div>
+ ${L.length?`<div class="stack-s">${drReserveTip()}${order.map(d=>dreamCard(d,P)).join("")}${drSummary(P)}</div>`:`<div class="stack-s">${drReserveTip()}<div class="card stack" style="gap:8px"><span class="small">Viagem, carro, celular, CNH… Crie um cofrinho para cada sonho, diga quanto custa e até quando. O Prumo calcula quanto guardar por mês com base na sua renda, e o porquinho vai enchendo a cada depósito.</span><button class="btn line sm" data-act="dreamNew" style="align-self:flex-start">Criar meu primeiro cofrinho</button></div></div>`}</div>`};
+/* formulário: prazo rápido, prioridade e prévia de quanto guardar */
+dreamForm=function(d){d=d||{};UI.dreamEmo=d.emo||"✈️";UI.dreamPri=!!d.pri;const now=mkey();
+ const chips=[[3,"3 meses"],[6,"6 meses"],[12,"1 ano"],[24,"2 anos"]].map(([n,l])=>`<button type="button" class="chip" data-act="dreamDueIn" data-v="${n}">${l}</button>`).join("")+`<button type="button" class="chip" data-act="dreamDueIn" data-v="0">Sem prazo</button>`;
+ openModal(d.id?"Editar cofrinho":"Novo cofrinho",`<div class="stack"><label class="field"><span>Qual é o sonho?</span><input id="dr_name" maxlength="40" value="${esc(d.name||"")}" placeholder="Ex.: Tablet, viagem, CNH"></label>
+ <div class="row wrap" style="gap:6px">${DREAM_EMO.map(e=>`<button type="button" class="chip ${e===UI.dreamEmo?"on":""}" data-act="dreamEmo" data-v="${e}" style="font-size:18px;padding:4px 10px">${e}</button>`).join("")}</div>
+ <div class="grid2"><label class="field"><span>Quanto custa</span><input id="dr_target" inputmode="decimal" value="${d.target?String(d.target).replace(".",","):""}" placeholder="R$ 0,00"></label><label class="field"><span>Até quando</span><input id="dr_due" type="month" min="${now}" value="${esc(d.due||"")}"></label></div>
+ <div class="row wrap" style="gap:6px">${chips}</div>
+ <label class="check sw"><span class="grow"><b>Prioridade</b><br><span class="small muted">Sem prazo, recebe o dobro da parte que sobra para guardar.</span></span><input type="checkbox" id="dr_pri" role="switch" ${d.pri?"checked":""}></label>
+ <div id="dr_prev" class="banner info" style="display:none"></div>
+ <button class="btn block" data-act="dreamSave" data-v="${d.id||""}">${d.id?"Salvar":"Criar cofrinho"}</button>${d.id?`<button class="btn danger block" data-act="dreamDel" data-v="${d.id}">Apagar cofrinho</button>`:""}</div>`,()=>{["dr_target","dr_due"].forEach(i=>{const el=$("#"+i);if(el)el.addEventListener("input",drPreview)});drPreview()})};
+function drPreview(){const box=$("#dr_prev");if(!box)return;const t=parseMoney(v("dr_target"));const due=v("dr_due");const id=($('[data-act="dreamSave"]')||{dataset:{}}).dataset.v;
+ const s=id?dreamSaved(id):0;const left=Math.max(0,t-s);if(!t){box.style.display="none";return}
+ const {inc,fut}=drFuture();let h;
+ if(due){const mo=Math.max(1,drMonthsBetween(mkey(),due));const per=Math.ceil(left/mo);const pct=inc?Math.round(per/inc*100):0;
+  h=`Guarde <b>${brl0(per)} por mês</b> durante ${mo} ${mo===1?"mês":"meses"}.${inc?` Isso é ${pct}% da sua renda${fut?(per<=fut?", e cabe na fatia Futuro.":`, mais que a fatia Futuro (${brl0(fut)}). Talvez valha esticar o prazo.`):"."}`:""}`}
+ else if(fut){const n=Math.ceil(left/Math.max(1,fut/2));h=`Sem prazo: guardando cerca de <b>${brl0(Math.round(fut/2))} por mês</b> (metade da fatia Futuro), fica pronto em uns ${n} ${n===1?"mês":"meses"}.`}
+ else h="Escolha um prazo para ver quanto guardar por mês.";
+ box.innerHTML=`<span>🐷 ${h}</span>`;box.style.display=""}
+Object.assign(A,{
+ dreamDueIn:el=>{const n=+el.dataset.v;const i=$("#dr_due");if(!i)return;i.value=n?shiftMonth(mkey(),n):"";document.querySelectorAll('[data-act="dreamDueIn"]').forEach(b=>b.classList.toggle("on",b===el));drPreview()},
+ dreamReserve:el=>{dreamForm({name:"Reserva de emergência",emo:"🛡️",target:+el.dataset.v||0,pri:true})},
+ dreamSave:el=>{const name=v("dr_name").trim(),target=parseMoney(v("dr_target"));if(!name||!target){toast("Diga o sonho e quanto ele custa.");return}const id=el.dataset.v||rid();const old=(meta().dreams||{})[id]||{};
+  const pri=!!($("#dr_pri")&&$("#dr_pri").checked);
+  finPatch("meta",{dreams:{[id]:{name,target,due:v("dr_due")||null,emo:UI.dreamEmo||"🐷",pri,by:old.by||ME.uid,created:old.created||today()}}});markActive();saveApp();closeModal();toast(old.name?"Cofrinho atualizado.":"Cofrinho criado! Agora é só ir guardando. 🐷")}});
+/* detalhe do cofrinho: usa o plano */
+{const _o=A.dreamOpen;A.dreamOpen=function(el){_o.apply(this,arguments);try{const d=dreamsList().find(x=>x.id===el.dataset.v);if(!d)return;const o=drPlan().by[d.id];if(!o||o.done)return;
+ const p=[...document.querySelectorAll("#modal .sheet p.small")].find(x=>/guarde|Faltam/.test(x.textContent));if(!p)return;
+ const falta=Math.max(0,(o.per||0)-o.month);
+ p.innerHTML=o.per?`${o.auto?"Sem prazo, com a sua renda dá para guardar":"Para chegar lá até "+drMonAbbr(o.prev)+", guarde"} <b>${brl0(o.per)}</b> por mês${o.auto?`: fica pronto em ${drMonAbbr(o.prev)}`:""}. ${falta?`Neste mês ainda faltam <b>${brl0(falta)}</b>.`:"Neste mês você já guardou a sua parte. 🎉"}`:`Faltam <b>${brl0(o.left)}</b>. Defina um prazo em Editar cofrinho para ver quanto guardar por mês.`}catch(e){}}}
 
 /* início */
 (function boot(){

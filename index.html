@@ -5599,10 +5599,11 @@ function admApnsCard(){if(!ADM.apns&&!ADM.apnsLoading){ADM.apnsLoading=1;sb.rpc(
 A.apnsSave=async()=>{const kid=(v("apns_kid")||"").trim().toUpperCase();const f=$("#apns_file")&&$("#apns_file").files[0];if(!/^[A-Z0-9]{10}$/.test(kid)){toast("Confira o Key ID: são 10 letras e números.");return}if(!f){toast("Escolha o arquivo .p8.");return}
  try{const txt=await f.text();if(!/BEGIN PRIVATE KEY/.test(txt)){toast("Esse arquivo não parece ser a chave .p8.");return}const {error}=await sb.rpc("set_apns_secret",{p_key_id:kid,p_p8:txt});if(error)throw error;ADM.apns=null;toast("Chave salva. Os avisos já podem chegar no app do iPhone.");render()}catch(e){toast("Não consegui salvar: "+((e&&e.message)||"erro"))}};
 /* registra o iPhone para receber avisos (app instalado pela loja) */
-const PN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PushNotifications;
+/* no Android o push só liga quando o Firebase (FCM) estiver configurado no app (window.PRUMO_FCM); sem ele o registro derruba o app */
+const PN=()=>{const C=window.Capacitor;if(!C||!C.Plugins||!C.Plugins.PushNotifications)return null;const pl=C.getPlatform?C.getPlatform():"";return pl==="ios"||(pl==="android"&&window.PRUMO_FCM)?C.Plugins.PushNotifications:null};
 let pnDone=false;
 async function nativePushInit(){const pn=PN();if(!pn||pnDone||!Store.cloud)return;pnDone=true;try{
- pn.addListener("registration",async t=>{try{if(t&&t.value){await sb.rpc("save_native_push",{p_token:t.value,p_platform:"ios"});try{localStorage.setItem("prumo.apns",t.value)}catch(e){}}}catch(e){console.warn(e)}});
+ pn.addListener("registration",async t=>{try{if(t&&t.value){await sb.rpc("save_native_push",{p_token:t.value,p_platform:(window.Capacitor.getPlatform&&window.Capacitor.getPlatform())||"ios"});try{localStorage.setItem("prumo.apns",t.value)}catch(e){}}}catch(e){console.warn(e)}});
  pn.addListener("registrationError",e=>console.warn("apns",e));
  pn.addListener("pushNotificationActionPerformed",a=>{try{const u=a&&a.notification&&a.notification.data&&a.notification.data.url;if(u&&u.startsWith("/")){history.replaceState({},"",u);location.reload()}}catch(e){}});
  let p=await pn.checkPermissions();if(p.receive!=="granted")p=await pn.requestPermissions();if(p.receive==="granted")await pn.register()}catch(e){console.warn(e)}}
@@ -7043,7 +7044,7 @@ function vqNotifyPaid(tid,r,u,actorIsU){const who=u===ME.uid?myNick():(typeof tN
 
 /* ---------- Perfil: Notificações (estado + passo a passo) ---------- */
 const isAndroid=()=>/Android/i.test(navigator.userAgent);
-const NATIVE_PN=()=>{const C=window.Capacitor;if(!C||!C.Plugins||!C.Plugins.PushNotifications)return null;const pl=C.getPlatform?C.getPlatform():"";return pl&&pl!=="web"?C.Plugins.PushNotifications:null};
+const NATIVE_PN=()=>{const C=window.Capacitor;if(!C||!C.Plugins||!C.Plugins.PushNotifications)return null;const pl=C.getPlatform?C.getPlatform():"";return pl==="ios"||(pl==="android"&&window.PRUMO_FCM)?C.Plugins.PushNotifications:null};
 async function pushState(){const npn=NATIVE_PN();if(npn){try{const p=await npn.checkPermissions();return p.receive==="granted"?"on":p.receive==="denied"?"denied":"off"}catch(e){return"off"}}if(!pushOK())return"nosupport";if(isIOS()&&!isStandalone())return"ios-install";
  const p=Notification.permission;if(p==="denied")return"denied";if(p!=="granted")return"off";
  try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();return sub?"on":"off"}catch(e){return"off"}}
@@ -7275,7 +7276,7 @@ function paywallBody(what){UI.plusPick=UI.plusPick||"anual";const native=!!IAP()
  ${plusTrialNote()?`<div class="banner info"><span>${plusTrialNote()}</span></div>`:""}
  <div class="stack-s" style="gap:6px">${plusPerks().map(([i,n])=>`<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">${i}</span><span>${n}</span></div>`).join("")}</div>
  <div class="grid2" style="gap:10px;margin-top:4px">${plusPlanBtn("mensal")}${plusPlanBtn("anual")}</div>
- ${isNativeApp()&&!native?`<div class="banner info"><span>Para assinar pelo iPhone, atualize o Prumo na App Store.</span></div><a class="btn block" href="https://apps.apple.com/app/id6832061965" target="_blank" rel="noopener">Atualizar o app</a>`:native?`<button class="btn block" data-act="plusBuy" ${PLUS.busy?"disabled":""}>${PLUS.busy?"Abrindo a App Store…":"Assinar com a App Store"}</button>
+ ${isNativeApp()&&!native?`${window.Capacitor.getPlatform()==="android"?`<div class="banner info"><span>A assinatura pelo Google Play chega em breve neste app.</span></div>`:`<div class="banner info"><span>Para assinar pelo iPhone, atualize o Prumo na App Store.</span></div><a class="btn block" href="https://apps.apple.com/app/id6832061965" target="_blank" rel="noopener">Atualizar o app</a>`}`:native?`<button class="btn block" data-act="plusBuy" ${PLUS.busy?"disabled":""}>${PLUS.busy?"Abrindo a App Store…":"Assinar com a App Store"}</button>
   <button class="btn ghost block" data-act="plusRestore">Restaurar compras</button>
   <p class="tiny muted" style="margin:0">A assinatura renova sozinha no mesmo valor, a cada mês ou ano, até você cancelar. A cobrança é feita na sua conta Apple, e você pode cancelar a qualquer momento em Ajustes › seu nome › Assinaturas, até 24 horas antes da renovação. <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Termos de uso</a> · <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`
  :`<div class="grid2" style="gap:10px"><button class="btn" data-act="plusMp" data-v="card" ${PLUS.busy?"disabled":""}>💳 Cartão</button><button class="btn line" data-act="plusMp" data-v="pix" ${PLUS.busy?"disabled":""}>Pix</button></div>
@@ -8122,7 +8123,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.34";
+const PRUMO_V="3.35";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10840,7 +10841,7 @@ function pwView(){UI.plusPick=UI.plusPick||"anual";const native=!!IAP();if(nativ
   ${native?`<button class="btn block" style="min-height:54px;font-size:17px" data-act="plusBuy" ${PLUS.busy?"disabled":""}>${PLUS.busy?"Abrindo a App Store…":d?`Começar ${d} dias grátis`:"Assinar"}</button>
    <p class="tiny muted" style="margin:0;line-height:1.5;text-align:center">${d?`Grátis por ${d} dias, depois ${esc(price)} ${per}. `:`${esc(price)} ${per}. `}A assinatura renova sozinha até você cancelar, em Ajustes › seu nome › Assinaturas, até 24 horas antes da cobrança. <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Termos de uso</a> · <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
    <button class="btn ghost block" data-act="plusRestore">Já assinei: restaurar compras</button>`
-  :isNativeApp()?`<div class="banner info"><span>Para assinar pelo iPhone, atualize o Prumo na App Store.</span></div><a class="btn block" href="https://apps.apple.com/app/id6832061965" target="_blank" rel="noopener">Atualizar o app</a>`
+  :isNativeApp()?`${window.Capacitor.getPlatform()==="android"?`<div class="banner info"><span>A assinatura pelo Google Play chega em breve neste app.</span></div>`:`<div class="banner info"><span>Para assinar pelo iPhone, atualize o Prumo na App Store.</span></div><a class="btn block" href="https://apps.apple.com/app/id6832061965" target="_blank" rel="noopener">Atualizar o app</a>`}`
   :`<button class="btn block" style="min-height:54px;font-size:17px" data-act="plusMp" data-v="card" ${PLUS.busy?"disabled":""}>${d?"💳 Começar 7 dias grátis no cartão":"💳 Assinar no cartão"}</button>
    <button class="btn line block" data-act="plusMp" data-v="pix" ${PLUS.busy?"disabled":""}>Pagar com Pix (${UI.plusPick==="anual"?"1 ano":"1 mês"}, sem teste grátis)</button>
    <p class="tiny muted" style="margin:0;line-height:1.5;text-align:center">No cartão, ${d?`a primeira cobrança de ${esc(price)} só acontece em ${pwChargeDate(7)}`:`a cobrança de ${esc(price)} é feita na hora`}, e depois renova ${UI.plusPick==="anual"?"a cada ano":"todo mês"} até você cancelar no Mercado Pago. No Pix você paga agora, sem renovação automática. <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`}

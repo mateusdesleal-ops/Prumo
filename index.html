@@ -8129,7 +8129,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.36";
+const PRUMO_V="3.37";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12521,6 +12521,76 @@ Object.assign(A,{
  const p=[...document.querySelectorAll("#modal .sheet p.small")].find(x=>/guarde|Faltam/.test(x.textContent));if(!p)return;
  const falta=Math.max(0,(o.per||0)-o.month);
  p.innerHTML=o.per?`${o.auto?"Sem prazo, com a sua renda dá para guardar":"Para chegar lá até "+drMonAbbr(o.prev)+", guarde"} <b>${brl0(o.per)}</b> por mês${o.auto?`: fica pronto em ${drMonAbbr(o.prev)}`:""}. ${falta?`Neste mês ainda faltam <b>${brl0(falta)}</b>.`:"Neste mês você já guardou a sua parte. 🎉"}`:`Faltam <b>${brl0(o.left)}</b>. Defina um prazo em Editar cofrinho para ver quanto guardar por mês.`}catch(e){}}}
+
+/* ---------- Fontes de renda (sugestão de usuária) ----------
+   Para quem tem mais de uma renda: duas empresas, comissão, renda extra, freela, aluguel, benefício.
+   Cada fonte tem tipo, dia do pagamento e valor (fixo ou "varia todo mês", como comissão). No mês, o cartão
+   "Suas rendas do mês" mostra o que já caiu e o que falta receber, com o botão "Recebi" (abre a renda já
+   preenchida para ajustar o valor). O previsto entra no planejamento (50/30/20, cofrinhos) enquanto a renda
+   do mês não foi lançada, e chega um lembrete no dia do pagamento. Dados: meta().incSrc; renda: e.src, e.tipo. */
+const INC_TIPOS=[["salario","💼","Salário"],["comissao","📈","Comissão"],["extra","✨","Renda extra"],["freela","🧰","Freela/serviço"],["aluguel","🏠","Aluguel"],["beneficio","🤝","Benefício"],["outro","💰","Outro"]];
+const incTipo=k=>INC_TIPOS.find(x=>x[0]===k)||INC_TIPOS[6];
+const incSrcs=()=>{const o=(meta().incSrc)||{};return Object.entries(o).filter(([,v])=>v&&v.on!==false).map(([id,v])=>({id,...v})).sort((a,b)=>(+a.day||0)-(+b.day||0))};
+const incDayIn=(k,d)=>{const [y,m]=k.split("-").map(Number);const last=new Date(y,m,0).getDate();return `${k}-${String(Math.min(Math.max(1,+d||1),last)).padStart(2,"0")}`};
+function incMonthStatus(k){const L=monthData(k).incomes;const out=[];const used=new Set();
+ for(const s of incSrcs()){const got=L.filter(x=>x.src===s.id);got.forEach(x=>used.add(x.id));const v=got.reduce((a,x)=>a+(+x.v||0),0);
+  const due=incDayIn(k,s.day);out.push({s,got:v,n:got.length,due,late:!got.length&&due<today()})}
+ const other=L.filter(x=>!used.has(x.id));return {rows:out,other,exp:out.reduce((a,r)=>a+(r.got||(+r.s.v||0)),0),got:L.reduce((a,x)=>a+(+x.v||0),0)}}
+/* planejamento: enquanto a renda do mês não foi toda lançada, usa o previsto das fontes */
+{const _r=refIncome;refIncome=function(k){const real=_r.apply(this,arguments);try{if(finScope()==="t")return real;if(!incSrcs().length||k<mkey())return real;
+ const st=incMonthStatus(k);return Math.max(real,st.exp+st.other.reduce((a,x)=>a+(+x.v||0),0))}catch(e){return real}}}
+function incCard(){if(finScope()==="t")return"";const k=UI.month||mkey();const L=incSrcs();
+ if(!L.length)return `<button class="card row" data-act="incSrcNew" style="gap:12px;width:100%;text-align:left;border-style:dashed;align-items:center"><span style="font-size:26px">💼</span><div class="grow stack-s" style="gap:2px"><b class="small">Tem mais de uma renda?</b><span class="tiny muted" style="line-height:1.4">Cadastre suas fontes (empresas, comissão, renda extra) com o dia de cada pagamento. O Prumo mostra o que já caiu, o que falta e te lembra no dia.</span></div><span class="tiny">›</span></button>`;
+ const st=incMonthStatus(k);const by={};for(const r of st.rows){const t=r.s.tipo||"outro";by[t]=(by[t]||0)+(r.got||0)}for(const x of st.other){const t=x.tipo||"outro";by[t]=(by[t]||0)+(+x.v||0)}
+ const row=r=>{const t=incTipo(r.s.tipo);const val=r.got?`<b class="num" style="color:var(--money,var(--good))">${brl0(r.got)}</b>`:`<span class="num muted">${r.s.var?"~":""}${brl0(+r.s.v||0)}</span>`;
+  const stt=r.got?`<span class="tiny" style="color:color-mix(in srgb,var(--good) 80%,var(--ink))">✓ recebido</span>`:r.late?`<span class="tiny" style="color:var(--bad)">era dia ${+r.due.slice(8)}: já caiu?</span>`:`<span class="tiny muted">dia ${+r.due.slice(8)}${r.s.var?" · varia":""}</span>`;
+  return `<div class="row" style="gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:20px">${t[1]}</span><button class="grow stack-s" data-act="incSrcEdit" data-v="${r.s.id}" style="gap:1px;text-align:left;background:none;border:0;padding:0;color:inherit;min-width:0"><b class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.s.name)}</b>${stt}</button>${val}${r.got?"":`<button class="btn sm money" data-act="incGot" data-v="${r.s.id}">Recebi</button>`}</div>`};
+ const tipos=Object.entries(by).filter(([,v])=>v>0);
+ return `<div class="card stack" style="gap:4px"><div class="row between"><div class="label">Suas rendas do mês</div><button class="btn ghost sm" data-act="incSrcNew">+ Fonte</button></div>
+ ${st.rows.map(row).join("")}
+ ${st.other.length?`<div class="row between small" style="padding:8px 0"><span class="muted">Outras rendas lançadas</span><b class="num">${brl0(st.other.reduce((a,x)=>a+(+x.v||0),0))}</b></div>`:""}
+ <div class="row between small" style="padding-top:6px"><span>Recebido <b class="num">${brl0(st.got)}</b></span><span class="muted">Previsto no mês <b class="num">${brl0(Math.max(st.exp+st.other.reduce((a,x)=>a+(+x.v||0),0),st.got))}</b></span></div>
+ ${tipos.length>1?`<div class="row wrap" style="gap:6px;margin-top:4px">${tipos.map(([t,v])=>`<span class="pill" style="font-size:11px">${incTipo(t)[1]} ${incTipo(t)[2]} ${brl0(v)}</span>`).join("")}</div>`:""}</div>`}
+{const _fm=finMonth;finMonth=function(){const h=_fm.apply(this,arguments);try{return incCard()+h}catch(e){return h}}}
+function incSrcForm(s){s=s||{};UI.incTipo=s.tipo||"salario";
+ openModal(s.id?"Editar fonte de renda":"Nova fonte de renda",`<div class="stack">
+ <label class="field"><span>De onde vem?</span><input id="is_name" maxlength="40" value="${esc(s.name||"")}" placeholder="Ex.: Empresa A, Loja B, vendas, aluguel"></label>
+ <div class="field"><span>Tipo</span><div class="chips" style="flex-wrap:wrap">${INC_TIPOS.map(([k,e,n])=>`<button type="button" class="chip ${k===UI.incTipo?"on":""}" data-act="incTipoPick" data-v="${k}">${e} ${n}</button>`).join("")}</div></div>
+ <div class="grid2"><label class="field"><span>Dia do pagamento</span><input id="is_day" type="number" min="1" max="31" inputmode="numeric" value="${s.day||""}" placeholder="Ex.: 5"></label>
+ <label class="field"><span id="is_vlab">${s.var?"Média por mês":"Valor que cai"}</span><input id="is_v" inputmode="decimal" value="${s.v?String(s.v).replace(".",","):""}" placeholder="R$ 0,00"></label></div>
+ <label class="check sw"><span class="grow"><b>Varia todo mês</b><br><span class="small muted">Comissão, vendas, freela: use uma média. No dia, você confirma o valor certo.</span></span><input type="checkbox" id="is_var" role="switch" ${s.var?"checked":""}></label>
+ <button class="btn block" data-act="incSrcSave" data-v="${s.id||""}">${s.id?"Salvar":"Criar fonte"}</button>
+ ${s.id?`<button class="btn danger block" data-act="incSrcDel" data-v="${s.id}">Apagar fonte</button><span class="tiny muted">Apagar a fonte não apaga as rendas já lançadas.</span>`:""}</div>`,
+ ()=>{const c=$("#is_var");if(c)c.addEventListener("change",()=>{const l=$("#is_vlab");if(l)l.textContent=c.checked?"Média por mês":"Valor que cai"})})}
+Object.assign(A,{
+ incSrcNew:()=>incSrcForm(),
+ incSrcEdit:el=>{const s=incSrcs().find(x=>x.id===el.dataset.v);if(s)incSrcForm(s)},
+ incTipoPick:el=>{UI.incTipo=el.dataset.v;document.querySelectorAll('[data-act="incTipoPick"]').forEach(b=>b.classList.toggle("on",b===el))},
+ incSrcSave:el=>{const name=v("is_name").trim();const day=Math.min(31,Math.max(1,parseInt(v("is_day"))||0));const val=parseMoney(v("is_v"));
+  if(!name){toast("Diga de onde vem essa renda.");return}if(!parseInt(v("is_day"))){toast("Informe o dia do pagamento.");return}
+  const id=el.dataset.v||rid();finPatch("meta",{incSrc:{[id]:{name,tipo:UI.incTipo||"salario",day,v:val||0,var:!!($("#is_var")&&$("#is_var").checked),on:true}}});markActive();saveApp();closeModal();toast(el.dataset.v?"Fonte atualizada.":"Fonte criada! Ela aparece em Finanças › Mês. 💼")},
+ incSrcDel:el=>{finPatch("meta",{incSrc:{[el.dataset.v]:null}});saveApp();closeModal();toast("Fonte apagada.")},
+ incGot:el=>{const s=incSrcs().find(x=>x.id===el.dataset.v);if(!s)return;const k=UI.month||mkey();const d=incDayIn(k,s.day);
+  incomeForm({v:+s.v||0,desc:s.name,date:d>today()&&k===mkey()?today():d,src:s.id,tipo:s.tipo},k);setTimeout(()=>{const i=$("#f_v");if(i&&s.var){i.focus();i.select&&i.select()}},150)}});
+/* formulário de renda: tipo e fonte */
+{const _f=incomeForm;incomeForm=function(e,month){_f.apply(this,arguments);try{e=e||{};const L=incSrcs();UI.incFTipo=e.tipo||(L.find(s=>s.id===e.src)||{}).tipo||"salario";
+ const btn=document.querySelector('#modal [data-act="saveIncome"]');if(!btn)return;btn.dataset.src=e.src||"";
+ btn.insertAdjacentHTML("beforebegin",`<div class="field"><span>Tipo de renda</span><div class="chips" style="flex-wrap:wrap">${INC_TIPOS.map(([k,em,n])=>`<button type="button" class="chip ${k===UI.incFTipo?"on":""}" data-act="incFTipo" data-v="${k}">${em} ${n}</button>`).join("")}</div></div>
+ ${L.length?`<label class="field"><span>De qual fonte?</span><select id="f_src"><option value="">Nenhuma (avulsa)</option>${L.map(s=>`<option value="${s.id}" ${s.id===e.src?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label>`:""}`)}catch(x){}}}
+A.incFTipo=el=>{UI.incFTipo=el.dataset.v;document.querySelectorAll('[data-act="incFTipo"]').forEach(b=>b.classList.toggle("on",b===el))};
+{const _s=A.saveIncome;A.saveIncome=function(el){const src=($("#f_src")||{}).value||el.dataset.src||"";const tipo=UI.incFTipo||"";const date=v("f_date")||today();const before=new Set(monthData(mkey(date)).incomes.map(x=>x.id));
+ const r=_s.apply(this,arguments);try{const id=el.dataset.v||monthData(mkey(date)).incomes.map(x=>x.id).find(x=>!before.has(x));if(id){finPatch(mid(mkey(date)),{incomes:{[id]:{src:src||null,tipo:tipo||null}}});saveApp()}}catch(e){}return r}}
+/* lembrete no dia do pagamento (10h), se ainda não lançou */
+{const _rl=remList;remList=function(){const base=_rl.apply(this,arguments);try{const out=[];const now=Date.now();
+ for(let i=0;i<2;i++){const k=shiftMonth(mkey(),i);const st=incMonthStatus(k);for(const r of st.rows){if(r.got)continue;const at=parseDate(r.due);at.setHours(10,0,0,0);if(at.getTime()<now-60000)continue;
+  out.push({id:`inc|${r.s.id}|${r.due}`,at:at.toISOString(),title:`💼 Caiu ${r.s.tipo==="comissao"?"a comissão":"o pagamento"}?`,body:`Hoje é dia de ${r.s.name}. Toque para lançar ${r.s.var?"o valor certo":"a renda"} no Prumo.`,url:"/?go=fin"})}}
+ return base.concat(out).sort((a,b)=>a.at.localeCompare(b.at)).slice(0,300)}catch(e){return base}}}
+/* consultor e "Perguntar ao Prumo" sabem das fontes */
+if(typeof aqCtx==="function"){const _c=aqCtx;aqCtx=function(){let s=_c.apply(this,arguments);try{const L=incSrcs();if(L.length)s+=`\nFontes de renda: ${L.map(x=>`${x.name} (${incTipo(x.tipo)[2]}, dia ${x.day}, ${x.var?"média ":""}${brl0(+x.v||0)})`).join("; ")}.`}catch(e){}return s}}
+/* tocar no lembrete abre Finanças */
+function incGo(q){if(q.get("go")!=="fin")return false;try{closeModal()}catch(e){}UI.tab="fin";UI.fin="mes";UI.month=mkey();window.scrollTo(0,0);render();return true}
+try{const q=new URLSearchParams(location.search);if(q.get("go")==="fin"){history.replaceState({},"",location.pathname);setTimeout(()=>incGo(q),400)}}catch(e){}
+{const _nr=notifRoute;notifRoute=function(u){try{if(incGo(new URL(u,location.origin).searchParams))return}catch(e){}return _nr.apply(this,arguments)}}
 
 /* início */
 (function boot(){

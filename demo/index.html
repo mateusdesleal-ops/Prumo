@@ -8133,7 +8133,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.38";
+const PRUMO_V="3.39";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12595,6 +12595,19 @@ if(typeof aqCtx==="function"){const _c=aqCtx;aqCtx=function(){let s=_c.apply(thi
 function incGo(q){if(q.get("go")!=="fin")return false;try{closeModal()}catch(e){}UI.tab="fin";UI.fin="mes";UI.month=mkey();window.scrollTo(0,0);render();return true}
 try{const q=new URLSearchParams(location.search);if(q.get("go")==="fin"){history.replaceState({},"",location.pathname);setTimeout(()=>incGo(q),400)}}catch(e){}
 {const _nr=notifRoute;notifRoute=function(u){try{if(incGo(new URL(u,location.origin).searchParams))return}catch(e){}return _nr.apply(this,arguments)}}
+
+/* Android (Google Play): o app sai sem a área de Remédios.
+   Conta de pessoa física no Google Play não pode publicar app da categoria "Medicina" (controle de medicamentos).
+   iPhone e site continuam iguais. Os dados de remédios da pessoa não são apagados: só não aparecem nem avisam no Android. */
+{const AND=()=>!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="android");
+ window.prumoSemRemedios=AND;
+ const css=()=>{if(!AND()||document.getElementById("and-sem-remed"))return;const st=document.createElement("style");st.id="and-sem-remed";
+  st.textContent='[data-act="exsub"][data-v="remed"],[data-act="bkDo"][data-v="remed"]{display:none!important}';(document.head||document.documentElement).appendChild(st)};
+ css();document.addEventListener("DOMContentLoaded",css);
+ const _md=medDoses;medDoses=function(d){return AND()?[]:_md(d)};
+ const _ve=viewEx;viewEx=function(){if(AND()&&UI.ex==="remed")UI.ex="comida";css();return _ve()};
+ if(A.bkDo){const _bk=A.bkDo;A.bkDo=el=>{if(AND()&&el&&el.dataset&&el.dataset.v==="remed"){UI.tab="ex";UI.ex="comida";window.scrollTo(0,0);render();return}return _bk(el)}}
+}
 
 /* início */
 (function boot(){

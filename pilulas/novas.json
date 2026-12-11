@@ -209,6 +209,76 @@
      "e": "Perguntas abertas dividem o problema e dão ao outro sensação de controle."
     }
    ]
+  },
+  {
+   "id": "flow",
+   "t": "Flow",
+   "a": "Mihaly Csikszentmihalyi",
+   "y": 1990,
+   "cat": "foco",
+   "e": "🌊",
+   "c": "#0F6A73",
+   "f": "Os melhores momentos da vida raramente são os de descanso total. Costumam aparecer quando a gente mergulha de corpo e alma em algo difícil, mas possível.",
+   "s": "O psicólogo Mihaly Csikszentmihalyi perguntou a milhares de pessoas, de artistas a operários, quando elas se sentiam realmente bem. A resposta se repetia: nos momentos de concentração total, em que o tempo parece sumir. Ele chamou esse estado de flow, o fluxo, e mostrou que dá para criar condições para ele no trabalho, nos estudos e no tempo livre.",
+   "l": [
+    {
+     "t": "O que é o flow",
+     "x": "Flow é aquele estado em que você fica tão envolvido numa atividade que esquece do relógio, das preocupações e até de si mesmo. Não é preguiça nem euforia: é concentração com prazer. O autor percebeu que as pessoas descrevem esse estado do mesmo jeito, seja tocando um instrumento, escalando uma montanha ou montando uma peça numa fábrica."
+    },
+    {
+     "t": "Desafio na medida da habilidade",
+     "x": "O flow aparece quando o desafio está um pouco acima do que você já sabe fazer. Se a tarefa é fácil demais, vem o tédio. Se é difícil demais, vem a ansiedade. Conforme você melhora, o que era desafio fica fácil, e é preciso subir um degrau. Por isso o flow também é um caminho de crescimento."
+    },
+    {
+     "t": "Meta clara e retorno rápido",
+     "x": "Fica muito mais fácil mergulhar quando você sabe exatamente o que precisa fazer agora e consegue perceber, logo em seguida, se está indo bem. Jogos e esportes têm isso de sobra. No dia a dia, vale transformar tarefas vagas em metas pequenas e concretas, que mostram o progresso enquanto você avança."
+    },
+    {
+     "t": "Sua atenção é sua energia",
+     "x": "Para o autor, a atenção é a energia que usamos para viver. Quando ela fica espalhada entre notificações, preocupações e mil coisas pela metade, a mente vira bagunça. Quando você escolhe onde colocar a atenção e a mantém ali, a experiência ganha ordem. Cuidar da atenção é cuidar da qualidade dos seus dias."
+    },
+    {
+     "t": "Transforme o comum em desafio",
+     "x": "Até tarefas repetitivas podem virar flow quando ganham uma meta pessoal: fazer melhor, mais rápido ou com mais capricho. O autor também observou que o tempo livre passivo, como ficar horas diante da TV, raramente deixa as pessoas satisfeitas. Atividades que pedem algo de você, como um hobby, um esporte ou um estudo, costumam render bem mais."
+    }
+   ],
+   "ap": {
+    "d": "Na Agenda, reserve um bloco de 60 a 90 minutos sem notificações para uma tarefa importante e escreva no título uma meta clara para o fim do bloco.",
+    "go": "agenda",
+    "b": "Abrir Agenda"
+   },
+   "q": [
+    {
+     "p": "Segundo o livro, quando o flow costuma aparecer?",
+     "o": [
+      "Quando a tarefa é bem fácil e relaxante",
+      "Quando o desafio está um pouco acima da sua habilidade",
+      "Quando você faz várias coisas ao mesmo tempo"
+     ],
+     "c": 1,
+     "e": "Fácil demais dá tédio e difícil demais dá ansiedade. O ponto certo é um pouco acima do que você já sabe."
+    },
+    {
+     "p": "O que ajuda a entrar em flow numa tarefa?",
+     "o": [
+      "Ter uma meta clara e perceber logo se está indo bem",
+      "Deixar o celular por perto para não perder nada",
+      "Começar sem saber direito o que fazer"
+     ],
+     "c": 0,
+     "e": "Meta clara e retorno rápido facilitam o mergulho, como acontece nos jogos e esportes."
+    },
+    {
+     "p": "O que o autor observou sobre o tempo livre passivo, como horas de TV?",
+     "o": [
+      "É a principal fonte de flow",
+      "Raramente deixa as pessoas satisfeitas",
+      "É igual a praticar um hobby"
+     ],
+     "c": 1,
+     "e": "Atividades que pedem algo de você, como hobbies e esportes, costumam trazer mais satisfação."
+    }
+   ]
   }
  ]
 }

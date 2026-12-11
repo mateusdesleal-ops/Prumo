@@ -7237,7 +7237,9 @@ A.ttStart=el=>{el.disabled=true;ttMove(el.dataset.t,el.dataset.v,"doing")};
 const PLUS={plan:null,at:0,prods:null,busy:false};
 const PLUS_IDS={mensal:"br.com.prumovidaemordem.app.mensal",anual:"br.com.prumovidaemordem.app.anual"};
 const PLUS_PRICE={mensal:"R$ 19,90",anual:"R$ 149,90"};
-const IAP=()=>window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios"&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PrumoIAP;
+const IAP_GP=()=>!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="android");
+const IAP_STORE=()=>IAP_GP()?"Google Play":"App Store";
+const IAP=()=>window.Capacitor&&window.Capacitor.getPlatform&&["ios","android"].includes(window.Capacitor.getPlatform())&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PrumoIAP;
 const isNativeApp=()=>!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()!=="web");
 const plusTier=()=>PLUS.plan&&PLUS.plan.tier||"open";
 function isPlus(){if(Store.demo||!Store.cloud||!PLUS.plan)return true;return ["open","free_forever","plus","founder","trial"].includes(plusTier())}
@@ -7276,9 +7278,9 @@ function paywallBody(what){UI.plusPick=UI.plusPick||"anual";const native=!!IAP()
  ${plusTrialNote()?`<div class="banner info"><span>${plusTrialNote()}</span></div>`:""}
  <div class="stack-s" style="gap:6px">${plusPerks().map(([i,n])=>`<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">${i}</span><span>${n}</span></div>`).join("")}</div>
  <div class="grid2" style="gap:10px;margin-top:4px">${plusPlanBtn("mensal")}${plusPlanBtn("anual")}</div>
- ${isNativeApp()&&!native?`${window.Capacitor.getPlatform()==="android"?`<div class="banner info"><span>A assinatura pelo Google Play chega em breve neste app.</span></div>`:`<div class="banner info"><span>Para assinar pelo iPhone, atualize o Prumo na App Store.</span></div><a class="btn block" href="https://apps.apple.com/app/id6832061965" target="_blank" rel="noopener">Atualizar o app</a>`}`:native?`<button class="btn block" data-act="plusBuy" ${PLUS.busy?"disabled":""}>${PLUS.busy?"Abrindo a App Store…":"Assinar com a App Store"}</button>
+ ${isNativeApp()&&!native?`${window.Capacitor.getPlatform()==="android"?`<div class="banner info"><span>A assinatura pelo Google Play chega em breve neste app.</span></div>`:`<div class="banner info"><span>Para assinar pelo iPhone, atualize o Prumo na App Store.</span></div><a class="btn block" href="https://apps.apple.com/app/id6832061965" target="_blank" rel="noopener">Atualizar o app</a>`}`:native?`<button class="btn block" data-act="plusBuy" ${PLUS.busy?"disabled":""}>${PLUS.busy?`Abrindo a ${IAP_STORE()}…`:(IAP_GP()?"Assinar com o Google Play":"Assinar com a App Store")}</button>
   <button class="btn ghost block" data-act="plusRestore">Restaurar compras</button>
-  <p class="tiny muted" style="margin:0">A assinatura renova sozinha no mesmo valor, a cada mês ou ano, até você cancelar. A cobrança é feita na sua conta Apple, e você pode cancelar a qualquer momento em Ajustes › seu nome › Assinaturas, até 24 horas antes da renovação. <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Termos de uso</a> · <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`
+  <p class="tiny muted" style="margin:0">A assinatura renova sozinha no mesmo valor, a cada mês ou ano, até você cancelar. ${IAP_GP()?"A cobrança é feita na sua conta Google, e você pode cancelar a qualquer momento no Google Play, em Pagamentos e assinaturas › Assinaturas.":"A cobrança é feita na sua conta Apple, e você pode cancelar a qualquer momento em Ajustes › seu nome › Assinaturas, até 24 horas antes da renovação."} <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Termos de uso</a> · <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`
  :`<div class="grid2" style="gap:10px"><button class="btn" data-act="plusMp" data-v="card" ${PLUS.busy?"disabled":""}>💳 Cartão</button><button class="btn line" data-act="plusMp" data-v="pix" ${PLUS.busy?"disabled":""}>Pix</button></div>
   <p class="tiny muted" style="margin:0">No cartão, a assinatura renova sozinha até você cancelar. No Pix, você paga 1 mês ou 1 ano por vez, sem renovação automática. Pagamento seguro pelo Mercado Pago. <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`}
  ${t==="free"?`<p class="tiny muted" style="margin:0">Sem assinar, você continua com os lançamentos, o mês, o plano necessidades/desejos/futuro, Estudos, Palavra do dia, lembrete de remédios e o seu porquinho.</p>`:""}
@@ -7294,12 +7296,13 @@ Object.assign(A,{
  plusOpen:el=>{UI.plusWhat=el&&el.dataset.v||"";plusModal(UI.plusWhat)},
  plusPick:el=>{UI.plusPick=el.dataset.v;document.querySelectorAll('[data-act="plusPick"]').forEach(b=>{const on=b.dataset.v===UI.plusPick;b.classList.toggle("on",on);b.style.borderColor=on?"var(--pig-deep)":"var(--line)"})},
  plusBuy:async()=>{const P=IAP();if(!P)return;PLUS.busy=true;render();plusRefreshModal();
-  try{const r=await Promise.race([P.purchase({id:PLUS_IDS[UI.plusPick||"anual"],uid:ME.uid}),new Promise((_,no)=>setTimeout(()=>no(new Error("A App Store não respondeu. Tente de novo em instantes.")),90000))]);
-   if(r.status==="ok"){const d=await plusSend([r.jws]);closeModal();toast(d&&d.saved&&d.saved.length?"Bem-vindo ao Prumo Plus! 🐷✨":"Compra feita. Estamos confirmando com a Apple…",4500);if(!(d&&d.saved&&d.saved.length))setTimeout(()=>plusLoad(true),5000)}
+  try{const r=await Promise.race([P.purchase({id:PLUS_IDS[UI.plusPick||"anual"],uid:ME.uid}),new Promise((_,no)=>setTimeout(()=>no(new Error(`A ${IAP_STORE()} não respondeu. Tente de novo em instantes.`)),90000))]);
+   if(r.status==="ok"){const d=await plusSend([r.jws]);closeModal();toast(d&&d.saved&&d.saved.length?"Bem-vindo ao Prumo Plus! 🐷✨":`Compra feita. Estamos confirmando com ${IAP_GP()?"o Google":"a Apple"}…`,4500);if(!(d&&d.saved&&d.saved.length))setTimeout(()=>plusLoad(true),5000)}
    else if(r.status==="pending")toast("A compra está aguardando aprovação (ex.: Compras pedem aprovação da família).",5000)}
   catch(e){toast((e&&e.message)||"Não consegui concluir a compra.",5000)}PLUS.busy=false;render();plusRefreshModal()},
- plusRestore:async()=>{const P=IAP();if(!P)return;toast("Procurando suas compras…");try{const r=await P.restore();const d=await plusSend(r.jws||[]);toast(d&&d.saved&&d.saved.length?"Assinatura restaurada! 🐷":"Não encontramos assinatura ativa nesta conta Apple.",4500);if(d&&d.saved&&d.saved.length)closeModal()}catch(e){toast("Não consegui restaurar agora.")}},
- plusManage:async()=>{const P=IAP();const p=PLUS.plan||{};if(P&&p.source==="apple"){try{await P.manage()}catch(e){}return}
+ plusRestore:async()=>{const P=IAP();if(!P)return;toast("Procurando suas compras…");try{const r=await P.restore();const d=await plusSend(r.jws||[]);toast(d&&d.saved&&d.saved.length?"Assinatura restaurada! 🐷":`Não encontramos assinatura ativa nesta conta ${IAP_GP()?"Google":"Apple"}.`,4500);if(d&&d.saved&&d.saved.length)closeModal()}catch(e){toast("Não consegui restaurar agora.")}},
+ plusManage:async()=>{const P=IAP();const p=PLUS.plan||{};if(P&&(p.source==="apple"&&!IAP_GP()||p.source==="google"&&IAP_GP())){try{await P.manage()}catch(e){}return}
+  if(p.source==="google"){window.open("https://play.google.com/store/account/subscriptions?package=br.com.prumovidaemordem.app","_blank");return}
   if(p.source==="mp")openModal("Sua assinatura",`<div class="stack"><p class="small" style="margin:0">Sua assinatura é pelo Mercado Pago. Para cancelar ou trocar o cartão, entre no app ou site do Mercado Pago, em <b>Seu perfil › Assinaturas</b>.</p><a class="btn block" href="https://www.mercadopago.com.br/subscriptions" target="_blank" rel="noopener">Abrir o Mercado Pago</a></div>`);
   else if(p.source==="apple")toast("Para gerenciar, abra Ajustes › seu nome › Assinaturas no iPhone.",5000)},
  plusMp:async el=>{if(PLUS.busy)return;PLUS.busy=true;plusRefreshModal();
@@ -8129,7 +8132,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.37";
+const PRUMO_V="3.38";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10844,7 +10847,7 @@ function pwView(){UI.plusPick=UI.plusPick||"anual";const native=!!IAP();if(nativ
    <span class="small muted" style="line-height:1.5">${d?`Escolha um plano e use tudo grátis por <b>${d} dias</b>. Se não gostar, cancele antes de ${pwChargeDate(d)} e não paga nada.`:"Escolha um plano para usar tudo o que o Prumo tem."}</span></div>
   <div class="stack-s" style="gap:6px">${plusPerks().slice(0,8).map(([i,n])=>`<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">${i}</span><span>${n}</span></div>`).join("")}<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">💳</span><span><b>Finanças continua grátis</b>, com ou sem plano</span></div></div>
   <div class="grid2" style="gap:10px">${pwPlan("mensal")}${pwPlan("anual")}</div>
-  ${native?`<button class="btn block" style="min-height:54px;font-size:17px" data-act="plusBuy" ${PLUS.busy?"disabled":""}>${PLUS.busy?"Abrindo a App Store…":d?`Começar ${d} dias grátis`:"Assinar"}</button>
+  ${native?`<button class="btn block" style="min-height:54px;font-size:17px" data-act="plusBuy" ${PLUS.busy?"disabled":""}>${PLUS.busy?`Abrindo a ${IAP_STORE()}…`:d?`Começar ${d} dias grátis`:"Assinar"}</button>
    <p class="tiny muted" style="margin:0;line-height:1.5;text-align:center">${d?`Grátis por ${d} dias, depois ${esc(price)} ${per}. `:`${esc(price)} ${per}. `}A assinatura renova sozinha até você cancelar, em Ajustes › seu nome › Assinaturas, até 24 horas antes da cobrança. <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Termos de uso</a> · <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
    <button class="btn ghost block" data-act="plusRestore">Já assinei: restaurar compras</button>`
   :isNativeApp()?`${window.Capacitor.getPlatform()==="android"?`<div class="banner info"><span>A assinatura pelo Google Play chega em breve neste app.</span></div>`:`<div class="banner info"><span>Para assinar pelo iPhone, atualize o Prumo na App Store.</span></div><a class="btn block" href="https://apps.apple.com/app/id6832061965" target="_blank" rel="noopener">Atualizar o app</a>`}`

@@ -59,6 +59,30 @@
    "poster": "https://prumovidaemordem.com.br/pilulas/v/005.jpg",
    "dur": 36,
    "em": "2026-12-10"
+  },
+  {
+   "n": 6,
+   "livro": "flow",
+   "lt": "Flow",
+   "la": "Mihaly Csikszentmihalyi",
+   "c": "#0F6A73",
+   "t": "Por que algumas horas passam voando e outras não passam?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/006.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/006.jpg",
+   "dur": 40,
+   "em": "2026-12-11"
+  },
+  {
+   "n": 7,
+   "livro": "psicofin",
+   "lt": "A Psicologia Financeira",
+   "la": "Morgan Housel",
+   "c": "#2E7D6B",
+   "t": "Aquele vizinho de carro novo é rico mesmo?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/007.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/007.jpg",
+   "dur": 38,
+   "em": "2026-12-11"
   }
  ]
 }

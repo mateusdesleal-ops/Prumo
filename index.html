@@ -8132,7 +8132,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.40";
+const PRUMO_V="3.41";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10234,7 +10234,7 @@ function lpHTML(authCard){const pig=LP.mode==="pig";
 
  <section class="lp-sec" id="precos"><span class="lp-eyebrow">Faça as contas</span><h2>Tudo separado custa caro. No Prumo, é um só.</h2><p class="lp-sub">Somando só um app popular de cada tipo, você gastaria mais de R$ 180 por mês, e ainda ficaria sem cofrinhos, cursos com certificado, equipes e muito mais.</p>
   <div class="lp-cmp"><div class="lp-cmp-l">${LP_CMP.map(([i,n,v])=>`<div class="lp-cmp-r"><span>${i} ${esc(n)}</span><s>${esc(v)}</s></div>`).join("")}<div class="lp-cmp-r tot"><span>Total, separado</span><s>R$ 186,18/mês</s></div></div>
-  <div class="lp-cmp-p"><span class="lp-eyebrow">Prumo</span><b>Finanças grátis para sempre</b><span class="big">R$ 19,90<small>/mês</small></span><span class="small">com tudo liberado, ou R$ 149,90 por ano (R$ 12,49 por mês) com 7 dias grátis</span><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar conta grátis</button></div></div>
+  <div class="lp-cmp-p"><span class="lp-eyebrow">Prumo</span><b>Finanças grátis para sempre</b><span class="big">R$ 19,90<small>/mês</small></span><span class="small">com tudo liberado, ou R$ 149,90 por ano (R$ 12,49 por mês). <b>Comece com 7 dias de Plus grátis, sem cartão.</b></span><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar conta grátis</button></div></div>
   <h3 style="margin-top:34px;font-size:24px">E tudo isso está no Prumo:</h3><div class="lp-all">${LP_ALL.map(x=>`<span>${x}</span>`).join("")}</div>
   <p class="lp-foot-note">Comparação com assinaturas de apps populares de cada categoria na App Store do Brasil em novembro de 2026: finanças R$ 39,00/mês, tarefas e agenda R$ 24,90/mês, treino em casa R$ 14,90/mês, resumos de livros R$ 59,90/mês e, nos planos anuais divididos por 12, meditação R$ 199,90/ano, oração R$ 249,90/ano e bloqueio de distrações R$ 119,90/ano. Os preços de outros apps podem mudar.</p></section>
  <section class="lp-sec" id="metodo"><span class="lp-eyebrow">O Método PRUMO</span><h2>Cinco áreas que andam juntas</h2><p class="lp-sub">Quando uma área da vida fica para trás, ela puxa as outras. O Prumo mostra como está o seu equilíbrio e sugere por onde começar, com um check-up de 1 minuto no cadastro.</p>

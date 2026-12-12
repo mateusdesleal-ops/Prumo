@@ -5617,7 +5617,7 @@ async function banLoad(force){if(!sb||!Store.cloud||Store.demo)return;if(!force&
 const banSeen=()=>(S.profile.banSeen=S.profile.banSeen||{});
 const BAN_REVIEW="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965?action=write-review";
 const banApple=()=>(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios")||/iPhone|iPad|iPod/.test(navigator.userAgent);
-const banOk=b=>!(b.aud==="sem_cidade"&&S.profile.city&&S.profile.city.name)&&!(b.go==="profile:review"&&(!banApple()||S.profile.reviewed));
+const banOk=b=>!(b.aud==="sem_plus"&&typeof plusTier==="function"&&(["free_forever","founder","open"].includes(plusTier())||plusTier()==="plus"&&!(PLUS.plan&&PLUS.plan.source==="teste7")))&&!(b.aud==="sem_cidade"&&S.profile.city&&S.profile.city.name)&&!(b.go==="profile:review"&&(!banApple()||S.profile.reviewed));
 /* fila: um aviso por vez. O primeiro que a pessoa ainda não dispensou é o da vez (cartão e janela). */
 const banHead=()=>{const off=S.profile.banOff||{};return (BAN.list||[]).find(x=>banOk(x)&&!off[x.id])};
 function bannerPending(){const b=banHead();return !!(b&&!banSeen()[b.id])}
@@ -8132,7 +8132,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.41";
+const PRUMO_V="3.42";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros

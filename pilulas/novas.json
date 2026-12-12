@@ -279,6 +279,76 @@
      "e": "Atividades que pedem algo de você, como hobbies e esportes, costumam trazer mais satisfação."
     }
    ]
+  },
+  {
+   "id": "armaspersuasao",
+   "t": "As Armas da Persuasão",
+   "a": "Robert B. Cialdini",
+   "y": 1984,
+   "cat": "pessoas",
+   "e": "🧲",
+   "c": "#6B2C5C",
+   "f": "Muitas vezes a gente diz sim no piloto automático. Conhecer os atalhos que nos levam a concordar ajuda a decidir com calma e a perceber quando alguém está empurrando.",
+   "s": "O psicólogo Robert Cialdini passou anos estudando vendedores, anunciantes e arrecadadores para entender por que as pessoas dizem sim. Ele descobriu que alguns atalhos mentais, úteis no dia a dia, podem ser usados para nos convencer quase sem perceber. O livro explica esses atalhos para que você reconheça quando eles aparecem e escolha com mais liberdade.",
+   "l": [
+    {
+     "t": "Reciprocidade: a vontade de retribuir",
+     "x": "Quando alguém nos dá alguma coisa, sentimos que precisamos devolver. É uma regra antiga que mantém as relações de pé. Só que ela também funciona com brindes, amostras grátis e pequenos favores feitos de propósito antes de um pedido. Vale agradecer o gesto sem se sentir obrigado a comprar ou aceitar algo em troca."
+    },
+    {
+     "t": "Coerência: manter o que já dissemos",
+     "x": "Depois de assumir uma posição, mesmo pequena, a gente tende a continuar nela para parecer coerente. Por isso alguns pedidos começam com um sim fácil e depois crescem. Quando perceber que está indo longe demais, pergunte a si mesmo: se eu pudesse voltar no tempo, faria a mesma escolha? Mudar de ideia também é coerência com o que você quer."
+    },
+    {
+     "t": "Aprovação social: ir com a maioria",
+     "x": "Quando não sabemos o que fazer, olhamos para o que os outros estão fazendo. Isso ajuda muito, mas também pode enganar: avaliações, filas e frases como \"o mais vendido\" nem sempre mostram o que é melhor para você. Confira se as pessoas que servem de exemplo são parecidas com você e se a informação é verdadeira."
+    },
+    {
+     "t": "Afeição e autoridade",
+     "x": "Dizemos sim com mais facilidade para quem gostamos e para quem parece entender do assunto. Simpatia, elogios, uniforme e títulos pesam na decisão. Não há nada de errado em confiar, mas separe a pessoa da proposta: o produto continuaria bom se fosse oferecido por alguém sem charme nem crachá? E esse especialista entende mesmo desse assunto?"
+    },
+    {
+     "t": "Escassez: o medo de perder",
+     "x": "Tudo o que parece estar acabando passa a parecer mais valioso. \"Últimas unidades\" e \"só hoje\" mexem com o medo de perder, que costuma falar mais alto que a vontade de ganhar. Quando sentir essa pressa, respire e pergunte: eu quero isso pelo que ele faz por mim ou só porque pode acabar? Se for a segunda opção, pode esperar."
+    }
+   ],
+   "ap": {
+    "d": "Nas Finanças, antes de uma compra feita na pressa de uma promoção, anote o valor e espere um dia. Se ainda fizer sentido, registre o gasto com calma; se não, o dinheiro fica com você.",
+    "go": "fin",
+    "b": "Abrir Finanças"
+   },
+   "q": [
+    {
+     "p": "Segundo o livro, por que \"últimas unidades\" convence tanto?",
+     "o": [
+      "Porque o produto sempre é melhor",
+      "Porque o medo de perder pesa mais que a vontade de ganhar",
+      "Porque a loja dá desconto"
+     ],
+     "c": 1,
+     "e": "O que parece raro ganha valor, e o medo de perder nos faz decidir correndo."
+    },
+    {
+     "p": "Ganhar uma amostra grátis antes de uma oferta mexe com qual atalho?",
+     "o": [
+      "Reciprocidade",
+      "Autoridade",
+      "Escassez"
+     ],
+     "c": 0,
+     "e": "Sentimos vontade de retribuir quem nos deu algo, mesmo que tenha sido de propósito."
+    },
+    {
+     "p": "Qual é uma boa defesa contra esses atalhos?",
+     "o": [
+      "Nunca confiar em ninguém",
+      "Decidir sempre rápido",
+      "Perceber a pressão e se perguntar se quer aquilo de verdade"
+     ],
+     "c": 2,
+     "e": "Os atalhos são úteis; a ideia é notar quando estão sendo usados contra você e decidir com calma."
+    }
+   ]
   }
  ]
 }

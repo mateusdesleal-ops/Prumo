@@ -83,6 +83,30 @@
    "poster": "https://prumovidaemordem.com.br/pilulas/v/007.jpg",
    "dur": 38,
    "em": "2026-12-11"
+  },
+  {
+   "n": 8,
+   "livro": "armaspersuasao",
+   "lt": "As Armas da Persuasão",
+   "la": "Robert B. Cialdini",
+   "c": "#6B2C5C",
+   "t": "Já comprou algo só porque dizia últimas unidades?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/008.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/008.jpg",
+   "dur": 38,
+   "em": "2026-12-13"
+  },
+  {
+   "n": 9,
+   "livro": "atomicos",
+   "lt": "Hábitos Atômicos",
+   "la": "James Clear",
+   "c": "#D9577E",
+   "t": "Melhorar só 1% por dia faz diferença?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/009.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/009.jpg",
+   "dur": 38,
+   "em": "2026-12-13"
   }
  ]
 }

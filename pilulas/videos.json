@@ -107,6 +107,30 @@
    "poster": "https://prumovidaemordem.com.br/pilulas/v/009.jpg",
    "dur": 38,
    "em": "2026-12-13"
+  },
+  {
+   "n": 10,
+   "livro": "hiperfoco",
+   "lt": "Hiperfoco",
+   "la": "Chris Bailey",
+   "c": "#2E4C9C",
+   "t": "Já leu a mesma frase três vezes e não entendeu nada?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/010.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/010.jpg",
+   "dur": 38,
+   "em": "2026-12-13"
+  },
+  {
+   "n": 11,
+   "livro": "babilonia",
+   "lt": "O Homem Mais Rico da Babilônia",
+   "la": "George S. Clason",
+   "c": "#C27B1E",
+   "t": "Você só guarda dinheiro quando sobra?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/011.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/011.jpg",
+   "dur": 36,
+   "em": "2026-12-13"
   }
  ]
 }

@@ -7261,7 +7261,7 @@ function plusRoute(){if(TEAM)return "Equipes";
 ["ccImport","paySlip","teamNew"].forEach(k=>{const o=A[k];if(typeof o!=="function")return;A[k]=function(el){if(!isPlus()){plusModal(k==="paySlip"?"Importar holerite":k==="ccImport"?"Importar fatura em PDF":"Equipes");return}return o.apply(this,arguments)}});
 if(typeof teamEnter==="function"){const _te=teamEnter;teamEnter=function(){if(!isPlus()){plusModal("Equipes");return}return _te.apply(this,arguments)}}
 
-function plusPerks(){return [["🍎","Saúde completa: alimentação, água, peso, exercícios e jejum"],["🧘","Meditações e respirações guiadas"],["🗓️","Agenda, tarefas, projetos e lembretes"],["📚","Estudos: audiolivros, cursos e resumos de livros"],["🤖","WhatsApp, Perguntar ao Prumo, cupons, importar faturas e gastos falando"],["🧾","Orçamentos com link de aprovação e cobrança pelo WhatsApp"],["👥","Equipes, família, vaquinhas e desafios em grupo"],["🙏","Oração, notas, metas e o seu porquinho"],["💳","Finanças continua grátis para sempre"]]}
+function plusPerks(){return [["🍎","Saúde completa: alimentação, água, peso, exercícios e jejum"],["🧘","Meditações e respirações guiadas"],["🗓️","Agenda, tarefas, projetos e lembretes"],["📚","Estudos: cursos, resumos de livros e podcasts"],["🤖","WhatsApp, Perguntar ao Prumo, cupons, importar faturas e gastos falando"],["🧾","Orçamentos com link de aprovação e cobrança pelo WhatsApp"],["👥","Equipes, família, vaquinhas e desafios em grupo"],["🎯","Notas, metas e o seu porquinho"],["💳","Finanças continua grátis para sempre"]]}
 function plusPlanBtn(id){const p=(PLUS.prods||{})[id];const price=p&&p.price||PLUS_PRICE[id];const per=id==="anual"?"por ano":"por mês";
  const P=PLUS.prods||{},m=P.mensal,a=P.anual;let save=37,perMo="R$ 12,49";
  if(m&&a&&m.value>0&&a.value>0){save=Math.round((1-a.value/(m.value*12))*100);const cur=String(a.price).replace(/[\d\s.,\u00a0]+$/,"").trim()||"R$";perMo=cur+" "+(Math.floor(a.value/12*100)/100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -7326,7 +7326,7 @@ function plusEndingCard(){const t0=plusTier(),p=PLUS.plan||{};const t=t0==="plus
  const u=plusUsage();const last=left<=1;const P=PLUS.prods||{};const perMo=P.anual&&P.anual.value>0?String(P.anual.price).replace(/[\d\s., ]+$/,"").trim()+" "+(Math.floor(P.anual.value/12*100)/100).toLocaleString("pt-BR",{minimumFractionDigits:2}):"R$ 12,49";
  return `<div class="card stack" style="gap:10px;border:2px solid var(--pig-soft)"><b>${t==="trial"?"Seu teste grátis":"Seu acesso de fundador"} termina ${last?"hoje":left===2?"amanhã":`em ${left} dias`}</b>
  ${u.length?`<span class="small muted">Olha o que você já organizou com o Prumo:</span><div class="row" style="gap:6px;flex-wrap:wrap">${u.map(([i,n,l])=>`<span class="pill" style="padding:4px 10px">${i} <b>${n}</b> ${l}</span>`).join("")}</div>`:""}
- <span class="small muted">Assine para continuar com saúde, agenda, estudos, oração, equipes e o consultor. As finanças seguem grátis e nada do que você guardou se perde.</span>
+ <span class="small muted">Assine para continuar com saúde, agenda, estudos, equipes e o consultor. Finanças e Oração seguem grátis e nada do que você guardou se perde.</span>
  ${last?`<div class="note"><span class="small">⭐ <b>No plano anual sai por ${perMo} por mês</b>, o melhor preço.</span></div><button class="btn sm" data-act="plusAnnual" style="align-self:flex-start">Assinar o anual</button>`:`<button class="btn sm" data-act="plusOpen" style="align-self:flex-start">Ver planos</button>`}</div>`}
 A.plusAnnual=()=>{UI.plusPick="anual";A.plusOpen()};
 {const _vh=viewHome;viewHome=function(){const h=_vh();const c=plusEndingCard();if(!c)return h;const i=h.indexOf('<div class="card');return i>0?h.slice(0,i)+c+h.slice(i):c+h}}
@@ -8133,7 +8133,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.42";
+const PRUMO_V="3.43";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -8259,154 +8259,6 @@ Object.assign(A,{
   const id=rid(),date=today();finPatch(mid(mkey(date)),{expenses:{[id]:{v:val,desc:`Cofrinho: ${d.name}`,cat:"sonho",date,dr:d.id,by:ME.uid,t:Date.now(),added:date}}});markActive();saveApp();
   const now=before+val;closeModal();if(typeof pigPoke==="function")try{pigPoke()}catch(e){}
   toast(now>=d.target&&before<d.target?`🎉 Você completou o cofrinho “${d.name}”!`:`🐷 Guardado! ${brl0(now)} de ${brl0(d.target)}.`,4500)}});
-
-/* ============================================================
-   Audiolivros (Estudos): narrados por voluntários (LibriVox, domínio público) e livros
-   em texto (Project Gutenberg) lidos em voz alta pela voz do próprio celular.
-   Os narrados usam o mesmo tocador e os mesmos downloads dos podcasts (id "lv:...").
-   ============================================================ */
-const AL_URL=()=>(CFG.supabaseUrl||"")+"/functions/v1/audiolivro";
-const AL={lang:"por",q:"",res:null,top:{},gq:"",gres:null,gtop:{},busy:0,open:null,tab:"narrados",rd:null};
-const AL_LANG=[["por","Português"],["eng","Inglês"],["spa","Espanhol"]];
-const AL_G={por:"pt",eng:"en",spa:"es"};
-const AL_SUG={por:["Machado de Assis","Eça de Queirós","José de Alencar","Monteiro Lobato","Aluísio Azevedo","Camões","Esopo","Bilac"],eng:["Sherlock Holmes","Jane Austen","Mark Twain","Oscar Wilde","Dickens","Poe"],spa:["Cervantes","Bécquer","Galdós","Darío","Quiroga"]};
-async function alFetch(qs){const r=await fetch(AL_URL()+"?"+qs);if(!r.ok)throw new Error("http");return r.json()}
-/* o tocador dos podcasts também abre livros "lv:" */
-{const _pl=podLoad;podLoad=async function(id,force){id=String(id);if(!id.startsWith("lv:"))return _pl.apply(this,arguments);if(POD.data[id]&&!force)return POD.data[id];
- try{const d=await alFetch("id="+encodeURIComponent(id));POD.data[id]=d;try{localStorage.setItem("prumo.pod."+id,JSON.stringify(d))}catch(e){}return d}
- catch(e){try{const c=JSON.parse(localStorage.getItem("prumo.pod."+id)||"null");if(c){POD.data[id]=c;return c}}catch(x){}throw e}}}
-/* tempo ouvido de audiolivro conta como leitura */
-{const _lg=A.podLog;A.podLog=function(){const c=POD.cur;if(!c||!String(c.pid).startsWith("lv:"))return _lg.apply(this,arguments);const min=Math.round(POD.heard/60);if(min<1){closeModal();return}const id=rid();
- S.study.logs[id]={id,date:today(),t:Date.now(),type:"livro",min,desc:`🎧 ${c.pod} · ${c.t}`.slice(0,140),src:"audiolivro",bookId:alShelfId(c.pod)||null};POD.heard=0;markActive();closeModal();toast(`📚 ${min} min de leitura registrados.`);commit()}}
-const alShelfId=t=>{const b=vals(S.study.books).find(x=>gsNorm(x.title)===gsNorm(t));return b&&b.id};
-function alShelf(title,author){if(alShelfId(title))return;const id=rid();S.study.books[id]={id,title:String(title).slice(0,140),author:String(author||"").slice(0,100),pages:0,page:0,status:"lendo",added:today(),started:today(),finished:null,audio:1};commit();toast("📚 Na sua estante, em Lendo.")}
-function alCard(p,act){return `<button class="card" data-act="${act}" data-v="${esc(String(p.id||p.gid))}" style="padding:8px;text-align:left;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line)">
- ${p.art?`<img src="${esc(p.art)}" alt="" loading="lazy" onerror="this.outerHTML='<div style=&quot;width:100%;aspect-ratio:1;border-radius:10px;background:var(--pig-soft);display:grid;place-items:center;font-size:30px&quot;>📖</div>'" style="width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover;background:var(--surface2)">`:`<div style="width:100%;aspect-ratio:1;border-radius:10px;background:var(--pig-soft);display:grid;place-items:center;font-size:30px">📖</div>`}
- <b class="tiny" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.title)}</b><span class="tiny muted" style="display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden">${esc(p.author||"")}</span></button>`}
-const alGrid=(L,act)=>`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${L.map(p=>alCard(p,act)).join("")}</div>`;
-function alView(){if(Store.demo&&!CFG.supabaseUrl)return `<div class="card"><p class="small" style="margin:0">Na demonstração os audiolivros não carregam. Crie sua conta para ouvir clássicos de graça.</p></div>`;
- if(AL.rd)return alReaderView();if(AL.open)return alShow(AL.open);
- const tabs=[["narrados","🎙️ Narrados"],["voz","📖 Voz do celular"],["baixados","⬇︎ Baixados"]];
- return `<div class="stack"><div class="chips">${tabs.map(([id,n])=>`<button class="chip ${AL.tab===id?"on":""}" data-act="alTab" data-v="${id}">${n}</button>`).join("")}</div>
- ${alContinue()}${AL.tab!=="baixados"?`<div class="chips">${AL_LANG.map(([id,n])=>`<button class="chip ${AL.lang===id?"on":""}" data-act="alLang" data-v="${id}">${n}</button>`).join("")}</div>`:""}
- ${{narrados:alNarr,voz:alVoz,baixados:alDl}[AL.tab]()}</div>`}
-function alContinue(){const out=[];const last=PODS().lvLast;
- if(last&&last.id)out.push(`<button class="card row" data-act="alOpen" data-v="${esc(last.id)}" style="gap:10px;text-align:left;width:100%"><span style="font-size:22px">🎧</span><span class="grow stack-s" style="gap:1px;min-width:0"><b class="small">Continuar ouvindo</b><span class="tiny muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(last.title||"")}</span></span>›</button>`);
- const T=(S.study.tts||{}),lt=Object.values(T).sort((a,b)=>(b.at||0)-(a.at||0))[0];
- if(lt&&lt.title)out.push(`<button class="card row" data-act="alRead" data-v="${lt.gid}" style="gap:10px;text-align:left;width:100%"><span style="font-size:22px">📖</span><span class="grow stack-s" style="gap:1px;min-width:0"><b class="small">Continuar a leitura em voz alta</b><span class="tiny muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lt.title)}</span></span>›</button>`);
- return out.join("")}
-function alNarr(){const L=AL.lang;if(!AL.top[L]&&!AL.busy){AL.busy=1;alFetch("top="+L).then(r=>{AL.top[L]=r}).catch(()=>{AL.top[L]=[]}).finally(()=>{AL.busy=0;render()})}
- return `<div class="card stack-s"><b>🎙️ Narrados por pessoas</b><span class="small muted">Clássicos gravados por voluntários do LibriVox, em domínio público. Ouça online ou baixe para ouvir sem internet; o tempo conta como leitura.</span>
- <form data-form="alSearch" class="row" style="gap:8px;margin-top:6px"><input id="alQ" placeholder="Buscar título ou autor" value="${esc(AL.q)}" style="flex:1" enterkeyhint="search"><button class="btn sm" type="submit">Buscar</button></form>
- <div class="chips" style="margin-top:4px">${(AL_SUG[L]||[]).map(t=>`<button class="chip" data-act="alSug" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>
- ${AL.res?(AL.res.length?`<div class="section"><div class="label">Resultados para “${esc(AL.q)}”</div>${alGrid(AL.res,"alOpen")}</div>`:`<p class="small muted">Nada encontrado para “${esc(AL.q)}”.</p>`):""}
- <div class="section"><div class="label">Mais ouvidos</div>${AL.top[L]?alGrid(AL.top[L],"alOpen"):`<p class="small muted">Carregando…</p>`}</div>`}
-function alVoz(){const g=AL_G[AL.lang];if(!AL.gtop[g]&&!AL.gbusy){AL.gbusy=1;alFetch("gtop="+g).then(r=>{AL.gtop[g]=r}).catch(()=>{AL.gtop[g]=[]}).finally(()=>{AL.gbusy=0;render()})}
- const ok="speechSynthesis" in window;
- return `<div class="card stack-s"><b>📖 Livros lidos pela voz do celular</b><span class="small muted">Centenas de obras em domínio público (Project Gutenberg). O Prumo lê em voz alta com a voz do seu aparelho e marca onde você parou. Dá para acompanhar o texto na tela.</span>
- ${ok?"":`<div class="banner warn"><span>Este navegador não tem leitura em voz alta. No iPhone e no Chrome funciona.</span></div>`}
- <form data-form="alGSearch" class="row" style="gap:8px;margin-top:6px"><input id="alGQ" placeholder="Buscar título ou autor" value="${esc(AL.gq)}" style="flex:1" enterkeyhint="search"><button class="btn sm" type="submit">Buscar</button></form></div>
- ${AL.gres?(AL.gres.length?`<div class="section"><div class="label">Resultados para “${esc(AL.gq)}”</div>${alGrid(AL.gres,"alRead")}</div>`:`<p class="small muted">Nada encontrado para “${esc(AL.gq)}”.</p>`):""}
- <div class="section"><div class="label">Mais lidos</div>${AL.gtop[g]?alGrid(AL.gtop[g],"alRead"):`<p class="small muted">Carregando…</p>`}</div>`}
-function alDl(){const L=Object.values(dlList()).filter(r=>String(r.pid).startsWith("lv:")).sort((a,b)=>b.at-a.at);
- if(!L.length)return `<div class="card stack-s"><b>Nenhum capítulo baixado</b><span class="small muted">Abra um audiolivro narrado e toque em ⬇︎ ao lado do capítulo. Ele fica no aparelho para ouvir sem internet.</span></div>`;
- return `<div class="card">${L.map(r=>`<div class="row" style="gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><img src="${esc(r.art||"")}" alt="" onerror="this.style.visibility='hidden'" style="width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:var(--surface2)"><div class="grow stack-s" style="gap:1px;min-width:0"><b class="small">${esc(r.t)}</b><span class="tiny muted">${esc(r.pod)}${r.size?" · "+podMB(r.size):""}</span></div>
-  <button class="iconbtn" data-act="podPlayDl" data-v="${r.k}" aria-label="Tocar">${POD.cur&&POD.cur.k===r.k&&POD.audio&&!POD.audio.paused?"❚❚":"▶"}</button><button class="iconbtn" data-act="podDel" data-v="${r.k}" aria-label="Apagar">🗑</button></div>`).join("")}</div>`}
-function alShow(id){const d=POD.data[id];
- if(!d){podLoad(id).then(render).catch(()=>{toast("Não deu para carregar este livro agora.");AL.open=null;render()});return `<button class="btn ghost sm" data-act="alBack">‹ Audiolivros</button><p class="small muted">Carregando capítulos…</p>`}
- const P=PODS().prog;let next=(d.eps||[]).find(e=>{const p=P[podKey(e.g)];return p&&p.t&&!p.done})||(d.eps||[]).find(e=>!(P[podKey(e.g)]||{}).done)||(d.eps||[])[0];const started=(d.eps||[]).some(e=>P[podKey(e.g)]);
- const tot=(d.eps||[]).reduce((s,e)=>s+(e.s||0),0);
- return `<div class="stack"><button class="btn ghost sm" data-act="alBack" style="align-self:flex-start">‹ Audiolivros</button>
- <div class="card row" style="gap:12px;align-items:flex-start"><img src="${esc(d.art||"")}" alt="" style="width:96px;height:96px;border-radius:14px;object-fit:cover;flex:none;background:var(--surface2)">
- <div class="stack-s grow" style="gap:4px;min-width:0"><b>${esc(d.title)}</b><span class="small muted">${esc(d.author||"")}</span><span class="tiny muted">${(d.eps||[]).length} capítulos${tot?" · "+podDur(tot):""}</span>
- ${alShelfId(d.title)?`<span class="tiny" style="color:var(--good)">✓ Na sua estante</span>`:`<button class="btn ghost sm" data-act="alShelf" data-v="${esc(id)}" style="align-self:flex-start">📚 Pôr na estante</button>`}</div></div>
- ${next?`<button class="btn block" data-act="podPlayEp" data-v="${esc(next.g)}" data-p="${esc(id)}">▶ ${started?"Continuar":"Começar"}: ${esc(next.t)}</button>`:""}
- ${d.desc?`<p class="small muted" style="margin:0">${esc(d.desc)}</p>`:""}
- <div class="card" style="padding-top:2px">${(d.eps||[]).map(ep=>podEpRow(ep,d)).join("")||`<p class="small muted">Nenhum capítulo encontrado.</p>`}</div>
- <p class="tiny muted" style="margin:0">Gravação de voluntários do LibriVox, em domínio público, hospedada no Internet Archive. A leitura pode variar de um narrador para outro.</p></div>`}
-/* marca o progresso do audiolivro para "Continuar ouvindo" */
-{const _pp=podPlay;podPlay=async function(ep,pod){const r=await _pp.apply(this,arguments);try{if(String(pod.id).startsWith("lv:")){PODS().lvLast={id:pod.id,title:pod.title,at:Date.now()};saveApp()}}catch(e){}return r}}
-async function alSearch(q){q=(q||"").trim();if(!q)return;AL.q=q;AL.res=null;render();try{AL.res=await alFetch("q="+encodeURIComponent(q)+"&lang="+AL.lang)}catch(e){AL.res=null;toast("Sem conexão para buscar agora.")}render()}
-async function alGSearch(q){q=(q||"").trim();if(!q)return;AL.gq=q;AL.gres=null;render();const nm=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),ws=nm(q).split(/\s+/).filter(Boolean),loc=()=>(AL.gtop[AL_G[AL.lang]]||[]).filter(b=>ws.every(w=>nm(b.title+" "+b.author).includes(w)));try{const r=await alFetch("gq="+encodeURIComponent(q)+"&glang="+AL_G[AL.lang]);AL.gres=r&&r.length?r:loc()}catch(e){const l=loc();AL.gres=l.length?l:null;if(!l.length)toast("A busca de livros não respondeu agora. Tente de novo daqui a pouco.")}render()}
-document.addEventListener("submit",e=>{const f=e.target&&e.target.dataset&&e.target.dataset.form;if(f==="alSearch"){e.preventDefault();alSearch(v("alQ"))}if(f==="alGSearch"){e.preventDefault();alGSearch(v("alGQ"))}});
-/* ---------- leitura em voz alta (voz do aparelho) ---------- */
-const ALS={u:null,on:false,lock:null,t0:0,heard:0,chunks:[],ci:0};
-/* vozes: escolhe a melhor instalada (Premium > Aprimorada > Google/neural > básica); a pessoa pode trocar */
-const AL_OS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?"ios":/Android/i.test(navigator.userAgent)?"android":"outro";
-function alLangRe(lang){const w=lang==="en"?"en":lang==="es"?"es":"pt";return w==="pt"?/^pt([-_]|$)/i:w==="en"?/^en([-_]|$)/i:/^es([-_]|$)/i}
-function alVScore(v,lang){const n=(v.name||"")+" "+(v.voiceURI||"");if(/eloquence|Rocko|Grandma|Grandpa|Shelley|Sandy|Reed|Flo\b|Eddy|bells|bubbles|cellos|jester|organ|trinoids|whisper|zarvox|bad news|good news|boing|bahh|albert|fred|junior|ralph|superstar|wobble/i.test(n))return -5;
- let sc=0;if(/premium/i.test(n))sc=40;else if(/enhanced|aprimorad|neural|natural|wavenet|online/i.test(n))sc=30;else if(/google/i.test(n)||v.localService===false)sc=25;else if(/siri/i.test(n))sc=28;else if(/compact|b[aá]sic/i.test(n))sc=5;else sc=10;
- if(lang!=="en"&&lang!=="es"&&/pt[-_]BR/i.test(v.lang))sc+=3;if(lang==="en"&&/en[-_]US/i.test(v.lang))sc+=3;return sc}
-function alVoices(lang){const re=alLangRe(lang);return (("speechSynthesis" in window&&speechSynthesis.getVoices())||[]).filter(v=>re.test(v.lang)).map(v=>({v,sc:alVScore(v,lang)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc)}
-function alVoice(lang){const L=alVoices(lang);if(!L.length)return null;let pick="";try{pick=localStorage.getItem("prumo.ttsVoice."+lang)||""}catch(e){}return (pick&&L.find(x=>x.v.voiceURI===pick)||L[0]).v}
-function alVoiceLevel(lang){const L=alVoices(lang);return !L.length?0:L[0].sc>=28?3:L[0].sc>=20?2:1}
-function alVoicesReady(){return new Promise(ok=>{if(!("speechSynthesis" in window))return ok();if(speechSynthesis.getVoices().length)return ok();let d=0;const f=()=>{if(d)return;d=1;ok()};speechSynthesis.addEventListener?.("voiceschanged",f,{once:true});setTimeout(f,1500)})}
-if("speechSynthesis" in window){try{speechSynthesis.getVoices();speechSynthesis.addEventListener?.("voiceschanged",()=>{if(AL.rd&&UI.study==="audio")render()})}catch(e){}}
-function alVName(v){return String(v.name||"").replace(/\s*\((Enhanced|Premium|Compact)\)/i,(m,k)=>({enhanced:" (Aprimorada)",premium:" (Premium)",compact:""})[k.toLowerCase()]).replace(/^Google\s+/i,"Google ")}
-function alHowTo(){return AL_OS==="ios"?`No iPhone: <b>Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil)</b>, escolha a Luciana ou o Felipe e baixe a versão <b>Premium</b> (ou Aprimorada). Depois volte aqui.`
- :AL_OS==="android"?`No Android: <b>Configurações › Sistema › Idiomas › Saída de texto para voz</b>, escolha o <b>Mecanismo de fala do Google</b>, toque na engrenagem › <b>Instalar dados de voz</b> › <b>Português (Brasil)</b>. Depois volte aqui.`
- :`No computador, instale uma voz em português nas configurações de fala do sistema, ou use o Chrome, que já traz vozes do Google.`}
-function alVoiceBox(lang){const lv=alVoiceLevel(lang);if(!("speechSynthesis" in window))return `<div class="card stack-s" style="gap:6px"><b>🔇 Este aparelho não lê em voz alta</b><p class="small muted" style="margin:0">Experimente os audiolivros narrados por pessoas.</p><button class="btn sm" data-act="alGoNarr">🎙️ Ver os narrados</button></div>`;
- if(lv===0)return `<div class="card stack-s" style="gap:8px;border:1.5px solid var(--pig,#F28AA8)"><b>🔈 Falta uma voz ${lang==="en"?"em inglês":lang==="es"?"em espanhol":"em português"} no seu aparelho</b><p class="small" style="margin:0;line-height:1.5">Sem ela, o celular leria com sotaque errado. ${alHowTo()}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-act="alVoiceRetry">Já instalei</button><button class="btn sm" data-act="alGoNarr">🎙️ Ouvir os narrados</button></div></div>`;
- const L=alVoices(lang),cur=alVoice(lang);let tip="";let off=false;try{off=localStorage.getItem("prumo.ttsTip")==="1"}catch(e){}
- if(lv<3&&!off)tip=`<div class="card stack-s" style="gap:6px;background:var(--pig-soft)"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><b style="font-size:14px">✨ Quer uma voz mais natural?</b><button class="iconbtn" data-act="alTipOff" aria-label="Fechar dica" style="width:28px;height:28px;font-size:14px">✕</button></div><p class="small" style="margin:0;line-height:1.5">${alHowTo()}</p></div>`;
- const sel=L.length>1?`<label class="field" style="margin:0"><span>Voz</span><select id="alVoiceSel">${L.map(x=>`<option value="${esc(x.v.voiceURI)}" ${cur&&x.v.voiceURI===cur.voiceURI?"selected":""}>${esc(alVName(x.v))}</option>`).join("")}</select></label>`:"";
- return tip+sel}
-function alChunks(p){const out=[];let cur="";for(const s of String(p).split(/(?<=[.!?…;:])\s+/)){if((cur+" "+s).length>380&&cur){out.push(cur);cur=s}else cur=cur?cur+" "+s:s}if(cur)out.push(cur);return out}
-async function alBook(gid){const k="txt:"+gid;try{const c=await idbDo("readonly",st=>st.get(k));if(c&&c.chapters)return c}catch(e){}
- const b=await alFetch("gid="+gid);try{await idbDo("readwrite",st=>st.put(b,k))}catch(e){}return b}
-function alPos(){const T=S.study.tts=S.study.tts||{};return T}
-async function alReadOpen(gid){AL.rd={gid:+gid,book:null};render();scrollTo(0,0);try{const b=await alBook(gid);const p=alPos()[gid]||{};AL.rd={gid:+gid,book:b,ci:Math.min(p.ci||0,b.chapters.length-1),pi:p.pi||0};alPos()[gid]=Object.assign({gid:+gid,title:b.title,author:b.author,ci:AL.rd.ci,pi:AL.rd.pi},{at:Date.now()});saveApp()}catch(e){toast("Não deu para abrir este livro agora.");AL.rd=null}render()}
-function alReaderView(){const R=AL.rd;if(!R.book)return `<button class="btn ghost sm" data-act="alRdBack">‹ Audiolivros</button><p class="small muted">Abrindo o livro…</p>`;
- const b=R.book,ch=b.chapters[R.ci]||{t:"",p:[]},rate=+(localStorage.getItem("prumo.ttsRate")||1);const pct=Math.round(((R.ci+(R.pi/Math.max(1,ch.p.length)))/b.chapters.length)*100);
- return `<div class="stack"><button class="btn ghost sm" data-act="alRdBack" style="align-self:flex-start">‹ Audiolivros</button>
- <div class="stack-s" style="gap:2px"><b style="font-family:var(--f-display);font-size:20px;line-height:1.2">${esc(b.title)}</b><span class="small muted">${esc(b.author||"")} · ${pct}% lido</span></div>
- ${alVoiceBox(b.lang||"pt")}
- <label class="field"><span>Capítulo</span><select id="alCh">${b.chapters.map((c,i)=>`<option value="${i}" ${i===R.ci?"selected":""}>${esc(c.t||("Parte "+(i+1)))}</option>`).join("")}</select></label>
- <div class="card stack" id="alText" style="gap:12px;max-height:46vh;overflow:auto;font-size:17px;line-height:1.6">${ch.p.map((p,i)=>`<p data-alp="${i}" style="margin:0;${i===R.pi?"background:var(--pig-soft);border-radius:8px;padding:6px 8px;margin:0 -8px":"opacity:.72"}">${esc(p)}</p>`).join("")}</div>
- <div class="row" style="gap:14px;justify-content:center"><button class="iconbtn" data-act="alPrev" aria-label="Parágrafo anterior" style="font-weight:800">⏮</button>
- <button class="iconbtn" data-act="alPlay" id="alPP" aria-label="Ler ou pausar" style="width:58px;height:58px;background:var(--pink,#D9547F);color:#fff;font-size:22px">${ALS.on?"❚❚":"▶"}</button>
- <button class="iconbtn" data-act="alNext" aria-label="Próximo parágrafo" style="font-weight:800">⏭</button></div>
- <div class="chips" style="justify-content:center">${[.9,1,1.15,1.3,1.5].map(r=>`<button class="chip ${r===rate?"on":""}" data-act="alRate" data-v="${r}">${String(r).replace(".",",")}×</button>`).join("")}</div>
- ${Math.round(ALS.heard/60)>=1?`<button class="btn ghost block" data-act="alLog">📚 Registrar ${Math.round(ALS.heard/60)} min de leitura</button>`:""}
- <p class="tiny muted" style="margin:0">Deixe a tela ligada enquanto o Prumo lê (o celular para a leitura se a tela apagar). Toque em um parágrafo para começar dali. Texto do Project Gutenberg, em domínio público; guardado no aparelho depois de aberto.</p></div>`}
-function alScroll(){const R=AL.rd;const el=document.querySelector(`[data-alp="${R.pi}"]`);const box=document.getElementById("alText");if(el&&box)box.scrollTop=el.offsetTop-box.offsetTop-40}
-function alPaint(){const R=AL.rd;if(!R)return;document.querySelectorAll("[data-alp]").forEach(p=>{const on=+p.dataset.alp===R.pi;p.style.cssText=on?"margin:0 -8px;background:var(--pig-soft);border-radius:8px;padding:6px 8px":"margin:0;opacity:.72"});const pp=document.getElementById("alPP");if(pp)pp.textContent=ALS.on?"❚❚":"▶";alScroll()}
-function alSave(){const R=AL.rd;if(!R||!R.book)return;const P=alPos();P[R.gid]=Object.assign(P[R.gid]||{},{gid:R.gid,title:R.book.title,author:R.book.author,ci:R.ci,pi:R.pi,at:Date.now()});if(!ALS.sv||Date.now()-ALS.sv>20000){ALS.sv=Date.now();saveApp()}}
-function alSpeak(){const R=AL.rd;if(!R||!R.book)return;const ch=R.book.chapters[R.ci];if(!ch)return alStop();
- if(R.pi>=ch.p.length){if(R.ci+1<R.book.chapters.length){R.ci++;R.pi=0;render();return alSpeak()}alStop();toast("🎉 Você chegou ao fim do livro!");return}
- if(!ALS.chunks.length){ALS.chunks=alChunks(ch.p[R.pi]);ALS.ci=0}
- const u=new SpeechSynthesisUtterance(ALS.chunks[ALS.ci]);const lang=R.book.lang||AL_G[AL.lang]||"pt";const vo=alVoice(lang);if(vo){u.voice=vo;u.lang=vo.lang}else u.lang=lang==="pt"?"pt-BR":lang;
- u.rate=+(localStorage.getItem("prumo.ttsRate")||1);ALS.u=u;
- u.onstart=()=>{ALS.t0=Date.now()};
- u.onend=()=>{if(ALS.u!==u)return;if(ALS.t0)ALS.heard+=(Date.now()-ALS.t0)/1000;ALS.t0=0;if(!ALS.on)return;ALS.ci++;if(ALS.ci>=ALS.chunks.length){ALS.chunks=[];R.pi++;alSave();alPaint()}alSpeak()};
- u.onerror=e=>{if(e&&(e.error==="interrupted"||e.error==="canceled"))return;ALS.on=false;alPaint()};
- speechSynthesis.speak(u)}
-async function alStart(){if(!("speechSynthesis" in window)){toast("Este aparelho não tem leitura em voz alta.");return}await alVoicesReady();const lg=(AL.rd&&AL.rd.book&&AL.rd.book.lang)||"pt";if(!alVoiceLevel(lg)){render();toast("Instale uma voz em português para o Prumo ler.");return}ALS.on=true;ALS.chunks=[];speechSynthesis.cancel();try{if(navigator.wakeLock)ALS.lock=await navigator.wakeLock.request("screen")}catch(e){}alSpeak();alPaint();try{trackOnce("audiolivro:voz")}catch(e){}}
-function alStop(){ALS.on=false;ALS.u=null;ALS.chunks=[];try{speechSynthesis.cancel()}catch(e){}try{ALS.lock&&ALS.lock.release()}catch(e){}ALS.lock=null;alSave();saveApp();alPaint()}
-document.addEventListener("change",e=>{if(e.target&&e.target.id==="alVoiceSel"&&AL.rd){const lg=(AL.rd.book&&AL.rd.book.lang)||"pt";try{localStorage.setItem("prumo.ttsVoice."+lg,e.target.value)}catch(x){}const was=ALS.on;if(was){alStop();alStart()}return}if(e.target&&e.target.id==="alCh"&&AL.rd){const was=ALS.on;alStop();AL.rd.ci=+e.target.value;AL.rd.pi=0;alSave();render();if(was)alStart()}});
-document.addEventListener("click",e=>{const p=e.target&&e.target.closest&&e.target.closest("[data-alp]");if(!p||!AL.rd)return;const was=ALS.on;alStop();AL.rd.pi=+p.dataset.alp;alSave();alPaint();alStart()});
-Object.assign(A,{
- alTab:el=>{AL.tab=el.dataset.v;render()},
- alLang:el=>{AL.lang=el.dataset.v;AL.res=null;AL.gres=null;render()},
- alSug:el=>alSearch(el.dataset.v),
- alOpen:el=>{AL.open=String(el.dataset.v);render();scrollTo(0,0)},
- alBack:()=>{AL.open=null;render()},
- alShelf:el=>{const d=POD.data[el.dataset.v];if(d)alShelf(d.title,d.author);render()},
- alRead:el=>alReadOpen(el.dataset.v),
- alRdBack:()=>{if(Math.round(ALS.heard/60)>=1){alStop();A.alLog();}else alStop();AL.rd=null;render()},
- alPlay:()=>{ALS.on?alStop():alStart()},
- alPrev:()=>{const R=AL.rd;if(!R)return;const was=ALS.on;alStop();if(R.pi>0)R.pi--;else if(R.ci>0){R.ci--;R.pi=Math.max(0,R.book.chapters[R.ci].p.length-1);render()}alPaint();if(was)alStart()},
- alNext:()=>{const R=AL.rd;if(!R)return;const was=ALS.on;alStop();R.pi++;if(R.pi>=R.book.chapters[R.ci].p.length&&R.ci+1<R.book.chapters.length){R.ci++;R.pi=0;render()}alPaint();if(was)alStart()},
- alTipOff:()=>{try{localStorage.setItem("prumo.ttsTip","1")}catch(e){}render()},
- alVoiceRetry:async()=>{await alVoicesReady();if(alVoiceLevel((AL.rd&&AL.rd.book&&AL.rd.book.lang)||"pt"))toast("Voz encontrada 🎉");else toast("Ainda não achei. Às vezes é preciso fechar e abrir o Prumo depois de instalar.");render()},
- alGoNarr:()=>{alStop();AL.rd=null;AL.open=null;AL.tab="narrados";render();scrollTo(0,0)},
- alRate:el=>{try{localStorage.setItem("prumo.ttsRate",el.dataset.v)}catch(e){}const was=ALS.on;if(was){alStop()}render();if(was)alStart()},
- alLog:()=>{const R=AL.rd;const min=Math.round(ALS.heard/60);if(min<1)return;const id=rid();const t=R&&R.book?R.book.title:"Leitura em voz alta";
-  S.study.logs[id]={id,date:today(),t:Date.now(),type:"livro",min,desc:`📖 ${t}`.slice(0,140),src:"audiolivro",bookId:alShelfId(t)||null};ALS.heard=0;markActive();toast(`📚 ${min} min de leitura registrados.`);commit()}});
-/* ao sair da aba, para a leitura em voz alta */
-{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(AL.rd&&!(UI.tab==="study"&&UI.study==="audio")&&ALS.on)alStop()}catch(e){}return x}}
-addEventListener("pagehide",()=>{try{if(ALS.on)alStop()}catch(e){}});
 
 /* link dos avisos "crie uma equipe": /?equipe=nova abre a criação de equipe (quem não tem Plus vê a tela do Plus) */
 try{const q=new URLSearchParams(location.search).get("equipe");if(q==="nova"){history.replaceState({},"",location.pathname);const go=n=>{if(typeof ME!=="undefined"&&ME&&ME.uid&&Store.cloud&&S.profile&&S.profile.created&&!UI.needAuth){UI.tab="home";render();setTimeout(()=>{try{A.teamNew()}catch(e){}},300)}else if(n<25)setTimeout(()=>go(n+1),800)};setTimeout(()=>go(0),1500)}}catch(e){}
@@ -8871,7 +8723,7 @@ const CK_TIP={
  P:{t:"Comece com uma pausa por dia",d:"A aba Oração tem um checklist diário e orações da sua tradição. Se preferir, uma pausa de um minuto de silêncio ou gratidão já conta.",go:"prayer",b:"Ver a aba Oração"},
  R:{t:"Comece enxergando o seu dinheiro",d:"Anote os gastos por uma semana e monte o plano do mês. O curso grátis “Organize seu dinheiro em 7 dias” te leva passo a passo.",go:"curso",b:"Começar o curso grátis"},
  U:{t:"Comece tirando as coisas da cabeça",d:"Anote tarefas e compromissos na Agenda e deixe o Prumo te lembrar na hora certa. O modo foco ajuda a fazer uma coisa de cada vez.",go:"agenda",b:"Abrir a Agenda"},
- M:{t:"Comece com 10 minutos por dia",d:"Registre leituras, ouça podcasts e audiolivros ou faça um curso curto nos Estudos. O tempo vai somando e você acompanha a evolução.",go:"study",b:"Abrir os Estudos"},
+ M:{t:"Comece com 10 minutos por dia",d:"Registre leituras, ouça podcasts ou faça um curso curto nos Estudos. O tempo vai somando e você acompanha a evolução.",go:"study",b:"Abrir os Estudos"},
  O:{t:"Comece pelo básico do corpo",d:"Marque os copos de água, cadastre seus remédios com lembrete e registre os exercícios na aba Saúde. Pequenos passos todo dia.",go:"ex",b:"Abrir a Saúde"}};
 const CK={i:0,a:{},modal:false};
 function ckResult(a){const arr=PRUMO.map(x=>({...x,s:a[x.k]!=null?CK_SC[a[x.k]]:55}));const low=arr.slice().sort((x,y)=>x.s-y.s)[0];return{arr,low,ok:low.s>=60}}
@@ -9189,7 +9041,7 @@ function wkCard(){try{if(TEAM||!S.profile.created)return"";const dow=parseDate(t
 A.wkOpen=()=>{const r=wkRange();const w=wkData(r.start,r.end);const p=wkData(addDays(r.start,-7),addDays(r.end,-7));S.profile.wkSeen=r.key;saveApp();try{trackOnce("semana:abriu")}catch(e){}
  const row=(i,t,v)=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${i} ${t}</span><b>${v}</b></div>`;
  const dif=p.spent>0?Math.round((w.spent-p.spent)/p.spent*100):null;
- const tip=(()=>{if(dif!==null&&dif>=25&&w.top)return `Você gastou ${dif}% a mais que na semana anterior, puxado por ${CAT[w.top.c]?CAT[w.top.c].n:"Outros"}. Que tal um limite para essa categoria?`;if(dif!==null&&dif<=-10)return `Você gastou ${Math.abs(dif)}% a menos que na semana anterior. Bom demais! 💗`;if(!w.ex)return"Nenhum exercício registrado. Uma caminhada de 20 minutos essa semana já conta.";if(w.study<30)return"Que tal 10 minutos de leitura ou um audiolivro por dia nesta semana?";return"Semana equilibrada. Siga cuidando das 5 áreas, um pouquinho por dia."})();
+ const tip=(()=>{if(dif!==null&&dif>=25&&w.top)return `Você gastou ${dif}% a mais que na semana anterior, puxado por ${CAT[w.top.c]?CAT[w.top.c].n:"Outros"}. Que tal um limite para essa categoria?`;if(dif!==null&&dif<=-10)return `Você gastou ${Math.abs(dif)}% a menos que na semana anterior. Bom demais! 💗`;if(!w.ex)return"Nenhum exercício registrado. Uma caminhada de 20 minutos essa semana já conta.";if(w.study<30)return"Que tal 10 minutos de leitura por dia nesta semana?";return"Semana equilibrada. Siga cuidando das 5 áreas, um pouquinho por dia."})();
  openModal("Sua semana em resumo",`<div class="stack" style="gap:6px"><span class="small muted" style="text-align:center">${ddmm(r.start)} a ${ddmm(r.end)}</span>
  ${row("💸","Gastos",brl(w.spent)+(dif!==null?` <span class="tiny" style="color:${dif>0?"var(--bad)":"var(--good)"}">${dif>0?"▲":"▼"} ${Math.abs(dif)}%</span>`:""))}
  ${w.top?row("🏷️","Onde mais gastou",`${esc((CAT[w.top.c]||CAT.outros).n)} · ${brl0(w.top.v)}`):""}
@@ -10200,14 +10052,14 @@ const LP_FEAT=[
   l:["💧 Copos de água, 💊 remédios com lembrete e 🏃 exercícios","🔥 <b>Desafio Prumo</b>: 28 dias de treinos em casa guiados por voz, com todo mundo junto","🧘 Meditações e respiração","⌚ Lê seus treinos e passos do app Saúde do iPhone"]},
  {id:"estudos",k:"M",t:"Mente que não para de crescer",img:"estudos.jpg",
   d:"Leitura, cursos e conteúdo bom para todo dia.",
-  l:["📖 <b>Resumos de livros</b> em 5 minutos, para ler ou ouvir, com quiz","🎓 Cursos de finanças com <b>certificado</b> e cursos gratuitos do YouTube","🎧 Audiolivros e podcasts","📚 Registro de leituras e tempo de estudo"]},
+  l:["📖 <b>Resumos de livros</b> em 5 minutos, para ler ou ouvir, com quiz","🎓 Cursos de finanças com <b>certificado</b> e cursos gratuitos do YouTube","🎙️ Podcasts para ouvir no app","📚 Registro de leituras e tempo de estudo"]},
  {id:"oracao",k:"P",t:"Pausa, fé e propósito",img:"oracao.jpg",
   d:"Um momento do dia para respirar, agradecer e lembrar por que você começou.",
   l:["🙏 Checklist diário de oração da sua tradição","🕊️ Orações para cada momento (ansiedade, gratidão, luto, decisões)","💗 Seu motivo sempre à vista na tela inicial"]}];
 const LP_CMP=[["💰","App de finanças","R$ 39,00/mês"],["✅","App de tarefas e agenda","R$ 24,90/mês"],["🏋️","App de treino em casa","R$ 14,90/mês"],["🧘","App de meditação","R$ 16,66/mês"],["📖","App de resumos de livros","R$ 59,90/mês"],["🙏","App de oração","R$ 20,83/mês"],["🔒","App de bloqueio de distrações","R$ 9,99/mês"]];
-const LP_ALL=["💰 Finanças do mês","💸 Pode gastar hoje","📸 Foto do cupom","📄 PDF do comprovante","🎙️ Gasto por voz","💬 WhatsApp do Prumo","💳 Cartões e faturas","🧮 Parcelas","🔮 Próximos 30 dias","🎯 Limites por categoria","🔎 Caçador de assinaturas","🔁 Contas fixas","📉 Plano de dívidas","🛒 Posso comprar?","🐷 Cofrinhos","👧 Cofrinho dos filhos","🤝 Me devem","🎁 Destino do 13º","🏦 Contas e saldos","📈 Carteira com cotação automática","🏢 Espaço da empresa (MEI/CNPJ)","📥 Importar extrato","📊 Relatório Excel e PDF","📸 Fechamento do mês","🍕 Dividir a conta","💑 Finanças do casal","🧾 Orçamentos para clientes","🎉 Vaquinhas","📅 Agenda","☑️ Tarefas e projetos","🔔 Lembretes no celular","⏱️ Modo foco e timer","🔒 Bloqueio de apps","☔ Aviso de chuva","💧 Água","💊 Remédios","🏃 Exercícios","🔥 Treino guiado por voz","🧘 Meditação","🥗 Alimentação","⚖️ Peso","⌚ App Saúde do iPhone","📖 Resumos de livros","🎓 Cursos com certificado","📚 Leituras","🎧 Audiolivros","🎙️ Podcasts","🙏 Oração","💗 Seu motivo","🧭 Check-up PRUMO","🗓️ Resumo da semana","👥 Equipes","🏆 Desafios em grupo","📷 Mural da equipe","🔥 Sequência com prêmios","🐷 Porquinho com roupinhas","🖤 Modo Foco","✨ Figurinhas","📱 Widget do iPhone","🌙 Modo escuro","🧮 Calculadoras grátis","📈 Previsão de 12 meses","💡 Alertas personalizados","⚙️ Regras automáticas","🏷️ Etiquetas","⏱️ Compra em horas de trabalho","📝 Notas e listas","🗓️ Meu dia","⏰ Aviso de horário que bate","🎨 Cor de destaque","👨‍👩‍👧 Espaço da família","🛒 Lista de compras da família","🍲 Cardápio e receitas","🎂 Aniversários","🎒 Horários das crianças","📇 Contatos da família","📄 Documentos da família","📍 Cheguei em casa","📺 Tela da cozinha","📲 Apple Pay automático"];
+const LP_ALL=["💰 Finanças do mês","💸 Pode gastar hoje","📸 Foto do cupom","📄 PDF do comprovante","🎙️ Gasto por voz","💬 WhatsApp do Prumo","💳 Cartões e faturas","🧮 Parcelas","🔮 Próximos 30 dias","🎯 Limites por categoria","🔎 Caçador de assinaturas","🔁 Contas fixas","📉 Plano de dívidas","🛒 Posso comprar?","🐷 Cofrinhos","👧 Cofrinho dos filhos","🤝 Me devem","🎁 Destino do 13º","🏦 Contas e saldos","📈 Carteira com cotação automática","🏢 Espaço da empresa (MEI/CNPJ)","📥 Importar extrato","📊 Relatório Excel e PDF","📸 Fechamento do mês","🍕 Dividir a conta","💑 Finanças do casal","🧾 Orçamentos para clientes","🎉 Vaquinhas","📅 Agenda","☑️ Tarefas e projetos","🔔 Lembretes no celular","⏱️ Modo foco e timer","🔒 Bloqueio de apps","☔ Aviso de chuva","💧 Água","💊 Remédios","🏃 Exercícios","🔥 Treino guiado por voz","🧘 Meditação","🥗 Alimentação","⚖️ Peso","⌚ App Saúde do iPhone","📖 Resumos de livros","🎓 Cursos com certificado","📚 Leituras","🎙️ Podcasts","🙏 Oração","💗 Seu motivo","🧭 Check-up PRUMO","🗓️ Resumo da semana","👥 Equipes","🏆 Desafios em grupo","📷 Mural da equipe","🔥 Sequência com prêmios","🐷 Porquinho com roupinhas","🖤 Modo Foco","✨ Figurinhas","📱 Widget do iPhone","🌙 Modo escuro","🧮 Calculadoras grátis","📈 Previsão de 12 meses","💡 Alertas personalizados","⚙️ Regras automáticas","🏷️ Etiquetas","⏱️ Compra em horas de trabalho","📝 Notas e listas","🗓️ Meu dia","⏰ Aviso de horário que bate","🎨 Cor de destaque","👨‍👩‍👧 Espaço da família","🛒 Lista de compras da família","🍲 Cardápio e receitas","🎂 Aniversários","🎒 Horários das crianças","📇 Contatos da família","📄 Documentos da família","📍 Cheguei em casa","📺 Tela da cozinha","📲 Apple Pay automático"];
 const LP_FAQ=[
- ["Quanto custa o Prumo?","A parte de Finanças é grátis para sempre: gastos, renda, cartões, dívidas, contas fixas e o resto. O app completo (saúde, agenda, estudos, oração, orçamentos para quem trabalha por conta, equipes, WhatsApp e mais) custa R$ 19,90 por mês ou R$ 149,90 por ano. No plano anual, você testa tudo grátis por 7 dias e, se não gostar, cancela antes do fim do teste sem pagar nada."],
+ ["Quanto custa o Prumo?","Finanças e Oração são grátis para sempre: gastos, renda, cartões, dívidas, contas fixas, orações do dia e o resto. O app completo (saúde, agenda, estudos, orçamentos para quem trabalha por conta, equipes, WhatsApp e mais) custa R$ 19,90 por mês ou R$ 149,90 por ano. No plano anual, você testa tudo grátis por 7 dias e, se não gostar, cancela antes do fim do teste sem pagar nada."],
  ["Preciso conectar minha conta do banco?","Não. Você anota pelo app (digitando, falando ou com a foto do comprovante) ou importa o extrato do banco em OFX ou CSV. O Prumo nunca pede a senha do seu banco."],
  ["Funciona no iPhone e no Android?","No iPhone há o app na App Store. Em qualquer aparelho, inclusive Android e computador, o Prumo funciona direto no navegador, neste site, e dá para colocar o ícone na tela inicial."],
  ["Meus dados ficam seguros?","Seus dados ficam guardados na sua conta, com conexão segura, seguindo a LGPD. Não há anúncios no app. Você pode baixar uma cópia ou apagar sua conta quando quiser."],
@@ -10228,14 +10080,14 @@ function lpHTML(authCard){const pig=LP.mode==="pig";
   <h1>Chega de pagar um app <span>para cada coisa.</span></h1>
   <p class="lp-lead">Finanças, treino, saúde, estudos, agenda e fé num app só. Anote gastos falando ou com a foto do cupom, veja o que vence nos próximos 30 dias, treine em casa com voz te guiando, lembre dos remédios, leia resumos de livros e cuide da sua fé. Com um porquinho que comemora cada passo, ou no Modo Foco, sem mascote.</p>
   <div class="lp-cta"><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar conta e conhecer</button><button class="lp-btn ghost" data-act="howVideo">▶ Ver como funciona</button></div>
-  <div class="lp-trust"><span>✓ Finanças grátis para sempre</span><span>✓ Completo por R$ 19,90/mês</span><span>✓ Sem anúncios</span></div>
+  <div class="lp-trust"><span>✓ Finanças e Oração grátis para sempre</span><span>✓ Completo por R$ 19,90/mês</span><span>✓ Sem anúncios</span></div>
   <a class="lp-store" href="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965" target="_blank" rel="noopener"> Baixar na App Store</a>
  </div><div class="lp-auth" id="entrar">${authCard}</div></section>
  <section class="lp-strip">${lpPhone("inicio.jpg","Tela inicial","s1")}${lpPhone("financas.jpg","Finanças","s2")}${lpPhone("saude.jpg","Desafio Prumo","s3")}</section>
 
  <section class="lp-sec" id="precos"><span class="lp-eyebrow">Faça as contas</span><h2>Tudo separado custa caro. No Prumo, é um só.</h2><p class="lp-sub">Somando só um app popular de cada tipo, você gastaria mais de R$ 180 por mês, e ainda ficaria sem cofrinhos, cursos com certificado, equipes e muito mais.</p>
   <div class="lp-cmp"><div class="lp-cmp-l">${LP_CMP.map(([i,n,v])=>`<div class="lp-cmp-r"><span>${i} ${esc(n)}</span><s>${esc(v)}</s></div>`).join("")}<div class="lp-cmp-r tot"><span>Total, separado</span><s>R$ 186,18/mês</s></div></div>
-  <div class="lp-cmp-p"><span class="lp-eyebrow">Prumo</span><b>Finanças grátis para sempre</b><span class="big">R$ 19,90<small>/mês</small></span><span class="small">com tudo liberado, ou R$ 149,90 por ano (R$ 12,49 por mês). <b>Comece com 7 dias de Plus grátis, sem cartão.</b></span><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar conta grátis</button></div></div>
+  <div class="lp-cmp-p"><span class="lp-eyebrow">Prumo</span><b>Finanças e Oração grátis para sempre</b><span class="big">R$ 19,90<small>/mês</small></span><span class="small">com tudo liberado, ou R$ 149,90 por ano (R$ 12,49 por mês). <b>Comece com 7 dias de Plus grátis, sem cartão.</b></span><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar conta grátis</button></div></div>
   <h3 style="margin-top:34px;font-size:24px">E tudo isso está no Prumo:</h3><div class="lp-all">${LP_ALL.map(x=>`<span>${x}</span>`).join("")}</div>
   <p class="lp-foot-note">Comparação com assinaturas de apps populares de cada categoria na App Store do Brasil em novembro de 2026: finanças R$ 39,00/mês, tarefas e agenda R$ 24,90/mês, treino em casa R$ 14,90/mês, resumos de livros R$ 59,90/mês e, nos planos anuais divididos por 12, meditação R$ 199,90/ano, oração R$ 249,90/ano e bloqueio de distrações R$ 119,90/ano. Os preços de outros apps podem mudar.</p></section>
  <section class="lp-sec" id="metodo"><span class="lp-eyebrow">O Método PRUMO</span><h2>Cinco áreas que andam juntas</h2><p class="lp-sub">Quando uma área da vida fica para trás, ela puxa as outras. O Prumo mostra como está o seu equilíbrio e sugere por onde começar, com um check-up de 1 minuto no cadastro.</p>
@@ -11598,9 +11450,10 @@ function chipsArrUpd(c,w){const l=w.querySelector(".chips-arr.l"),r=w.querySelec
 
 /* ---------- Modo vitrine (sem plano) ----------
    Quem ainda não assinou pode andar por todas as abas e ver tudo o que o Prumo tem, com os próprios dados guardados.
-   O que não dá é salvar nada novo nem usar o conteúdo (audiolivros, cursos, resumos, treinos guiados, IA…):
+   O que não dá é salvar nada novo nem usar o conteúdo (cursos, resumos, treinos guiados, IA…):
    ao tentar, aparece um convite para escolher um plano. Nada do que já estava guardado se perde.
    Finanças é grátis (gastos, renda, cartões, dívidas, Meu dinheiro, fixos, Posso comprar). Orçamentos é do Plus.
+   Oração também é grátis para sempre (desde 13/12): a aba toda funciona e grava normalmente.
    A tela de planos não abre sozinha: só quando a pessoa toca em "Ver planos" ou tenta usar algo do Plus. */
 const PWV={snap:null,t:null,seen:false};
 function pwBlock(){try{return pwNeeds()&&UI.booted&&!!S.profile&&!!S.profile.created}catch(e){return false}}
@@ -11624,10 +11477,10 @@ function pwLock(act){clearTimeout(PWV.t);PWV.t=setTimeout(()=>{try{const why=PW_
  <button class="btn ghost block" data-act="closeModal">Continuar olhando</button></div>`);try{trackOnce("vitrine:bloqueio")}catch(e){}}catch(e){}},60)}
 /* salvar: desfaz a mudança na tela e convida para assinar (nada vai para o servidor) */
 function pwUndo(){try{if(TEAM||!PWV.snap)return;const o=JSON.parse(PWV.snap);Object.keys(S).forEach(k=>{delete S[k]});Object.assign(S,o)}catch(e){}}
-const PW_FREE_KEYS=["v","profile","activity","checkins","missionDays"];
+const PW_FREE_KEYS=["v","profile","activity","checkins","missionDays","prayer"];
 function pwFreeSave(){try{if(TEAM||!PWV.snap)return false;const o=JSON.parse(PWV.snap);const cur=typeof personalS==="function"?personalS():S;
  const ch=[...new Set([...Object.keys(o),...Object.keys(cur)])].filter(k=>JSON.stringify(o[k])!==JSON.stringify(cur[k]));
- if(ch.includes("quotes"))return false;if(UI.tab==="fin"&&UI.fin!=="orc")return true;return ch.every(k=>PW_FREE_KEYS.includes(k))}catch(e){return false}}
+ if(ch.includes("quotes"))return false;if(UI.tab==="fin"&&UI.fin!=="orc")return true;if(UI.tab==="prayer"&&ch.every(k=>PW_FREE_KEYS.includes(k)||k==="prayer"))return true;return ch.every(k=>PW_FREE_KEYS.includes(k))}catch(e){return false}}
 {const _sa=saveApp;saveApp=function(){if(pwBlock()){if(pwFreeSave()){const r=_sa.apply(this,arguments);try{if(!TEAM)PWV.snap=JSON.stringify(typeof personalS==="function"?personalS():S)}catch(e){}return r}pwUndo();pwLock();return}return _sa.apply(this,arguments)}}
 /* outros dados (finanças, família, equipes): bloqueia a gravação */
 /* Finanças é grátis: os documentos de finanças (pessoais e do casal) gravam normalmente */
@@ -11639,7 +11492,7 @@ document.addEventListener("click",ev=>{try{if(!pwBlock())return;const el=ev.targ
 try{const st=document.createElement("style");st.textContent=`.pw-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pig-soft,#FCE3EB);border-radius:16px;padding:10px 12px 10px 14px;margin:0 0 12px;font-size:14px;line-height:1.35}.pw-strip .btn{flex:none}`;document.head.appendChild(st)}catch(e){}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{pwWrapDb();if(pwBlock()&&!document.body.classList.contains("pw-on")){
   if(!TEAM)PWV.snap=JSON.stringify(typeof personalS==="function"?personalS():S);
-  const app=$("#app");if(app&&!app.querySelector(".pw-strip")){const d=document.createElement("div");d.className="pw-strip";d.innerHTML=UI.tab==="fin"&&UI.fin!=="orc"?`<span>💳 Finanças é grátis: use à vontade. O resto do Prumo fica liberado com um plano.</span><button class="btn sm ghost" data-act="pwShow">Ver planos</button>`:`<span>👀 Você está conhecendo esta parte do Prumo. Finanças é grátis; para salvar aqui, escolha um plano.</span><button class="btn sm" data-act="pwShow">Ver planos</button>`;const top=app.querySelector(".top");top?top.after(d):app.prepend(d)}}}catch(e){}return x}}
+  const app=$("#app");if(app&&!app.querySelector(".pw-strip")){const d=document.createElement("div");d.className="pw-strip";d.innerHTML=UI.tab==="prayer"?`<span>🙏 Oração é grátis para sempre: use à vontade.</span><button class="btn sm ghost" data-act="pwShow">Ver planos</button>`:UI.tab==="fin"&&UI.fin!=="orc"?`<span>💳 Finanças é grátis: use à vontade. O resto do Prumo fica liberado com um plano.</span><button class="btn sm ghost" data-act="pwShow">Ver planos</button>`:`<span>👀 Você está conhecendo esta parte do Prumo. Finanças e Oração são grátis; para salvar aqui, escolha um plano.</span><button class="btn sm" data-act="pwShow">Ver planos</button>`;const top=app.querySelector(".top");top?top.after(d):app.prepend(d)}}}catch(e){}return x}}
 
 /* ---------- Água em ml (qualquer quantidade) + água e exercício pelo WhatsApp ----------
    A água continua guardada em "copos de 250 ml" (S.food.water[dia]), mas agora aceita frações:

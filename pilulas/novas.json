@@ -349,6 +349,76 @@
      "e": "Os atalhos são úteis; a ideia é notar quando estão sendo usados contra você e decidir com calma."
     }
    ]
+  },
+  {
+   "id": "hiperfoco",
+   "t": "Hiperfoco",
+   "a": "Chris Bailey",
+   "y": 2018,
+   "cat": "foco",
+   "e": "🎯",
+   "c": "#2E4C9C",
+   "f": "Sua atenção cabe em um espaço pequeno. Quando você escolhe o que entra nele, rende mais, se cansa menos e ainda abre espaço para boas ideias.",
+   "s": "Chris Bailey passou anos testando jeitos de trabalhar melhor e concluiu que o segredo não está em ter mais tempo, mas em cuidar da atenção. O livro mostra dois modos da mente: o hiperfoco, quando você mergulha em uma coisa só, e o modo de deixar a mente vagar de propósito, que ajuda a ter ideias e descansar.",
+   "l": [
+    {
+     "t": "Sua atenção é um espaço pequeno",
+     "x": "A mente consegue segurar só poucas coisas ao mesmo tempo. Quando você tenta ler, responder mensagem e lembrar da lista de compras juntos, esse espaço lota e tudo sai pela metade. Perceber esse limite já muda muito: em vez de se cobrar mais, você passa a escolher melhor o que deixa entrar."
+    },
+    {
+     "t": "Hiperfoco: uma tarefa ocupando tudo",
+     "x": "O hiperfoco é quando uma única tarefa importante ocupa todo o espaço da sua atenção. Para chegar lá, o autor propõe um caminho simples: escolha uma coisa só, tire as distrações do caminho, concentre-se nela e, quando a mente escapar, traga de volta. Parece óbvio, mas quase ninguém faz de propósito."
+    },
+    {
+     "t": "Tire as distrações antes que apareçam",
+     "x": "É bem mais fácil evitar uma distração do que resistir a ela na hora. Por isso vale preparar o ambiente antes: celular em outro cômodo, notificações desligadas, abas fechadas e só o material da tarefa por perto. Quando a tentação não está à vista, sobra menos briga com você mesmo."
+    },
+    {
+     "t": "Note onde está sua cabeça",
+     "x": "Muitas vezes a mente foge e a gente só percebe minutos depois. O livro sugere criar o hábito de se perguntar, de tempos em tempos, no que você está pensando agora. Sem bronca: basta notar e voltar. Quanto mais você faz isso, mais cedo percebe a fuga e menos tempo perde."
+    },
+    {
+     "t": "Deixar a mente vagar também é útil",
+     "x": "Nem toda distração é ruim. Quando você deixa a mente solta de propósito, numa caminhada, lavando louça ou no banho, ela liga ideias, planeja o futuro e descansa. O autor recomenda reservar esses momentos sem tela, porque é neles que costumam aparecer as soluções que não vieram na marra."
+    }
+   ],
+   "ap": {
+    "d": "Na Agenda, reserve um bloco de tempo para uma única tarefa importante e escreva nele o que vai fazer. Na hora, deixe o celular longe e, se a cabeça fugir, volte para o bloco.",
+    "go": "agenda",
+    "b": "Abrir Agenda"
+   },
+   "q": [
+    {
+     "p": "Segundo o livro, por que fazer muitas coisas ao mesmo tempo cansa?",
+     "o": [
+      "Porque a atenção cabe em um espaço pequeno e lota",
+      "Porque falta força de vontade",
+      "Porque o dia é curto demais"
+     ],
+     "c": 0,
+     "e": "Quando muitas coisas disputam o mesmo espaço da atenção, nenhuma recebe o cuidado que precisa."
+    },
+    {
+     "p": "Qual é um bom jeito de lidar com distrações?",
+     "o": [
+      "Resistir a todas na hora",
+      "Tirá-las do caminho antes de começar",
+      "Trabalhar mais rápido"
+     ],
+     "c": 1,
+     "e": "Preparar o ambiente antes evita a briga com a tentação no meio da tarefa."
+    },
+    {
+     "p": "O que o livro diz sobre deixar a mente vagar?",
+     "o": [
+      "É sempre perda de tempo",
+      "Só serve para dormir",
+      "Feito de propósito, ajuda a ter ideias e descansar"
+     ],
+     "c": 2,
+     "e": "Momentos sem tela, como uma caminhada, ajudam a mente a ligar ideias e planejar."
+    }
+   ]
   }
  ]
 }

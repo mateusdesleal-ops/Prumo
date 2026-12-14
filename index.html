@@ -8132,7 +8132,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.43";
+const PRUMO_V="3.44";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12459,6 +12459,18 @@ try{const q=new URLSearchParams(location.search);if(q.get("go")==="fin"){history
  const _md=medDoses;medDoses=function(d){return AND()?[]:_md(d)};
  const _ve=viewEx;viewEx=function(){if(AND()&&UI.ex==="remed")UI.ex="comida";css();return _ve()};
  if(A.bkDo){const _bk=A.bkDo;A.bkDo=el=>{if(AND()&&el&&el.dataset&&el.dataset.v==="remed"){UI.tab="ex";UI.ex="comida";window.scrollTo(0,0);render();return}return _bk(el)}}
+}
+
+/* 268: subtarefas editáveis (toque no texto para mudar) */
+{
+ const fit=el=>{el.style.height="auto";el.style.height=el.scrollHeight+"px"};
+ renderTaskSubs=function(){const el=$("#tk_subs");if(!el)return;
+  el.innerHTML=(UI.taskSubs||[]).map((s,i)=>`<div class="row" style="gap:8px;align-items:flex-start"><button type="button" class="iconbtn" style="flex:none;width:30px;height:30px;border-radius:8px;margin-top:4px;${s.done?"background:var(--good);color:#fff":""}" data-act="tkToggleSub" data-v="${i}" aria-label="${s.done?"Desmarcar":"Marcar"} ${esc(s.t)}">${s.done?I.check.replace('<svg','<svg width="14" height="14"'):""}</button><textarea class="tk-subed grow" rows="1" data-i="${i}" aria-label="Editar subtarefa" style="${s.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(s.t)}</textarea><button type="button" class="btn ghost sm" style="flex:none" data-act="tkDelSub" data-v="${i}" aria-label="Remover">${I.trash.replace('<svg','<svg width="14" height="14"')}</button></div>`).join("");
+  el.querySelectorAll(".tk-subed").forEach(fit)};
+ document.addEventListener("input",ev=>{const t=ev.target;if(!t.classList||!t.classList.contains("tk-subed"))return;const s=(UI.taskSubs||[])[+t.dataset.i];if(s)s.t=t.value.replace(/\n/g," ");fit(t)});
+ document.addEventListener("keydown",ev=>{const t=ev.target;if(t.classList&&t.classList.contains("tk-subed")&&ev.key==="Enter"){ev.preventDefault();ev.stopPropagation();t.blur()}},true);
+ document.addEventListener("focusout",ev=>{const t=ev.target;if(!t.classList||!t.classList.contains("tk-subed"))return;const i=+t.dataset.i,s=(UI.taskSubs||[])[i];if(s&&!s.t.trim()){UI.taskSubs.splice(i,1);setTimeout(renderTaskSubs,0)}});
+ const st=document.createElement("style");st.textContent=`.tk-subed{font:inherit;font-size:14px;line-height:1.4;color:var(--ink);background:transparent;border:1.5px solid transparent;border-radius:10px;padding:6px 8px;resize:none;overflow:hidden;min-height:0;width:100%;box-shadow:none}.tk-subed:hover{border-color:var(--line)}.tk-subed:focus{border-color:var(--accent,#D9577E);background:var(--surface);outline:none}`;document.head.appendChild(st);
 }
 
 /* início */

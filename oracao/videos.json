@@ -1,1 +1,24 @@
-{"videos":[]}
+{
+ "videos": [
+  {
+   "n": 1,
+   "p": "lc15",
+   "c": "#8A3B2E",
+   "t": "Já sentiu que se afastou demais para voltar?",
+   "src": "https://prumovidaemordem.com.br/oracao/v/001.mp4",
+   "poster": "https://prumovidaemordem.com.br/oracao/v/001.jpg",
+   "dur": 34,
+   "em": "2026-12-14"
+  },
+  {
+   "n": 2,
+   "p": "mt6",
+   "c": "#3C5A8A",
+   "t": "Você acorda já preocupado com o amanhã?",
+   "src": "https://prumovidaemordem.com.br/oracao/v/002.mp4",
+   "poster": "https://prumovidaemordem.com.br/oracao/v/002.jpg",
+   "dur": 37,
+   "em": "2026-12-14"
+  }
+ ]
+}

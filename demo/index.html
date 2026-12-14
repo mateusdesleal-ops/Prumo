@@ -8133,7 +8133,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.45";
+const PRUMO_V="3.46";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12606,6 +12606,22 @@ try{const q=new URLSearchParams(location.search);if(q.get("go")==="fin"){history
  document.addEventListener("focusout",ev=>{const t=ev.target;if(!t.classList||!t.classList.contains("tk-subed"))return;const i=+t.dataset.i,s=(UI.taskSubs||[])[i];if(s&&!s.t.trim()){UI.taskSubs.splice(i,1);setTimeout(renderTaskSubs,0)}});
  const st=document.createElement("style");st.textContent=`.tk-subed{font:inherit;font-size:14px;line-height:1.4;color:var(--ink);background:transparent;border:1.5px solid transparent;border-radius:10px;padding:6px 8px;resize:none;overflow:hidden;min-height:0;width:100%;box-shadow:none}.tk-subed:hover{border-color:var(--line)}.tk-subed:focus{border-color:var(--accent,#D9577E);background:var(--surface);outline:none}`;document.head.appendChild(st);
 }
+
+/* ---------- Linha do tempo: mostra também o que já foi feito e as tarefas das equipes ----------
+   Antes, as tarefas concluídas sumiam do dia (o calendário só lista as pendentes) e as tarefas de equipe com horário
+   eram puladas (não existem em S.tasks). Agora: concluídas do dia aparecem riscadas e apagadas; tarefas de equipe com
+   horário entram com a cor da equipe e abrem a tarefa na equipe. */
+{const _ti=tlItems;tlItems=function(day){const out=_ti.apply(this,arguments);try{
+ const has=id=>out.some(x=>x.id===id);
+ for(const t of taskList()){if(t.status!=="done"||t.cal===false||t.date!==day||!t.time||has(t.id))continue;
+  const pj=t.proj&&PJ().items[t.proj];
+  out.push({kind:"task",t,title:(pj?pj.name+" · ":"")+t.title,start:hm2m(t.time),dur:durOf(t),id:t.id,col:TL_COL[t.kind]||TL_COL.pessoal,ic:tlIcon(t.title,true)})}
+ if(typeof myTeamTasks==="function")for(const o of myTeamTasks(true)){const x=o.x;if(x.date!==day||x.cal===false||!x.time||has(x.id))continue;
+  out.push({kind:"team",t:x,tt:o.team.id,title:`${o.team.name} · ${o.pj?o.pj.name+" · ":""}${x.title}`,start:hm2m(x.time),dur:durOf(x),id:x.id,col:"#9B7BD8",ic:"👥"})}
+ }catch(e){}return out}}
+/* bloco de equipe abre a tarefa na equipe (o bloco genérico abriria como compromisso) */
+{const _tv=tlView;tlView=function(){let h=_tv.apply(this,arguments);try{const day=UI.tlDay||today();
+ for(const x of tlItems(day))if(x.kind==="team")h=h.split(`data-act="editEvent" data-v="${esc(x.id)}"`).join(`data-act="ttOpen" data-t="${esc(x.tt)}" data-v="${esc(x.id)}"`)}catch(e){}return h}}
 
 /* início */
 (function boot(){

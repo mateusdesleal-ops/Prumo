@@ -131,6 +131,30 @@
    "poster": "https://prumovidaemordem.com.br/pilulas/v/011.jpg",
    "dur": 36,
    "em": "2026-12-13"
+  },
+  {
+   "n": 12,
+   "livro": "dominejogo",
+   "lt": "Dinheiro: Domine esse Jogo",
+   "la": "Tony Robbins",
+   "c": "#1F5E54",
+   "t": "Uma taxa de 1% ao ano parece pouco, né?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/012.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/012.jpg",
+   "dur": 38,
+   "em": "2026-12-14"
+  },
+  {
+   "n": 13,
+   "livro": "sapo",
+   "lt": "Coma Aquele Sapo!",
+   "la": "Brian Tracy",
+   "c": "#4E9A3A",
+   "t": "Tem uma tarefa que você empurra desde segunda?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/013.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/013.jpg",
+   "dur": 34,
+   "em": "2026-12-14"
   }
  ]
 }

@@ -419,6 +419,76 @@
      "e": "Momentos sem tela, como uma caminhada, ajudam a mente a ligar ideias e planejar."
     }
    ]
+  },
+  {
+   "id": "dominejogo",
+   "t": "Dinheiro: Domine esse Jogo",
+   "a": "Tony Robbins",
+   "y": 2014,
+   "cat": "dinheiro",
+   "e": "🧭",
+   "c": "#1F5E54",
+   "f": "Ninguém fica livre só ganhando mais. O caminho é guardar uma parte de propósito, entender as regras do jogo, ficar de olho nas taxas e ter um alvo claro.",
+   "s": "Tony Robbins conversou com dezenas de grandes investidores e transformou o que ouviu em um caminho de sete passos para quem quer cuidar melhor do dinheiro. O livro fala de poupar no automático, desconfiar de custos escondidos, definir metas concretas e separar o dinheiro que precisa de segurança do que pode correr mais risco.",
+   "l": [
+    {
+     "t": "A decisão mais importante: virar dono",
+     "x": "O livro diz que o primeiro passo é decidir guardar uma parte de tudo o que você ganha, e não só gastar. Essa parte vira o começo do seu patrimônio. O jeito mais seguro de cumprir é tirar a decisão do dia a dia: separar automaticamente, assim que o dinheiro entra, antes que a vontade de gastar apareça."
+    },
+    {
+     "t": "Os juros compostos trabalham com o tempo",
+     "x": "Quando o dinheiro guardado rende e esse rendimento também passa a render, o crescimento acelera com os anos. Por isso, segundo o autor, começar cedo e com pouco costuma valer mais do que esperar para começar com muito. O tempo é o ingrediente que mais pesa, e ele não volta."
+    },
+    {
+     "t": "Cuidado com as taxas escondidas",
+     "x": "Uma taxa que parece pequena, cobrada todo ano, pode levar uma fatia grande do que você juntou ao longo de décadas. O livro insiste em perguntar quanto se paga, para quem e por quê, antes de colocar dinheiro em qualquer produto. Entender o custo é parte de entender o investimento."
+    },
+    {
+     "t": "Torne o jogo possível de ganhar",
+     "x": "Liberdade financeira sem número vira um sonho vago. O autor sugere metas em degraus: primeiro ter segurança, com as contas básicas garantidas, depois independência e, mais adiante, liberdade. Saber o valor de cada degrau mostra o próximo passo e faz o caminho parecer alcançável."
+    },
+    {
+     "t": "Separe segurança de risco",
+     "x": "O livro propõe dividir o dinheiro em baldes. Um balde guarda o que você não pode perder, como a reserva. Outro aceita mais risco em busca de crescimento. Dividir antes de escolher onde aplicar evita apostar o que deveria estar protegido. Para decidir as proporções, vale conversar com um profissional de confiança."
+    }
+   ],
+   "ap": {
+    "d": "Em Finanças, crie um cofrinho para a sua reserva e guarde nele uma parte assim que a renda cair. Anote também uma meta com valor e prazo, para enxergar o próximo degrau.",
+    "go": "fin",
+    "b": "Abrir Finanças"
+   },
+   "q": [
+    {
+     "p": "Qual é o primeiro passo que o livro defende?",
+     "o": [
+      "Escolher a aplicação que mais rende",
+      "Decidir guardar uma parte de tudo o que ganha",
+      "Esperar ganhar mais para começar"
+     ],
+     "c": 1,
+     "e": "Antes de qualquer investimento, vem a decisão de separar uma parte da renda, de preferência no automático."
+    },
+    {
+     "p": "Por que o livro dá tanta atenção às taxas?",
+     "o": [
+      "Porque taxas pequenas, somadas por anos, levam uma fatia grande",
+      "Porque toda taxa é ilegal",
+      "Porque taxas só existem em bancos pequenos"
+     ],
+     "c": 0,
+     "e": "Um custo que parece pequeno, cobrado todo ano, pesa muito no total ao longo do tempo."
+    },
+    {
+     "p": "Para que servem os baldes de segurança e de risco?",
+     "o": [
+      "Para gastar mais sem culpa",
+      "Para proteger o que não pode ser perdido antes de buscar crescimento",
+      "Para pagar menos imposto"
+     ],
+     "c": 1,
+     "e": "Separar os baldes evita colocar em risco o dinheiro que precisa estar seguro."
+    }
+   ]
   }
  ]
 }

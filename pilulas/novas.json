@@ -489,6 +489,76 @@
      "e": "Separar os baldes evita colocar em risco o dinheiro que precisa estar seguro."
     }
    ]
+  },
+  {
+   "id": "bonshabitos",
+   "t": "Bons Hábitos, Maus Hábitos",
+   "a": "Wendy Wood",
+   "y": 2019,
+   "cat": "habitos",
+   "e": "🛤️",
+   "c": "#A4462E",
+   "f": "Mudar um hábito tem menos a ver com força de vontade e mais com o ambiente: deixe o bom fácil, o ruim difícil e repita no mesmo contexto até virar automático.",
+   "s": "A psicóloga Wendy Wood passou décadas pesquisando como os hábitos funcionam. No livro, ela mostra que uma parte enorme do nosso dia acontece no piloto automático e explica por que promessas e esforço nem sempre bastam. A proposta é trabalhar a favor da mente: organizar o contexto, reduzir o atrito do que é bom e dar tempo para a repetição fazer o seu trabalho.",
+   "l": [
+    {
+     "t": "Boa parte do dia corre no automático",
+     "x": "Nas pesquisas da autora, as pessoas anotavam o que faziam ao longo do dia, e quase metade das ações se repetia quase do mesmo jeito, enquanto a cabeça estava em outra coisa. Isso não é defeito: o automático poupa energia. O problema é que ele repete tanto o que ajuda quanto o que atrapalha, sem pedir licença."
+    },
+    {
+     "t": "Força de vontade não é o segredo",
+     "x": "O livro mostra que quem parece ter muito autocontrole costuma, na verdade, precisar menos dele. Essas pessoas organizam a vida para não ficar brigando com a tentação o tempo todo. Contar só com a garra funciona por alguns dias, mas cansa. Montar o ambiente certo dá menos trabalho e dura mais."
+    },
+    {
+     "t": "O contexto puxa o gatilho",
+     "x": "Hábitos ficam presos a pistas: um lugar, um horário, uma pessoa ou a ação que veio antes. É por isso que você pega o celular assim que senta no sofá. A autora lembra que mudanças grandes, como trocar de casa ou de emprego, quebram essas pistas e abrem uma boa janela para começar algo novo."
+    },
+    {
+     "t": "Atrito: o fácil vence",
+     "x": "Pequenas dificuldades mudam muito o que fazemos. Alguns passos a mais, uma senha, uma gaveta fechada já afastam o hábito ruim. Do outro lado, deixar o que é bom à vista e à mão faz ele acontecer quase sem esforço. Em vez de lutar contra você, mude o caminho para que a escolha boa seja a mais simples."
+    },
+    {
+     "t": "Repetir e gostar, com paciência",
+     "x": "Hábito se forma repetindo a mesma ação no mesmo contexto, e ajuda muito quando ela traz alguma recompensa logo, algo agradável na hora. Não existe prazo mágico: segundo as pesquisas citadas, costuma levar semanas ou meses. Perder um dia não apaga o caminho. O que conta é voltar e manter a repetição."
+    }
+   ],
+   "ap": {
+    "d": "Na Agenda, coloque o hábito novo sempre no mesmo horário, logo depois de algo que você já faz todo dia. Deixe pronto à noite o que vai precisar, para o primeiro passo ficar fácil.",
+    "go": "agenda",
+    "b": "Abrir Agenda"
+   },
+   "q": [
+    {
+     "p": "Segundo o livro, por que só a força de vontade costuma não bastar?",
+     "o": [
+      "Porque ela cansa e o automático volta a mandar",
+      "Porque ninguém tem força de vontade",
+      "Porque hábitos não podem ser mudados"
+     ],
+     "c": 0,
+     "e": "O esforço ajuda por um tempo, mas o que sustenta a mudança é organizar o ambiente para precisar menos dele."
+    },
+    {
+     "p": "O que é o atrito, na ideia da autora?",
+     "o": [
+      "Uma briga com quem mora com você",
+      "O quanto é fácil ou difícil fazer alguma coisa",
+      "Um tipo de recompensa"
+     ],
+     "c": 1,
+     "e": "Reduzir o atrito do que é bom e aumentar o do que é ruim muda o que você faz sem depender de esforço."
+    },
+    {
+     "p": "Quando é uma boa hora para começar um hábito novo?",
+     "o": [
+      "Só no começo do ano",
+      "Quando o contexto muda, como numa mudança de casa ou de emprego",
+      "Só depois de ter muita motivação"
+     ],
+     "c": 1,
+     "e": "Mudanças de contexto quebram as pistas dos hábitos antigos e abrem espaço para os novos."
+    }
+   ]
   }
  ]
 }

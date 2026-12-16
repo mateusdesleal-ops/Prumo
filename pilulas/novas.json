@@ -559,6 +559,76 @@
      "e": "Mudanças de contexto quebram as pistas dos hábitos antigos e abrem espaço para os novos."
     }
    ]
+  },
+  {
+   "id": "quietos",
+   "t": "O Poder dos Quietos",
+   "a": "Susan Cain",
+   "y": 2012,
+   "cat": "pessoas",
+   "e": "🤫",
+   "c": "#3B4A7E",
+   "f": "Ser mais quieto não é defeito: introvertidos têm forças próprias e rendem melhor quando respeitam o jeito como recarregam a energia.",
+   "s": "Susan Cain, ex-advogada e introvertida assumida, reuniu pesquisas de psicologia e muitas histórias para mostrar que vivemos numa cultura que premia quem fala mais alto. O livro explica o que é a introversão, por que ela não é timidez e como pessoas mais quietas podem usar seus pontos fortes no trabalho, na família e nos relacionamentos, sem fingir ser outra pessoa.",
+   "l": [
+    {
+     "t": "A cultura que aplaude quem fala alto",
+     "x": "A autora mostra que, em muitas escolas e empresas, ser falante e sociável virou quase uma obrigação. Quem pensa antes de falar acaba visto como menos capaz, mesmo quando tem as melhores ideias. Perceber isso ajuda a parar de se cobrar para ser alguém que você não é, e a valorizar quem está quieto na mesa."
+    },
+    {
+     "t": "Introversão não é timidez",
+     "x": "Timidez é o medo de ser julgado. Introversão tem a ver com o quanto de estímulo cada pessoa prefere. Introvertidos se sentem melhor com menos barulho e menos gente ao redor e recarregam a energia em momentos tranquilos. Dá para ser introvertido e nada tímido, e também o contrário."
+    },
+    {
+     "t": "Cada um tem seu ponto de estímulo",
+     "x": "Segundo as pesquisas citadas no livro, cada pessoa funciona melhor numa certa quantidade de estímulo. Para o introvertido, uma sala cheia e barulhenta cansa mais rápido; para o extrovertido, o silêncio demais pode entediar. Ajustar o ambiente, como trabalhar num lugar mais calmo, faz diferença real no rendimento."
+    },
+    {
+     "t": "Ideias boas também nascem no sossego",
+     "x": "O livro questiona a crença de que tudo de bom sai de reuniões e escritórios abertos. Muitas ideias e muito aprendizado profundo acontecem quando a pessoa tem tempo sozinha para pensar e praticar. A sugestão é equilibrar: trabalho em grupo quando ajuda, e espaço para concentração quando a tarefa pede."
+    },
+    {
+     "t": "Sair do seu jeito, com pausa depois",
+     "x": "A autora conta que dá para agir de forma mais expansiva por algo que importa, como falar em público ou defender um projeto. O segredo é não fazer isso o tempo todo e ter um canto de recarga depois: uma caminhada, um tempo em silêncio, um lugar tranquilo. Respeitar esse limite é cuidado, não fraqueza."
+    }
+   ],
+   "ap": {
+    "d": "Na Agenda, depois de um compromisso cheio de gente, marque uma pausa curta e tranquila para recarregar. Trate esse tempo como um compromisso de verdade.",
+    "go": "agenda",
+    "b": "Abrir Agenda"
+   },
+   "q": [
+    {
+     "p": "Para o livro, qual é a diferença entre introversão e timidez?",
+     "o": [
+      "Timidez é medo de ser julgado; introversão é preferir menos estímulo",
+      "São a mesma coisa com nomes diferentes",
+      "Introversão é não gostar de ninguém"
+     ],
+     "c": 0,
+     "e": "Introversão tem a ver com como a pessoa lida com estímulo e recarrega a energia, não com medo."
+    },
+    {
+     "p": "O que a autora sugere para quem precisa agir fora do próprio jeito?",
+     "o": [
+      "Fingir ser extrovertido o tempo todo",
+      "Fazer isso pelo que importa e ter um momento de recarga depois",
+      "Evitar qualquer situação social"
+     ],
+     "c": 1,
+     "e": "Dá para se esticar pelo que vale a pena, desde que haja pausa para recarregar."
+    },
+    {
+     "p": "Segundo o livro, onde também nascem boas ideias?",
+     "o": [
+      "Só em reuniões grandes",
+      "Em momentos de sossego e concentração",
+      "Apenas em escritórios abertos"
+     ],
+     "c": 1,
+     "e": "Tempo sozinho para pensar e praticar ajuda muito no aprendizado e na criação."
+    }
+   ]
   }
  ]
 }

@@ -5510,11 +5510,14 @@ function scheduleNative(){const ln=LN();if(!ln)return;clearTimeout(lnTimer);lnTi
  for(let i=0;i<45&&list.length<60;i++){const d=addDays(today(),i);for(const e of eventsOn(d)){if(!e.time)continue;const [h,m]=e.time.split(":").map(Number);const at=parseDate(d);at.setHours(h,m,0,0);const when=new Date(at.getTime()-(+e.remind||0)*60000);if(when.getTime()>now)list.push({id:nid++,title:e.title,body:(e.remind>0?(typeof remAhead==="function"?remAhead(+e.remind,e.time):"Em "+e.remind+" min · "+e.time):"Agora · "+e.time)+(e.place?" · "+e.place:""),schedule:{at:when}})}}
  const water=waterSlots().slice(0,20).map((t,i)=>({id:5000+i,title:"Hora de beber água",body:"Um copo agora ajuda a bater sua meta do dia.",schedule:{on:{hour:Math.floor(t/60),minute:t%60},repeats:true}}));
  const meds=[];if(typeof medDoses==="function")for(let i=0;i<10&&meds.length<30;i++){const d=addDays(today(),i);for(const x of medDoses(d)){if(x.m.notify===false||(i===0&&x.done))continue;const [h,m]=x.t.split(":").map(Number);const at=parseDate(d);at.setHours(h,m,0,0);if(at.getTime()<=now)continue;meds.push({id:3000+meds.length,title:`💊 Hora do remédio: ${x.m.name}${medDoseTxt(x.m)?" "+medDoseTxt(x.m):""}`,body:`${medQtyTxt(x.m)}${x.m.notes?" · "+x.m.notes:""}`,schedule:{at},extra:{go:"meds"}});if(meds.length>=30)break}}
- const all=[...meds,...water.slice(0,Math.max(0,62-meds.length)),...list].slice(0,62);
+ /* lembretes amigáveis também no próprio iPhone (como água e remédio): só os próximos 3 dias e só o que ainda não foi registrado */
+ let nud=[];try{if(typeof nudgeList==="function"){const lim=addDays(today(),3);nud=nudgeList().filter(n=>n.id.slice(-10)<lim&&new Date(n.at).getTime()>now).slice(0,14).map((n,i)=>({id:7000+i,title:n.title,body:n.body,schedule:{at:new Date(n.at)},extra:{url:n.url}}));
+  if(S.profile&&!S.profile.nudgeLocal){S.profile.nudgeLocal=1;setTimeout(()=>{try{commit()}catch(e){}},50)}}}catch(e){nud=[]}
+ const all=[...meds,...nud,...water.slice(0,Math.max(0,62-meds.length-nud.length)),...list].slice(0,62);
  const snd=S.profile.oinc!==false?"oinc.caf":undefined;if(snd)all.forEach(n=>{n.sound=snd});
  if(all.length)await ln.schedule({notifications:all})}catch(e){console.warn(e)}},800)}
 if(LN()){try{const _sa=saveApp;saveApp=function(){_sa.apply(this,arguments);scheduleNative()};setTimeout(scheduleNative,3000);
- LN().addListener("localNotificationActionPerformed",ev=>{try{const ex=ev&&ev.notification&&ev.notification.extra;if(ex&&ex.go==="meds"){closeModal();UI.tab="ex";UI.ex="remed";render()}}catch(e){}})}catch(e){}}
+ LN().addListener("localNotificationActionPerformed",ev=>{try{const ex=ev&&ev.notification&&ev.notification.extra;if(ex&&ex.go==="meds"){closeModal();UI.tab="ex";UI.ex="remed";render()}else if(ex&&ex.url&&typeof notifRoute==="function")notifRoute(ex.url)}catch(e){}})}catch(e){}}
 A.deleteAccount=()=>openModal("Excluir minha conta",`<div class="stack"><p>Isto apaga sua conta e todos os seus dados do Prumo: perfil, finanças pessoais, estudos, exercícios, alimentação, agenda e porquinho. Finanças compartilhadas continuam com a outra pessoa. Não dá para desfazer.</p><button class="btn danger block" data-act="deleteAccountGo">Excluir minha conta</button><button class="btn ghost" data-act="closeModal">Cancelar</button></div>`);
 A.deleteAccountGo=async()=>{try{if(S.profile.household){await Store.db.doc(`households/${S.profile.household}`).update({members:{[ME.uid]:null}}).catch(()=>{});await hhLeave(S.profile.household)}
  const {error}=await sb.rpc("delete_my_account");if(error)throw error;try{localStorage.clear()}catch(e){}await sb.auth.signOut().catch(()=>{});location.reload()}catch(e){toast("Não foi possível excluir agora. Tente de novo com internet.")}};
@@ -8132,7 +8135,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.50";
+const PRUMO_V="3.51";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros

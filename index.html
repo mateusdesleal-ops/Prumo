@@ -8135,7 +8135,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.51";
+const PRUMO_V="3.52";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12729,6 +12729,26 @@ try{const q=new URLSearchParams(location.search);if(q.get("go")==="biblia"){hist
 
 /* abre o feed só depois de buscar os vídeos (até 2,5 s), para eles não faltarem na primeira vez */
 {const _bo=bibOpen;bibOpen=async function(){if(!BIBV.length)await Promise.race([bibvFetch(),new Promise(r=>setTimeout(r,2500))]);return _bo.apply(this,arguments)}}
+
+/* 274: lembretes do servidor no fuso horário da pessoa (16/12)
+   O servidor recebe a lista com horário absoluto. Se a lista for enviada de um computador com o relógio em outro fuso
+   (ex.: Windows em "Pacífico"), o almoço das 12h40 chegava às 17h40. Agora: o celular (app) grava o fuso em
+   S.profile.tz; computador sem fuso salvo usa o do aparelho se for do Brasil, senão São Paulo; e os horários
+   são convertidos para esse fuso antes de ir para o servidor. */
+{
+ const BR=/^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Maceio|Belem|Araguaina|Santarem|Manaus|Boa_Vista|Porto_Velho|Rio_Branco|Eirunepe|Cuiaba|Campo_Grande|Noronha)$/;
+ const devTz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){return ""}};
+ const isApp=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+ function tzOff(tz,ms){try{const f=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const p={};for(const x of f.formatToParts(new Date(ms)))p[x.type]=x.value;return (Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-Math.floor(ms/1000)*1000)/60000}catch(e){return null}}
+ window.remTz=function(){if(!S.profile)return devTz();const d=devTz();
+  if(isApp()&&d&&S.profile.tz!==d){S.profile.tz=d;setTimeout(()=>{try{commit()}catch(e){}},50)}
+  if(!S.profile.tz){const t=BR.test(d)?d:"America/Sao_Paulo";S.profile.tz=t;setTimeout(()=>{try{commit()}catch(e){}},50)}
+  return S.profile.tz};
+ const _rl=remList;remList=function(){const L=_rl.apply(this,arguments);try{const tz=remTz(),d=devTz();if(!tz||tz===d)return L;
+  return L.map(r=>{if(!r||!r.at)return r;const ms=new Date(r.at).getTime();const od=-new Date(ms).getTimezoneOffset(),op=tzOff(tz,ms);if(op==null)return r;
+   const nm=ms+(od-op)*60000;return Object.assign({},r,{at:new Date(nm).toISOString()})})}catch(e){return L}};
+}
 
 /* início */
 (function boot(){

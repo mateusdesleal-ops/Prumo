@@ -1,5 +1,5 @@
 {
-  "_leia": "Fila dos Reels das Pílulas no Instagram (versão completa, com a cena final). Um por dia, às 12h15, pela tarefa agendada 'Pílulas no Instagram'. postado = data AAAA-MM-DD em que foi publicado (null = ainda na fila).",
+  "_leia": "Fila dos Reels das Pílulas no Instagram (versão completa, com a cena final). Também entram os vídeos da Bíblia (\"serie\":\"biblia\", n = \"bNNN\"). Um por dia, às 12h15, pela tarefa agendada 'Pílulas no Instagram', na ordem da lista. postado = data AAAA-MM-DD em que foi publicado (null = ainda na fila).",
   "fila": [
     {
       "n": 1,
@@ -119,6 +119,31 @@
       "video": "https://prumovidaemordem.com.br/pilulas/ig/015.mp4",
       "thumb_offset": 1500,
       "legenda": "Quando algo dá errado, você pensa \"não sou bom nisso\"? 🌱\nNo livro Mindset, Carol Dweck mostra a diferença entre ver a capacidade como algo fixo ou como algo que cresce. Quem acha que cresce vê o erro como parte do treino.\nDica de hoje: quando pensar \"não consigo\", complete com \"ainda\". Não consigo, ainda.\nMais ideias desse livro no app Prumo, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#mindset #crescimento #autoconhecimento #desenvolvimentopessoal #prumo",
+      "postado": null
+    },
+    {
+      "n": 16,
+      "livro": "O Poder dos Quietos",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/016.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Depois de um dia cheio de gente, você precisa de um tempo quieto para voltar ao normal? Isso tem nome. 🔋\n\nEm O Poder dos Quietos, Susan Cain mostra que introversão não é timidez: é sobre de onde vem a sua energia. Dá para sair do seu jeito pelo que importa, desde que você tenha um canto de recarga depois.\n\nDica: antes de um dia cheio, marque na agenda uma pausa quieta, nem que seja de 15 minutos.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#introversao #autoconhecimento #livros #organizacao #prumo",
+      "postado": null
+    },
+    {
+      "n": "b008",
+      "serie": "biblia",
+      "livro": "A casa sobre a rocha (Mateus 7)",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/b008.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Quando a tempestade chega, o que segura a sua casa? 🪨\n\nNo Evangelho de Mateus, capítulo 7, Jesus conta de dois homens: um construiu sobre a rocha, o outro sobre a areia. Veio a chuva, a correnteza e o vento. A casa da rocha ficou de pé.\n\nPara Jesus, a rocha é ouvir e praticar. Escolha hoje uma palavra dele e transforme numa atitude simples.\n\nMais passagens explicadas no app, na aba Oração › Bíblia em vídeo.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#biblia #fe #palavradedeus #evangelho #prumo",
+      "postado": null
+    },
+    {
+      "n": 17,
+      "livro": "Essencialismo",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/017.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Você diz sim para tudo e depois não sobra tempo para nada? 🎯\n\nEm Essencialismo, Greg McKeown propõe fazer menos, porém melhor. A régua é simples: se não é um sim claro, então é um não.\n\nDica: dê uma nota de 0 a 100 para o convite. Abaixo de 90, recuse com gentileza. Cada não bem dado abre espaço para o que importa.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#essencialismo #produtividade #foco #livros #prumo",
       "postado": null
     }
   ]

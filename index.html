@@ -8135,7 +8135,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.52";
+const PRUMO_V="3.53";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12748,6 +12748,44 @@ try{const q=new URLSearchParams(location.search);if(q.get("go")==="biblia"){hist
  const _rl=remList;remList=function(){const L=_rl.apply(this,arguments);try{const tz=remTz(),d=devTz();if(!tz||tz===d)return L;
   return L.map(r=>{if(!r||!r.at)return r;const ms=new Date(r.at).getTime();const od=-new Date(ms).getTimezoneOffset(),op=tzOff(tz,ms);if(op==null)return r;
    const nm=ms+(od-op)*60000;return Object.assign({},r,{at:new Date(nm).toISOString()})})}catch(e){return L}};
+}
+
+/* 275: cadastro rápido (16/12)
+   Antes: Sobre → nome → check-up → hábito → renda → saúde → estilo → nome do porquinho → oração (9 telas).
+   Agora: só o nome e já entra no app (modo porquinho). O resto o app pede depois, aos poucos, num cartão
+   "Deixe o Prumo com a sua cara" na tela inicial (renda, nome do porquinho, oração), além do cartão do check-up. */
+{
+ const _vo=viewOnboarding;viewOnboarding=function(){
+  if(UI.onb===-1)UI.onb=0;
+  let h=_vo.apply(this,arguments);
+  if(UI.onb===0)h=h.replace(/<div class="steps">[\s\S]*?<\/div>/,"").replace("Criar meu acesso","Começar").replace("Leva menos de um minuto para começar.","É só isso para começar: o resto você ajusta depois, com calma.");
+  return h};
+ const _n=A.onbNext;A.onbNext=function(){
+  if(UI.onb===0){onbSave();if(!ONB.name){toast("Digite seu nome para continuar.");return}
+   ONB.pet=true;ONB.prayer=null;ONB.focus=[];try{trackOnce("cadastro:rapido")}catch(e){}A.onbFinish();return}
+  return _n.apply(this,arguments)};
+ /* cartão na tela inicial: o que ainda falta, um por vez */
+ const faltas=()=>{const p=S.profile||{},f=[];
+  if(!p.income)f.push(["fInc","💰","Quanto você recebe por mês?","Com isso o Prumo sugere quanto gastar e guardar."]);
+  if(p.pet!==false&&!(S.pet&&S.pet.name))f.push(["fPet","🐷","Dê um nome ao seu porquinho","Ele vai te acompanhar todos os dias."]);
+  if(!p.prayer&&!p.prayAsked)f.push(["fPray","🙏","Quer uma aba de oração?","Grátis para sempre. Católica ou evangélica."]);
+  return f};
+ function cartao(){const p=S.profile||{};if(!p.created||p.fillOff||Store.demo)return"";const f=faltas();if(!f.length)return"";const [act,ic,t,sub]=f[0];
+  return `<div class="card stack" id="fillCard" style="gap:10px"><div class="row between"><b>✨ Deixe o Prumo com a sua cara</b><button class="btn ghost sm" data-act="fillOff" aria-label="Fechar">✕</button></div>
+  <button class="row" data-act="${act}" style="gap:12px;text-align:left;background:var(--surface2,transparent);border:0;padding:6px 0;cursor:pointer"><span style="font-size:28px">${ic}</span><span class="grow"><b>${t}</b><br><span class="small muted">${sub}</span></span><span class="muted">›</span></button>
+  <span class="tiny muted">Faltam ${f.length} ${f.length>1?"coisinhas":"coisinha"}. Leva segundos.</span></div>`}
+ const _vh=viewHome;viewHome=function(){const h=_vh.apply(this,arguments);const c=cartao();if(!c)return h;const r=h.replace(/(<div class="card stack" id="prumoCard")/,c+"$1");return r===h?c+h:r};
+ Object.assign(A,{
+  fillOff:()=>{S.profile.fillOff=1;commit()},
+  fInc:()=>openModal("Quanto você recebe por mês?",`<div class="stack"><p class="small muted">Use o valor líquido, que cai na conta. Se varia, use a média dos últimos 3 meses.</p><label class="field"><span>Renda líquida mensal</span><input id="f_inc" inputmode="decimal" placeholder="Ex.: 2.000,00"></label><button class="btn block" data-act="fIncOk">Salvar</button></div>`,()=>{const e=$("#f_inc");if(e)e.focus()}),
+  fIncOk:()=>{const n=parseMoney(v("f_inc"));if(!n){toast("Digite um valor.");return}S.profile.income=n;closeModal();commit();toast("Pronto! Agora o Prumo sugere quanto gastar e guardar.")},
+  fPet:()=>openModal("Nome do porquinho",`<div class="stack"><label class="field"><span>Nome</span><input id="f_pet" maxlength="20" placeholder="Ex.: Toicinho"></label><div class="chips" style="flex-wrap:wrap">${PET_NAMES.map(n=>`<button type="button" class="chip" data-act="fPetPick" data-v="${n}">${n}</button>`).join("")}</div><button class="btn block" data-act="fPetOk">Salvar</button></div>`,()=>{const e=$("#f_pet");if(e)e.focus()}),
+  fPetPick:el=>{const e=$("#f_pet");if(e)e.value=el.dataset.v},
+  fPetOk:()=>{const n=(v("f_pet")||"").trim().slice(0,20);if(!n){toast("Escolha um nome.");return}S.pet.name=n;closeModal();commit();toast(`Oi, ${n}! 🐷`)},
+  fPray:()=>openModal("Aba de oração",`<div class="stack"><p class="small muted">Um checklist diário com orações da sua tradição e a Bíblia em vídeo. Grátis para sempre.</p>${prayerTradPicker(false)}<button class="btn ghost block" data-act="fPrayNo">Agora não</button></div>`),
+  fPrayNo:()=>{S.profile.prayAsked=1;closeModal();commit()}
+ });
+ const _pt=A.prTrad;A.prTrad=function(el){S.profile.prayer=true;S.profile.prayAsked=1;return _pt.apply(this,arguments)};
 }
 
 /* início */

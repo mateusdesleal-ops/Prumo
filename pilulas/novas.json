@@ -629,6 +629,76 @@
      "e": "Tempo sozinho para pensar e praticar ajuda muito no aprendizado e na criação."
     }
    ]
+  },
+  {
+   "id": "focogoleman",
+   "t": "Foco",
+   "a": "Daniel Goleman",
+   "y": 2013,
+   "cat": "foco",
+   "e": "🔦",
+   "c": "#7A3E12",
+   "f": "A atenção funciona como um músculo: dá para treinar. E ter bom foco é saber olhar para dentro, para os outros e para o mundo ao redor.",
+   "s": "Daniel Goleman, o mesmo autor de Inteligência Emocional, reuniu estudos de neurociência e de psicologia para explicar como a atenção funciona e por que ela anda tão disputada. O livro mostra que a capacidade de se concentrar pesa no estudo, no trabalho e nas relações, e que ela pode ser fortalecida com prática simples, como qualquer outra habilidade.",
+   "l": [
+    {
+     "t": "A atenção é um músculo",
+     "x": "Para o autor, a atenção não é um dom que alguns têm e outros não. Ela se comporta como um músculo: enfraquece quando vive pulando de uma coisa para outra e fica mais forte quando é exercitada. Cada vez que você percebe que se distraiu e volta para o que estava fazendo, está fazendo uma repetição desse treino."
+    },
+    {
+     "t": "Duas forças disputam a sua mente",
+     "x": "O livro descreve duas forças na atenção. Uma é automática e rápida: reage a barulhos, notificações e emoções sem pedir licença. A outra é escolhida e mais lenta: é a que decide onde você quer ficar. Grande parte da distração vem da primeira puxando o tempo todo. Conhecer essa disputa ajuda a montar um ambiente que dê vantagem à segunda."
+    },
+    {
+     "t": "Foco para dentro",
+     "x": "O primeiro tipo de foco é olhar para si: perceber o que está sentindo, o que está pensando e o que realmente quer. Goleman liga isso ao autocontrole, que é a capacidade de adiar um impulso por algo que vale mais depois. Quem nota o impulso chegando tem mais chance de escolher em vez de só reagir."
+    },
+    {
+     "t": "Foco nos outros",
+     "x": "O segundo tipo é prestar atenção nas pessoas. O autor fala de três jeitos de fazer isso: entender o que o outro pensa, sentir o que o outro sente e se importar de verdade em ajudar. Conversas com o celular na mão roubam justamente essa atenção, e o outro percebe. Estar presente é uma forma de cuidado."
+    },
+    {
+     "t": "Foco no mundo e a mente que vagueia",
+     "x": "O terceiro tipo é enxergar o quadro maior: como as coisas se ligam e o que suas escolhas causam lá na frente. O livro também lembra que deixar a mente vagar tem valor, pois ajuda a ter ideias. O problema é quando ela vagueia na hora errada. O ideal é alternar: momentos de concentração total e momentos de descanso para a mente passear."
+    }
+   ],
+   "ap": {
+    "d": "Na Agenda, reserve hoje um bloco curto de foco, de 25 minutos, com o celular longe. Quando perceber que se distraiu, só volte para a tarefa: isso é o treino.",
+    "go": "agenda",
+    "b": "Abrir Agenda"
+   },
+   "q": [
+    {
+     "p": "Para o livro, o que acontece quando você percebe que se distraiu e volta para a tarefa?",
+     "o": [
+      "Você está treinando a atenção, como um exercício",
+      "Você falhou e precisa recomeçar o dia",
+      "Nada, a atenção não muda com prática"
+     ],
+     "c": 0,
+     "e": "Cada volta é uma repetição: é assim que a atenção fica mais forte."
+    },
+    {
+     "p": "Quais são os três tipos de foco que o livro apresenta?",
+     "o": [
+      "Para dentro, nos outros e no mundo",
+      "Manhã, tarde e noite",
+      "Trabalho, estudo e lazer"
+     ],
+     "c": 0,
+     "e": "Olhar para si, para as pessoas e para o quadro maior."
+    },
+    {
+     "p": "O que o livro diz sobre deixar a mente vagar?",
+     "o": [
+      "Tem valor para ter ideias, mas na hora certa",
+      "É sempre perda de tempo",
+      "Deve ser feito durante tarefas difíceis"
+     ],
+     "c": 0,
+     "e": "O ideal é alternar concentração total com momentos de descanso para a mente."
+    }
+   ]
   }
  ]
 }

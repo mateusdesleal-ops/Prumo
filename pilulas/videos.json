@@ -203,6 +203,30 @@
    "poster": "https://prumovidaemordem.com.br/pilulas/v/017.jpg",
    "dur": 37,
    "em": "2026-12-16"
+  },
+  {
+   "n": 18,
+   "livro": "focogoleman",
+   "lt": "Foco",
+   "la": "Daniel Goleman",
+   "c": "#7A3E12",
+   "t": "Você senta para estudar e, cinco minutos depois, já está no celular?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/018.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/018.jpg",
+   "dur": 40,
+   "em": "2026-12-17"
+  },
+  {
+   "n": 19,
+   "livro": "pairico",
+   "lt": "Pai Rico, Pai Pobre",
+   "la": "Robert Kiyosaki",
+   "c": "#7A4FD0",
+   "t": "Aquela compra que parecia investimento te dá lucro ou só boleto?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/019.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/019.jpg",
+   "dur": 40,
+   "em": "2026-12-17"
   }
  ]
 }

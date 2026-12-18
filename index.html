@@ -8138,7 +8138,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.62";
+const PRUMO_V="3.63";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13049,7 +13049,8 @@ document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="parMes"&&e
   sininho:()=>`<path d="M-46 -6 Q0 12 46 -6 L46 2 Q0 20 -46 2 Z" fill="#D63B3B"/><path d="M-46 -2 Q0 16 46 -2" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4" fill="none" opacity=".6"/><path d="M-10 26 Q-10 10 0 10 Q10 10 10 26 Z" fill="#F2C230" stroke="#C99A12" stroke-width="2"/><rect x="-11" y="24" width="22" height="4" rx="2" fill="#E0AE1E"/><circle cx="0" cy="30" r="3" fill="#8A6A10"/><circle cx="-4" cy="16" r="2" fill="#fff" opacity=".6"/>`,
   camera:()=>`<path d="M-40 -6 Q-10 8 10 12 M40 -6 Q34 4 30 12" stroke="#2B1E24" stroke-width="3.5" fill="none"/><g transform="translate(20 24) rotate(-6)"><rect x="-20" y="-12" width="40" height="26" rx="5" fill="#3A3A44"/><rect x="-12" y="-17" width="12" height="6" rx="2" fill="#3A3A44"/><circle cx="2" cy="1" r="10" fill="#22222A" stroke="#9A9AA8" stroke-width="2.5"/><circle cx="2" cy="1" r="5" fill="#4C6A8A"/><circle cx="0" cy="-1" r="1.8" fill="#fff" opacity=".8"/><circle cx="14" cy="-6" r="2.5" fill="#E23D6D"/></g>`,
  };
- {const _a=accSVG;accSVG=function(id,x,y,s){const f=ART[id];if(!f)return _a.apply(this,arguments);return `<g transform="translate(${x} ${y}) scale(${s})">${f()}</g>`}}
+ {const _a=accSVG;const MED=new Set(["faixa","medalha","medalha100"]);accSVG=function(id,x,y,s){if(MED.has(id)&&y>0)return _a(id,x,y-9*s,s); // medalhas no peito, não abaixo do corpo
+  const f=ART[id];if(!f)return _a.apply(this,arguments);return `<g transform="translate(${x} ${y}) scale(${s})">${f()}</g>`}}
 
  {const _b=bodySVG;bodySVG=function(id,cx,cy,rx,ry){if(id==="camiseta_verde"){const f="hr_cv"+Math.random().toString(36).slice(2,6);return `<filter id="${f}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="240"/></filter><g filter="url(#${f})">${_b("camiseta",cx,cy,rx,ry)}</g>`}
   if(!["sueter","macacao","havaiana","uniforme"].includes(id))return _b.apply(this,arguments);

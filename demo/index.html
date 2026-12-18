@@ -8139,7 +8139,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.59";
+const PRUMO_V="3.60";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12891,6 +12891,121 @@ try{const q=new URLSearchParams(location.search);if(q.get("go")==="biblia"){hist
   h=h.replace(/<p class="small muted">Ganhe pontos estudando:[^<]*<\/p>/,como);
   const i=h.indexOf('<div class="section"><div class="row between"><div class="label">Guarda-roupa');if(i>=0)h=h.slice(0,i)+card+h.slice(i)}catch(e){}return h};
 }
+
+/* ---------- Código de indicação de parceiros (18/12) ----------
+   Não é cupom: o preço não muda. O código só registra de quem veio a 1ª assinatura (comissão do parceiro).
+   Banco: partners, partner_links, partner_commissions (funções partner_*). Campo no Plus e no Perfil; aba "Parceiros" no painel. */
+const PREF={my:null,loading:false,open:false};
+const PREF_MSG={nao_existe:"Não encontramos esse código. Confira as letras; você pode assinar normalmente mesmo assim.",
+ inativo:"Esse código não está mais ativo. Você pode assinar normalmente.",
+ proprio:"Esse código é seu, então ele não vale na sua própria assinatura.",
+ travado:"Sua assinatura já está ligada a um código e ele não pode mais ser trocado.",
+ espera:"Muitas tentativas seguidas. Espere alguns minutos para tentar de novo; a assinatura continua liberada.",
+ login:"Entre na sua conta para usar um código de indicação.",
+ erro:"Não consegui conferir agora. Tente de novo em instantes; a assinatura continua liberada."};
+const prefSb=()=>window.__prefSb||sb; // __prefSb: só nos testes
+const prefCloud=()=>!!(window.__prefSb||typeof sb!=="undefined"&&sb&&Store.cloud&&!Store.demo);
+async function prefLoad(force){if(!prefCloud()||PREF.loading||(PREF.my&&!force))return;PREF.loading=true;
+ try{const {data,error}=await prefSb().rpc("partner_my");if(!error)PREF.my=data||{}}catch(e){}PREF.loading=false;prefPaint()}
+function prefPaint(){document.querySelectorAll("[data-prefbox]").forEach(b=>{b.outerHTML=prefBox(b.dataset.prefbox)})}
+// quem já assinou antes (App Store, Google Play ou Mercado Pago) não usa código
+const prefSubscribed=()=>{const p=(typeof PLUS!=="undefined"&&PLUS.plan)||{};return ["apple","google","mp"].includes(p.source)};
+function prefBox(where){if(!PREF.my&&prefCloud())setTimeout(()=>prefLoad(),0);const my=PREF.my||{};
+ const wrap=inner=>`<div data-prefbox="${where}" class="stack-s" style="gap:8px">${inner}</div>`;
+ if(my.code)return wrap(`<div class="row between small" style="gap:8px"><span>Código de indicação: <b>${esc(my.code)}</b></span>${my.locked||prefSubscribed()?`<span class="tiny muted">ligado à sua assinatura</span>`:`<button type="button" class="btn ghost sm" data-act="prefOpen">Trocar</button>`}</div>${PREF.open&&!my.locked?prefForm(where):""}`);
+ if(prefSubscribed())return where==="perfil"?wrap(`<span class="tiny muted">Códigos de indicação valem só para a primeira assinatura.</span>`):`<div data-prefbox="${where}"></div>`;
+ if(!PREF.open)return wrap(`<button type="button" class="linkbtn small" data-act="prefOpen" style="text-align:left;padding:0;background:none;border:0;color:var(--pig-deep);font-weight:600;cursor:pointer">Tem um código de indicação?</button>`);
+ return wrap(prefForm(where))}
+function prefForm(where){return `<div class="row" style="gap:8px;align-items:stretch"><input id="prefCode_${where}" class="input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="Ex.: ALYNE" style="flex:1;text-transform:uppercase" aria-label="Código de indicação"><button type="button" class="btn sm" data-act="prefApply" data-v="${where}">Aplicar</button></div>
+ <p class="tiny muted" style="margin:0">O preço continua o mesmo. O código só mostra quem indicou o Prumo para você.</p><div id="prefMsg_${where}" class="small" role="status" aria-live="polite"></div>`}
+function prefSay(where,txt,ok){const m=$("#prefMsg_"+where);if(m)m.innerHTML=`<div class="banner ${ok?"good":"info"}" style="margin:0"><span>${esc(txt)}</span></div>`}
+A.prefOpen=()=>{PREF.open=true;prefPaint();setTimeout(()=>{const i=document.querySelector('[id^="prefCode_"]');if(i)i.focus()},30)};
+A.prefApply=async el=>{const where=el.dataset.v;const inp=$("#prefCode_"+where);const code=String(inp&&inp.value||"").toUpperCase().replace(/[^A-Z0-9_]/g,"");
+ if(code.length<3){prefSay(where,"Digite o código como o parceiro passou (ex.: ALYNE).");return}
+ if(!prefCloud()){prefSay(where,Store.demo?"Na demonstração o código não é salvo.":PREF_MSG.login);return}
+ el.disabled=true;el.textContent="Conferindo…";let r=null;
+ try{const {data,error}=await prefSb().rpc("partner_link",{p_code:code});if(error)throw error;r=data}catch(e){r={ok:false,reason:"erro"}}
+ el.disabled=false;el.textContent="Aplicar";
+ if(r&&r.ok){PREF.my={code:r.code,locked:false};PREF.open=false;prefPaint();toast(`Código ${r.code} aplicado. Obrigado! 🐷`,3500);return}
+ if(r&&r.reason==="travado"&&r.code){PREF.my={code:r.code,locked:true}}
+ prefSay(where,PREF_MSG[r&&r.reason]||PREF_MSG.erro)};
+document.addEventListener("keydown",ev=>{const t=ev.target;if(ev.key==="Enter"&&t&&t.id&&t.id.startsWith("prefCode_")){ev.preventDefault();const b=document.querySelector(`[data-act="prefApply"][data-v="${t.id.slice(9)}"]`);if(b)b.click()}});
+
+// No Plus: logo depois dos planos, antes do botão de assinar
+{const _pb=paywallBody;paywallBody=function(){const h=_pb.apply(this,arguments);if(typeof plusTier==="function"&&["free_forever","founder"].includes(plusTier()))return h;
+ const box=`<div style="border-top:1px solid var(--line);padding-top:10px">${prefBox("plus")}</div>`;
+ const marks=['<button class="btn block" data-act="plusBuy"','<div class="grid2" style="gap:10px"><button class="btn" data-act="plusMp"','<div class="banner info"><span>A assinatura pelo Google','<div class="banner info"><span>Para assinar pelo iPhone'];
+ for(const m of marks){const i=h.indexOf(m);if(i>=0)return h.slice(0,i)+box+"\n "+h.slice(i)}
+ const j=h.lastIndexOf("</div>");return j>=0?h.slice(0,j)+box+h.slice(j):h+box}}
+
+// No Perfil: um cartão pequeno no fim
+{const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);if(Store.demo&&!window.__testRef)return h;
+ const card=`<div class="card stack-s" style="gap:8px"><div class="label">Indicação</div>${prefBox("perfil")}</div>`;
+ const j=h.lastIndexOf("</div>");return j>=0?h.slice(0,j)+card+h.slice(j):h+card}}
+
+/* ---------- Painel: Parceiros ---------- */
+const PAR={data:null,err:null,loading:false,month:null,rows:{},edit:null};
+const parMonth=()=>PAR.month||(PAR.month=new Date(Date.now()-3*3600e3).toISOString().slice(0,7));
+const parMesNome=m=>{const [y,mm]=m.split("-");return new Date(+y,+mm-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})};
+async function parLoad(){PAR.loading=true;PAR.err=null;render();try{const {data,error}=await prefSb().rpc("partner_admin_list",{p_month:parMonth()});if(error)throw error;PAR.data=data;PAR.rows={}}catch(e){PAR.err=(e&&e.message)||"erro"}PAR.loading=false;render()}
+async function parRows(code){try{const {data,error}=await prefSb().rpc("partner_admin_rows",{p_code:code,p_month:parMonth()});if(error)throw error;PAR.rows[code]=data||[]}catch(e){toast("Não consegui carregar o relatório.")}render()}
+function viewParceiros(){if(!PAR.data&&!PAR.loading&&!PAR.err)setTimeout(parLoad,0);const d=PAR.data||{};const ps=d.partners||[];const e=PAR.edit;
+ const st={pendente:["Pendente","warn"],pago:["Pago","good"],anulado:["Anulado","bad"],anulado_pago:["Anulado (já pago: descontar)","bad"],teste:["Teste","info"]};
+ const form=`<div class="card stack" style="gap:10px"><div class="label">${e&&e.code?"Editar parceiro "+esc(e.code):"Novo parceiro"}</div>
+  <div class="grid2" style="gap:8px"><label class="stack-s small">Código<input id="parCode" class="input" maxlength="20" value="${esc(e&&e.code||"")}" ${e&&e.code?"readonly":""} placeholder="ALYNE" style="text-transform:uppercase"></label>
+  <label class="stack-s small">Nome<input id="parName" class="input" maxlength="80" value="${esc(e&&e.name||"")}"></label>
+  <label class="stack-s small">Instagram<input id="parIg" class="input" maxlength="60" value="${esc(e&&e.instagram||"")}" placeholder="@perfil"></label>
+  <label class="stack-s small">Chave Pix<input id="parPix" class="input" maxlength="120" value="${esc(e&&e.pix||"")}"></label></div>
+  <label class="stack-s small">E-mail do parceiro no Prumo (opcional: impede que ele use o próprio código)<input id="parMail" class="input" type="email" maxlength="120" value="${esc(e&&e.owner_email||"")}"></label>
+  <label class="row small" style="gap:8px;align-items:center;justify-content:flex-start"><input type="checkbox" id="parAtivo" style="width:18px;height:18px;flex:none;margin:0" ${!e||e.active!==false?"checked":""}> Ativo</label>
+  <div class="row" style="gap:8px"><button class="btn" data-act="parSave">Salvar</button>${e?`<button class="btn ghost" data-act="parNovo">Cancelar</button>`:""}</div></div>`;
+ const fee=`<div class="card stack-s" style="gap:8px"><div class="label">Taxa da loja descontada</div>
+  <div class="row" style="gap:8px;align-items:center"><input id="parFee" class="input" type="number" min="0" max="50" step="1" value="${esc(String(d.fee_pct??30))}" style="width:90px"><span class="small">% (App Store e Google Play)</span><button class="btn ghost sm" data-act="parFee">Salvar taxa</button></div>
+  <p class="tiny muted" style="margin:0">Use 15% quando a Apple e o Google aprovarem o programa de pequenas empresas. Vale para as próximas assinaturas; as já registradas ficam como estão. Mercado Pago: ${esc(String(d.fee_mp_pct??5))}%.</p></div>`;
+ const card=p=>{const rows=PAR.rows[p.code];return `<div class="card stack" style="gap:10px">
+  <div class="row between" style="gap:8px;align-items:flex-start"><div class="stack-s" style="gap:2px"><b style="font-size:18px">${esc(p.code)}</b><span class="small">${esc(p.name||"")}${p.instagram?` · ${esc(p.instagram)}`:""}</span><span class="tiny muted">Criado em ${admDate(p.created_at)} · ${p.links} ${p.links==1?"pessoa usou":"pessoas usaram"} o código</span></div>
+   <span class="pill ${p.active?"good":"bad"}" style="font-size:12px">${p.active?"Ativo":"Inativo"}</span></div>
+  <div class="grid2" style="gap:8px"><div class="stack-s"><span class="tiny muted">Assinaturas no mês</span><b class="num" style="font-size:20px">${p.mes_qtd}</b></div><div class="stack-s"><span class="tiny muted">Comissão no mês</span><b class="num" style="font-size:20px">${brl(p.mes_comissao)}</b><span class="tiny muted">${+p.mes_pendente>0?"a pagar: "+brl(p.mes_pendente):(+p.mes_comissao>0?"tudo pago":"")}</span></div></div>
+  ${+p.descontar>0?`<div class="banner bad"><span class="small">Reembolso de assinatura já paga: descontar ${brl(p.descontar)} no próximo Pix.</span></div>`:""}
+  ${p.pix?`<span class="tiny muted">Pix: ${esc(p.pix)}</span>`:""}
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-act="parVer" data-v="${esc(p.code)}">${rows?"Atualizar relatório":"Ver relatório"}</button><button class="btn ghost sm" data-act="parExp" data-v="${esc(p.code)}">Exportar</button><button class="btn ghost sm" data-act="parTxt" data-v="${esc(p.code)}">Copiar resumo</button>${+p.mes_pendente>0?`<button class="btn sm${PAR.payArm===p.code?" danger":""}" data-act="parPago" data-v="${esc(p.code)}">${PAR.payArm===p.code?`Confirmar: pagar ${brl(p.mes_pendente)}`:"Marcar como pago"}</button>`:""}<button class="btn ghost sm" data-act="parEdit" data-v="${esc(p.code)}">Editar</button><button class="btn ghost sm" data-act="parAtivar" data-v="${esc(p.code)}">${p.active?"Desativar":"Ativar"}</button></div>
+  ${rows?(rows.length?`<div class="stack-s" style="gap:0">${rows.map(r=>`<div class="stack-s" style="gap:3px;border-top:1px solid var(--line);padding:8px 0"><div class="row between small" style="gap:8px"><span><b>#${r.n}</b> · ${r.data} · ${r.plano} · ${r.loja==="apple"?"App Store":r.loja==="google"?"Google Play":"Mercado Pago"}</span><span class="pill ${(st[r.status]||["",""])[1]}" style="font-size:11px;flex:none">${(st[r.status]||[r.status])[0]}</span></div><span class="tiny muted">${brl(r.bruto)} − taxa ${r.taxa_pct}% = líquido ${brl(r.liquido)} · comissão <b style="color:var(--ink)">${brl(r.comissao)}</b></span></div>`).join("")}</div>`:`<p class="tiny muted" style="margin:0">Nenhuma assinatura com este código em ${parMesNome(parMonth())}.</p>`):""}
+ </div>`};
+ return `<div class="stack">
+  <div class="row between" style="gap:8px;flex-wrap:wrap"><p class="small muted" style="margin:0">Comissão de 50% do valor líquido da <b>primeira</b> assinatura de quem usou o código. Renovações não contam. A lista não mostra quem assinou.</p>
+  <label class="row small" style="gap:6px;align-items:center">Mês <input id="parMes" class="input" type="month" value="${parMonth()}" style="width:auto"></label></div>
+  ${PAR.err?`<div class="banner bad"><span class="small">Não consegui carregar: ${esc(PAR.err)}</span></div>`:""}
+  ${PAR.loading&&!PAR.data?`<div class="card empty">Carregando…</div>`:""}
+  ${ps.length?ps.map(card).join(""):(PAR.data?`<div class="card empty">Nenhum parceiro ainda. Crie o primeiro abaixo.</div>`:"")}
+  ${form}${fee}</div>`}
+const parFind=c=>((PAR.data||{}).partners||[]).find(p=>p.code===c);
+async function parSaveRow(p){const {data,error}=await prefSb().rpc("partner_admin_save",{p_code:p.code,p_name:p.name||"",p_instagram:p.instagram||"",p_pix:p.pix||"",p_owner_email:p.owner_email||"",p_active:p.active!==false});if(error||!(data&&data.ok))throw new Error(error?error.message:"Código inválido (use de 3 a 20 letras ou números).");return data}
+function parDownload(name,text,type){const blob=new Blob([text],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1000)}
+function parResumo(p,rows){const val=rows.filter(r=>r.status==="pendente"||r.status==="pago");const tot=val.reduce((s,r)=>s+ +r.comissao,0);const pend=rows.filter(r=>r.status==="pendente").reduce((s,r)=>s+ +r.comissao,0);
+ return `Prumo · Relatório de indicações\nCódigo: ${p.code}${p.name?" ("+p.name+")":""}\nMês: ${parMesNome(parMonth())}\n\nAssinaturas novas com o seu código: ${val.length}\n`+val.map(r=>`• ${r.data} · plano ${r.plano} · comissão ${brl(r.comissao)}`).join("\n")+`\n\nTotal de comissão: ${brl(tot)}\nSituação: ${pend>0?"pendente ("+brl(pend)+" a pagar)":(tot>0?"pago":"sem valores")}${+p.descontar>0?`\nDesconto por reembolso: ${brl(p.descontar)}`:""}`}
+Object.assign(A,{
+ parTab:el=>{UI.admPar=el.dataset.v==="1";render()},
+ parNovo:()=>{PAR.edit=null;render()},
+ parEdit:el=>{PAR.edit={...parFind(el.dataset.v)};render();setTimeout(()=>{const f=$("#parName");if(f){f.scrollIntoView({block:"center"});f.focus()}},50)},
+ parSave:async()=>{const p={code:v("parCode").toUpperCase(),name:v("parName"),instagram:v("parIg"),pix:v("parPix"),owner_email:v("parMail"),active:$("#parAtivo").checked};
+  try{const r=await parSaveRow(p);toast(`Parceiro ${r.code} salvo.`);PAR.edit=null;parLoad()}catch(e){toast(e.message,4500)}},
+ parAtivar:async el=>{const p=parFind(el.dataset.v);if(!p)return;try{await parSaveRow({...p,active:!p.active});toast(p.active?`${p.code} desativado.`:`${p.code} ativado.`);parLoad()}catch(e){toast(e.message,4500)}},
+ parFee:async()=>{const n=+v("parFee");if(!(n>=0&&n<=50)){toast("Use uma taxa entre 0 e 50%.");return}try{const {error}=await prefSb().rpc("partner_admin_fee",{p_pct:n});if(error)throw error;toast(`Taxa de ${n}% salva para as próximas assinaturas.`);parLoad()}catch(e){toast("Não consegui salvar a taxa.")}},
+ parVer:el=>parRows(el.dataset.v),
+ parExp:async el=>{const c=el.dataset.v;if(!PAR.rows[c])await parRows(c);const rows=PAR.rows[c]||[];const p=parFind(c)||{code:c};
+  const head=["n","data","plano","loja","bruto","taxa_%","liquido","comissao","status"];
+  const lines=[head,...rows.map(r=>[r.n,r.data,r.plano,r.loja,String(r.bruto).replace(".",","),r.taxa_pct,String(r.liquido).replace(".",","),String(r.comissao).replace(".",","),r.status])];
+  const tot=rows.filter(r=>r.status==="pendente"||r.status==="pago").reduce((s,r)=>s+ +r.comissao,0);lines.push([],["total","","","","","","",String(tot.toFixed(2)).replace(".",","),""],["pix",p.pix||""]);
+  parDownload(`prumo-indicacoes-${c}-${parMonth()}.csv`,"\uFEFF"+lines.map(r=>r.map(x=>`"${String(x??"").replace(/"/g,'""')}"`).join(";")).join("\n"),"text/csv")},
+ parTxt:async el=>{const c=el.dataset.v;if(!PAR.rows[c])await parRows(c);const t=parResumo(parFind(c)||{code:c},PAR.rows[c]||[]);
+  try{await navigator.clipboard.writeText(t);toast("Resumo copiado. Cole no WhatsApp do parceiro.",3500)}catch(e){openModal("Resumo para o parceiro",`<textarea rows="12" readonly style="width:100%">${esc(t)}</textarea>`)}},
+ parPago:async el=>{const c=el.dataset.v;const p=parFind(c);if(!p)return;if(PAR.payArm!==c){PAR.payArm=c;render();return}PAR.payArm=null;
+  try{const {data,error}=await prefSb().rpc("partner_admin_pay",{p_code:c,p_month:parMonth()});if(error)throw error;toast(`${data} comissão(ões) marcada(s) como paga(s).`);parLoad();if(PAR.rows[c])parRows(c)}catch(e){toast("Não consegui marcar como pago.")}}
+});
+document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="parMes"&&ev.target.value){PAR.month=ev.target.value;parLoad()}});
+{const _va=viewAdmin;viewAdmin=function(){if(!UI.isAdmin||ADM.sel)return _va.apply(this,arguments);
+ const tabs=`<div class="chips" style="margin-bottom:10px"><button type="button" class="chip ${UI.admPar?"":"on"}" data-act="parTab" data-v="0">Painel</button><button type="button" class="chip ${UI.admPar?"on":""}" data-act="parTab" data-v="1">Parceiros</button></div>`;
+ return tabs+(UI.admPar?viewParceiros():_va.apply(this,arguments))}}
 
 /* início */
 (function boot(){

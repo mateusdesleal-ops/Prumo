@@ -1219,9 +1219,9 @@ function pigSVG(o){
   return `<g class="wx-umb"><path d="M${x1} ${y1} A${R1} ${R2} 0 0 1 ${x2} ${y1}" fill="none" stroke="#B23A62" stroke-width="7" stroke-linecap="round"/><path d="M${x1} ${y1} A${R1} ${R2} 0 0 1 ${x2} ${y1}" fill="none" stroke="#D9547F" stroke-width="3.5" stroke-linecap="round"/><rect x="${cx-5}" y="${top-6}" width="10" height="7" rx="2" fill="#B23A62"/><line x1="${cx}" y1="${top-4}" x2="${cx}" y2="${st}" stroke="#5a3b2e" stroke-width="4" stroke-linecap="round"/><path d="M${cx-r} ${st+6} Q${cx-r} ${st-r*.62} ${cx} ${st-r*.62} Q${cx+r} ${st-r*.62} ${cx+r} ${st+6} q-${r/4} -12 -${r/2} 0 q-${r/4} -12 -${r/2} 0 q-${r/4} -12 -${r/2} 0 q-${r/4} -12 -${r/2} 0 Z" fill="#D9547F" stroke="#B23A62" stroke-width="3"/><path d="M${cx} ${st-r*.62} Q${cx-r*.25} ${st-r*.28} ${cx-r*.5} ${st+4} M${cx} ${st-r*.62} Q${cx+r*.25} ${st-r*.28} ${cx+r*.5} ${st+4}" fill="none" stroke="#B23A62" stroke-width="2.5"/><circle cx="${cx}" cy="${st-r*.62-5}" r="5" fill="#B23A62"/></g>`})();
  return `<svg viewBox="${vb}" role="img" aria-label="Porquinho ${mood}" class="m-${mood} ${walk?"walking":""}" style="${dvDelay()}">${mini?"":envSVG(env,dry,pz,wet)}${wxSky}<g class="pig-walk">${coins}${pz>=7&&!mini?`<ellipse class="glow" cx="${cx}" cy="${cy+6}" rx="${rx+34}" ry="${ry+30}" fill="#FFF3B0"/>`:""}<g class="pig-bob"><g class="pig-breathe">${p}</g>${umb}${dv&&wx!=="rain"?dovePerch(hy):""}</g>${heart}</g>${dv?(wx==="rain"&&!mini?doveRain():doveGround()+doveFly(hy,walk)):""}${wxDrops}</svg>`}
 function bodySVG(id,cx,cy,rx,ry){const cid="cl"+Math.random().toString(36).slice(2,7);const top=cy+ry*.5,nb=cy+48;const L=cx-rx-4,W=rx*2+8,B=cy+ry+4,H=B-top;
- const neck=`M${L} ${top} L${cx-26} ${top} Q${cx} ${nb+6} ${cx+26} ${top} L${L+W} ${top} L${L+W} ${B} L${L} ${B} Z`;
+ const neck=`M${L} ${top} L${cx-26} ${top} Q${cx} ${cy+78} ${cx+26} ${top} L${L+W} ${top} L${L+W} ${B} L${L} ${B} Z`;
  const clip=`<clipPath id="${cid}a"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath><clipPath id="${cid}b"><path d="${neck}"/></clipPath>`;
- const rim=(c,w=4)=>`<path d="M${cx-26} ${top} Q${cx} ${nb+6} ${cx+26} ${top}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+ const rim=(c,w=4)=>`<path d="M${cx-26} ${top} Q${cx} ${cy+78} ${cx+26} ${top}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
  const full=f=>`<rect x="${L}" y="${top-2}" width="${W}" height="${H+2}" fill="${f}"/>`;
  const lx=cx+rx*.52,ly=cy+ry*.72;let c="";
  switch(id){
@@ -8139,7 +8139,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.61";
+const PRUMO_V="3.62";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13008,7 +13008,7 @@ document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="parMes"&&e
  return tabs+(UI.admPar?viewParceiros():_va.apply(this,arguments))}}
 
 /* 280: acessórios novos de verdade (18/12) — formas próprias, não só cor trocada.
-   13 peças: 5 de cabeça, 2 de rosto, 3 de pescoço, 3 roupinhas. Aparecem primeiro na sua seção, com a etiqueta "Novo" até ACC_NOVO_ATE. */
+   14 peças: 5 de cabeça, 2 de rosto, 3 de pescoço, 4 roupinhas (inclui o Uniforme do Prumo). Aparecem primeiro na sua seção, com a etiqueta "Novo" até ACC_NOVO_ATE. */
 {
  const ACC_NOVO_ATE="2027-01-10";
  const NOVOS=[
@@ -13022,13 +13022,14 @@ document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="parMes"&&e
   {id:"havaiano",n:"Colar havaiano",slot:"neck",cost:70},
   {id:"sininho",n:"Colar com sininho",slot:"neck",cost:50},
   {id:"camera",n:"Câmera fotográfica",slot:"neck",cost:100},
+  {id:"uniforme",n:"Uniforme do Prumo",slot:"body",cost:80},
   {id:"sueter",n:"Suéter de Natal",slot:"body",cost:90},
   {id:"macacao",n:"Macacão jeans",slot:"body",cost:80},
   {id:"havaiana",n:"Camisa havaiana",slot:"body",cost:90},
  ];
  window.ACC_NOVOS=NOVOS.map(a=>a.id);
  try{const ids=new Set(ACCESSORIES.map(a=>a.id));NOVOS.slice().reverse().forEach(a=>{if(!ids.has(a.id))ACCESSORIES.unshift(a)})}catch(e){}
- try{Object.assign(PIG_HAT_TOP,{rena:50,boina:36,viseira:30,estrelas:54,louros:26})}catch(e){}
+ try{Object.assign(PIG_HAT_TOP,{rena:50,boina:36,viseira:30,estrelas:42,louros:26})}catch(e){}
 
  const star=(x,y,r,f,st)=>{let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;d+=(i?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+" "+(y+Math.sin(a)*rr).toFixed(1)}return `<path d="${d}Z" fill="${f}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>`};
  const flor=(x,y,r,c)=>[0,72,144,216,288].map(a=>`<circle cx="${(x+Math.cos(a*Math.PI/180)*r*.62).toFixed(1)}" cy="${(y+Math.sin(a*Math.PI/180)*r*.62).toFixed(1)}" r="${(r*.55).toFixed(1)}" fill="${c}"/>`).join("")+`<circle cx="${x}" cy="${y}" r="${(r*.35).toFixed(1)}" fill="#F7D046"/>`;
@@ -13051,11 +13052,12 @@ document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="parMes"&&e
  };
  {const _a=accSVG;accSVG=function(id,x,y,s){const f=ART[id];if(!f)return _a.apply(this,arguments);return `<g transform="translate(${x} ${y}) scale(${s})">${f()}</g>`}}
 
- {const _b=bodySVG;bodySVG=function(id,cx,cy,rx,ry){if(!["sueter","macacao","havaiana"].includes(id))return _b.apply(this,arguments);
+ {const _b=bodySVG;bodySVG=function(id,cx,cy,rx,ry){if(id==="camiseta_verde"){const f="hr_cv"+Math.random().toString(36).slice(2,6);return `<filter id="${f}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="240"/></filter><g filter="url(#${f})">${_b("camiseta",cx,cy,rx,ry)}</g>`}
+  if(!["sueter","macacao","havaiana","uniforme"].includes(id))return _b.apply(this,arguments);
   const cid="cn"+Math.random().toString(36).slice(2,7);const top=cy+ry*.5,nb=cy+48;const L=cx-rx-4,W=rx*2+8,B=cy+ry+4,H=B-top;
-  const neck=`M${L} ${top} L${cx-26} ${top} Q${cx} ${nb+6} ${cx+26} ${top} L${L+W} ${top} L${L+W} ${B} L${L} ${B} Z`;
+  const neck=`M${L} ${top} L${cx-26} ${top} Q${cx} ${cy+78} ${cx+26} ${top} L${L+W} ${top} L${L+W} ${B} L${L} ${B} Z`;
   const clip=`<clipPath id="${cid}a"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath><clipPath id="${cid}b"><path d="${neck}"/></clipPath>`;
-  const rim=(c,w=4)=>`<path d="M${cx-26} ${top} Q${cx} ${nb+6} ${cx+26} ${top}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+  const rim=(c,w=4)=>`<path d="M${cx-26} ${top} Q${cx} ${cy+78} ${cx+26} ${top}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
   const full=f=>`<rect x="${L}" y="${top-2}" width="${W}" height="${H+2}" fill="${f}"/>`;let c="";
   if(id==="sueter"){const yb=cy+ry*.7;let zz=`M${L} ${yb}`;for(let i=0;i<=24;i++)zz+=` L${(L+i*W/24).toFixed(1)} ${yb+(i%2?7:-1)}`;
    c=full("#C8433B")+`<rect x="${L}" y="${yb-6}" width="${W}" height="18" fill="#F5F0E8"/><path d="${zz}" stroke="#2F8F4C" stroke-width="3" fill="none"/>`
@@ -13065,6 +13067,7 @@ document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="parMes"&&e
    c=`<rect x="${L}" y="${cy+ry*.72}" width="${W}" height="${B-(cy+ry*.72)}" fill="#3D6FA8"/><rect x="${bx}" y="${by}" width="${bw}" height="${B-by}" rx="6" fill="#4A7DB8"/><rect x="${cx-12}" y="${by+8}" width="24" height="14" rx="3" fill="none" stroke="#F2C230" stroke-width="2" stroke-dasharray="3 2"/>`
     +`<path d="M${bx+6} ${by+2} L${cx-rx*.62} ${top-4} M${bx+bw-6} ${by+2} L${cx+rx*.62} ${top-4}" stroke="#4A7DB8" stroke-width="9" stroke-linecap="round"/><circle cx="${bx+7}" cy="${by+5}" r="3.2" fill="#F2C230"/><circle cx="${bx+bw-7}" cy="${by+5}" r="3.2" fill="#F2C230"/>`
     +`<path d="M${L} ${cy+ry*.72} H${L+W}" stroke="#2E5A8C" stroke-width="2"/>`}
+  else if(id==="uniforme"){c=full("#2B1E24")+rim("#E2577F",6)+`<text x="${cx-rx*.48}" y="${cy+ry*.75}" text-anchor="middle" font-size="11" font-weight="800" font-family="Inter,Arial,sans-serif" fill="#fff" letter-spacing=".5">Prumo</text>`}
   else{c=full("#2BA89D")+[[-.7,.6,"#F28AB0"],[-.25,.78,"#F7D046"],[.3,.62,"#F28AB0"],[.72,.84,"#F7D046"],[-.55,.95,"#fff"],[.1,.98,"#F28AB0"],[.5,1,"#fff"],[-.9,.8,"#F7D046"]].map(([a,b,col])=>flor(+(cx+a*rx).toFixed(1),+(cy+b*ry).toFixed(1),8,col)).join("")
     +`<path d="M${cx-26} ${top} L${cx-6} ${nb+16} L${cx} ${nb+8} L${cx+6} ${nb+16} L${cx+26} ${top}" fill="#F5F5F5" stroke="#1E8279" stroke-width="2"/>`+[0,1,2].map(i=>`<circle cx="${cx}" cy="${nb+22+i*12}" r="2" fill="#F5F5F5"/>`).join("")}
   return clip+`<g clip-path="url(#${cid}a)"><g clip-path="url(#${cid}b)">${c}</g></g>`}}

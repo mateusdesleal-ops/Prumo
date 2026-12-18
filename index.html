@@ -8138,7 +8138,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.60";
+const PRUMO_V="3.61";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13005,6 +13005,74 @@ document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="parMes"&&e
 {const _va=viewAdmin;viewAdmin=function(){if(!UI.isAdmin||ADM.sel)return _va.apply(this,arguments);
  const tabs=`<div class="chips" style="margin-bottom:10px"><button type="button" class="chip ${UI.admPar?"":"on"}" data-act="parTab" data-v="0">Painel</button><button type="button" class="chip ${UI.admPar?"on":""}" data-act="parTab" data-v="1">Parceiros</button></div>`;
  return tabs+(UI.admPar?viewParceiros():_va.apply(this,arguments))}}
+
+/* 280: acessórios novos de verdade (18/12) — formas próprias, não só cor trocada.
+   13 peças: 5 de cabeça, 2 de rosto, 3 de pescoço, 3 roupinhas. Aparecem primeiro na sua seção, com a etiqueta "Novo" até ACC_NOVO_ATE. */
+{
+ const ACC_NOVO_ATE="2027-01-10";
+ const NOVOS=[
+  {id:"rena",n:"Tiara de rena",slot:"head",cost:60},
+  {id:"boina",n:"Boina",slot:"head",cost:60},
+  {id:"viseira",n:"Viseira",slot:"head",cost:50},
+  {id:"estrelas",n:"Tiara de estrelas",slot:"head",cost:70},
+  {id:"louros",n:"Coroa de louros",slot:"head",cost:120},
+  {id:"oc_estrela",n:"Óculos de estrela",slot:"face",cost:80},
+  {id:"aviador",n:"Óculos de aviador",slot:"face",cost:90},
+  {id:"havaiano",n:"Colar havaiano",slot:"neck",cost:70},
+  {id:"sininho",n:"Colar com sininho",slot:"neck",cost:50},
+  {id:"camera",n:"Câmera fotográfica",slot:"neck",cost:100},
+  {id:"sueter",n:"Suéter de Natal",slot:"body",cost:90},
+  {id:"macacao",n:"Macacão jeans",slot:"body",cost:80},
+  {id:"havaiana",n:"Camisa havaiana",slot:"body",cost:90},
+ ];
+ window.ACC_NOVOS=NOVOS.map(a=>a.id);
+ try{const ids=new Set(ACCESSORIES.map(a=>a.id));NOVOS.slice().reverse().forEach(a=>{if(!ids.has(a.id))ACCESSORIES.unshift(a)})}catch(e){}
+ try{Object.assign(PIG_HAT_TOP,{rena:50,boina:36,viseira:30,estrelas:54,louros:26})}catch(e){}
+
+ const star=(x,y,r,f,st)=>{let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;d+=(i?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+" "+(y+Math.sin(a)*rr).toFixed(1)}return `<path d="${d}Z" fill="${f}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>`};
+ const flor=(x,y,r,c)=>[0,72,144,216,288].map(a=>`<circle cx="${(x+Math.cos(a*Math.PI/180)*r*.62).toFixed(1)}" cy="${(y+Math.sin(a*Math.PI/180)*r*.62).toFixed(1)}" r="${(r*.55).toFixed(1)}" fill="${c}"/>`).join("")+`<circle cx="${x}" cy="${y}" r="${(r*.35).toFixed(1)}" fill="#F7D046"/>`;
+
+ const ART={
+  rena:()=>{const ch=s=>`<g transform="scale(${s} 1)"><path d="M-22 -2 Q-26 -24 -30 -44 M-28 -30 Q-38 -32 -46 -42 M-26 -18 Q-16 -24 -14 -36" stroke="#8B5A2B" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
+   return `<path d="M-44 6 Q0 -14 44 6" stroke="#5A3A1C" stroke-width="6" fill="none" stroke-linecap="round"/>${ch(1)}${ch(-1)}<circle cx="-24" cy="0" r="5" fill="#D63B3B"/><circle cx="24" cy="0" r="5" fill="#D63B3B"/><circle cx="-22.5" cy="-1.5" r="1.5" fill="#fff" opacity=".7"/><circle cx="25.5" cy="-1.5" r="1.5" fill="#fff" opacity=".7"/>`},
+  boina:()=>`<g transform="rotate(-8)"><ellipse cx="-4" cy="-14" rx="48" ry="17" fill="#C8433B"/><ellipse cx="-14" cy="-20" rx="20" ry="6" fill="#fff" opacity=".18"/></g><path d="M-34 2 Q0 -6 34 2" stroke="#9E2F29" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="-12" y="-38" width="4" height="9" rx="2" fill="#9E2F29" transform="rotate(-8)"/>`,
+  viseira:()=>`<path d="M-42 4 Q0 -16 42 4 L42 -6 Q0 -26 -42 -6 Z" fill="#FAFAFA" stroke="#3C6FD1" stroke-width="3" stroke-linejoin="round"/><path d="M6 -4 Q46 -10 68 4 Q40 9 6 5 Z" fill="#3C6FD1"/><path d="M-30 -8 Q-16 -14 -2 -15" stroke="#F2C230" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  estrelas:()=>`<path d="M-44 6 Q0 -14 44 6" stroke="#8E5CF6" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-20 -6 Q-24 -18 -24 -28 M0 -10 Q2 -24 0 -38 M20 -6 Q24 -18 24 -28" stroke="#B9A6E8" stroke-width="2.5" fill="none"/>${star(-24,-32,10,"#F2C230","#C99A12")}${star(0,-44,12,"#F2C230","#C99A12")}${star(24,-32,10,"#F2C230","#C99A12")}`,
+  louros:()=>{let s=`<path d="M-48 6 Q0 -18 48 6" stroke="#6E8F3A" stroke-width="3" fill="none"/>`;
+   for(let i=0;i<7;i++){const t=i/6,x=-46+t*40,y=6-Math.sin(t*Math.PI/2)*14;s+=`<ellipse cx="${x.toFixed(1)}" cy="${(y-6).toFixed(1)}" rx="8" ry="4" fill="${i%2?"#7FA84A":"#94BE5A"}" transform="rotate(${(-40+t*30).toFixed(0)} ${x.toFixed(1)} ${(y-6).toFixed(1)})"/><ellipse cx="${(-x).toFixed(1)}" cy="${(y-6).toFixed(1)}" rx="8" ry="4" fill="${i%2?"#7FA84A":"#94BE5A"}" transform="rotate(${(40-t*30).toFixed(0)} ${(-x).toFixed(1)} ${(y-6).toFixed(1)})"/>`}
+   return s+`<circle cx="0" cy="-8" r="4.5" fill="#F2C230" stroke="#C99A12" stroke-width="1.5"/>`},
+  oc_estrela:()=>`${star(-26,0,19,"rgba(242,138,176,.55)","#E23D6D")}${star(26,0,19,"rgba(242,138,176,.55)","#E23D6D")}<path d="M-12 -2 Q0 -8 12 -2" stroke="#E23D6D" stroke-width="3.5" fill="none"/><circle cx="-30" cy="-5" r="2.5" fill="#fff" opacity=".7"/><circle cx="22" cy="-5" r="2.5" fill="#fff" opacity=".7"/>`,
+  aviador:()=>{const l=m=>`<path d="M${m*12} -10 L${m*42} -10 Q${m*44} 4 ${m*34} 12 Q${m*24} 18 ${m*16} 10 Q${m*10} 2 ${m*12} -10 Z" fill="#4A5A6A" stroke="#C99A12" stroke-width="2.6" stroke-linejoin="round"/><path d="M${m*18} -5 L${m*26} -5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>`;
+   return `${l(-1)}${l(1)}<path d="M-12 -9 L12 -9 M-10 -4 Q0 -8 10 -4" stroke="#C99A12" stroke-width="2.4" fill="none"/>`},
+  havaiano:()=>{const cs=["#F28AB0","#F7A43B","#B57EDC","#F2EF6E","#7FC8F8"];return Array.from({length:9},(_,i)=>{const a=Math.PI*(.12+.76*i/8);return flor(+(-Math.cos(a)*48).toFixed(1),+(Math.sin(a)*18-8).toFixed(1),11,cs[i%5])}).join("")},
+  sininho:()=>`<path d="M-46 -6 Q0 12 46 -6 L46 2 Q0 20 -46 2 Z" fill="#D63B3B"/><path d="M-46 -2 Q0 16 46 -2" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4" fill="none" opacity=".6"/><path d="M-10 26 Q-10 10 0 10 Q10 10 10 26 Z" fill="#F2C230" stroke="#C99A12" stroke-width="2"/><rect x="-11" y="24" width="22" height="4" rx="2" fill="#E0AE1E"/><circle cx="0" cy="30" r="3" fill="#8A6A10"/><circle cx="-4" cy="16" r="2" fill="#fff" opacity=".6"/>`,
+  camera:()=>`<path d="M-40 -6 Q-10 8 10 12 M40 -6 Q34 4 30 12" stroke="#2B1E24" stroke-width="3.5" fill="none"/><g transform="translate(20 24) rotate(-6)"><rect x="-20" y="-12" width="40" height="26" rx="5" fill="#3A3A44"/><rect x="-12" y="-17" width="12" height="6" rx="2" fill="#3A3A44"/><circle cx="2" cy="1" r="10" fill="#22222A" stroke="#9A9AA8" stroke-width="2.5"/><circle cx="2" cy="1" r="5" fill="#4C6A8A"/><circle cx="0" cy="-1" r="1.8" fill="#fff" opacity=".8"/><circle cx="14" cy="-6" r="2.5" fill="#E23D6D"/></g>`,
+ };
+ {const _a=accSVG;accSVG=function(id,x,y,s){const f=ART[id];if(!f)return _a.apply(this,arguments);return `<g transform="translate(${x} ${y}) scale(${s})">${f()}</g>`}}
+
+ {const _b=bodySVG;bodySVG=function(id,cx,cy,rx,ry){if(!["sueter","macacao","havaiana"].includes(id))return _b.apply(this,arguments);
+  const cid="cn"+Math.random().toString(36).slice(2,7);const top=cy+ry*.5,nb=cy+48;const L=cx-rx-4,W=rx*2+8,B=cy+ry+4,H=B-top;
+  const neck=`M${L} ${top} L${cx-26} ${top} Q${cx} ${nb+6} ${cx+26} ${top} L${L+W} ${top} L${L+W} ${B} L${L} ${B} Z`;
+  const clip=`<clipPath id="${cid}a"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath><clipPath id="${cid}b"><path d="${neck}"/></clipPath>`;
+  const rim=(c,w=4)=>`<path d="M${cx-26} ${top} Q${cx} ${nb+6} ${cx+26} ${top}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+  const full=f=>`<rect x="${L}" y="${top-2}" width="${W}" height="${H+2}" fill="${f}"/>`;let c="";
+  if(id==="sueter"){const yb=cy+ry*.7;let zz=`M${L} ${yb}`;for(let i=0;i<=24;i++)zz+=` L${(L+i*W/24).toFixed(1)} ${yb+(i%2?7:-1)}`;
+   c=full("#C8433B")+`<rect x="${L}" y="${yb-6}" width="${W}" height="18" fill="#F5F0E8"/><path d="${zz}" stroke="#2F8F4C" stroke-width="3" fill="none"/>`
+    +[[-.55,.58],[.55,.58],[0,.88],[-.8,.9],[.8,.9]].map(([a,b])=>`<g transform="translate(${(cx+a*rx).toFixed(1)} ${(cy+b*ry).toFixed(1)})"><path d="M-5 0 H5 M0 -5 V5 M-3.5 -3.5 L3.5 3.5 M-3.5 3.5 L3.5 -3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>`).join("")
+    +`<g transform="translate(${cx} ${cy+ry*.96})"><path d="M0 -9 L7 3 L-7 3 Z" fill="#2F8F4C"/><rect x="-1.5" y="3" width="3" height="4" fill="#7A4E2D"/></g>`+rim("#9E2F29",6)}
+  else if(id==="macacao"){const bx=cx-rx*.5,bw=rx,by=nb+14;
+   c=`<rect x="${L}" y="${cy+ry*.72}" width="${W}" height="${B-(cy+ry*.72)}" fill="#3D6FA8"/><rect x="${bx}" y="${by}" width="${bw}" height="${B-by}" rx="6" fill="#4A7DB8"/><rect x="${cx-12}" y="${by+8}" width="24" height="14" rx="3" fill="none" stroke="#F2C230" stroke-width="2" stroke-dasharray="3 2"/>`
+    +`<path d="M${bx+6} ${by+2} L${cx-rx*.62} ${top-4} M${bx+bw-6} ${by+2} L${cx+rx*.62} ${top-4}" stroke="#4A7DB8" stroke-width="9" stroke-linecap="round"/><circle cx="${bx+7}" cy="${by+5}" r="3.2" fill="#F2C230"/><circle cx="${bx+bw-7}" cy="${by+5}" r="3.2" fill="#F2C230"/>`
+    +`<path d="M${L} ${cy+ry*.72} H${L+W}" stroke="#2E5A8C" stroke-width="2"/>`}
+  else{c=full("#2BA89D")+[[-.7,.6,"#F28AB0"],[-.25,.78,"#F7D046"],[.3,.62,"#F28AB0"],[.72,.84,"#F7D046"],[-.55,.95,"#fff"],[.1,.98,"#F28AB0"],[.5,1,"#fff"],[-.9,.8,"#F7D046"]].map(([a,b,col])=>flor(+(cx+a*rx).toFixed(1),+(cy+b*ry).toFixed(1),8,col)).join("")
+    +`<path d="M${cx-26} ${top} L${cx-6} ${nb+16} L${cx} ${nb+8} L${cx+6} ${nb+16} L${cx+26} ${top}" fill="#F5F5F5" stroke="#1E8279" stroke-width="2"/>`+[0,1,2].map(i=>`<circle cx="${cx}" cy="${nb+22+i*12}" r="2" fill="#F5F5F5"/>`).join("")}
+  return clip+`<g clip-path="url(#${cid}a)"><g clip-path="url(#${cid}b)">${c}</g></g>`}}
+
+ // etiqueta "Novo" no guarda-roupa
+ {const _vp=viewPig;viewPig=function(){let h=_vp.apply(this,arguments);if(today()>ACC_NOVO_ATE)return h;
+  for(const a of NOVOS)h=h.replace(`data-v="${a.id}"`,`data-v="${a.id}" style="position:relative"`).replace(`<span>${a.n}</span>`,`<span>${a.n}</span><b style="position:absolute;top:6px;right:6px;background:var(--pig-deep);color:#fff;font-size:10px;line-height:1;padding:3px 6px;border-radius:999px;letter-spacing:.02em">Novo</b>`);
+  return h}}
+}
 
 /* início */
 (function boot(){

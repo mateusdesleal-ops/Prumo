@@ -699,6 +699,76 @@
      "e": "O ideal é alternar concentração total com momentos de descanso para a mente."
     }
    ]
+  },
+  {
+   "id": "transformacaototal",
+   "t": "A Transformação Total do seu Dinheiro",
+   "a": "Dave Ramsey",
+   "y": 2003,
+   "cat": "dinheiro",
+   "e": "⛄",
+   "c": "#B4532A",
+   "f": "Sair das dívidas é mais questão de comportamento do que de matemática: um passo de cada vez, começando pela menor dívida, até sobrar fôlego para construir o futuro.",
+   "s": "Dave Ramsey, educador financeiro americano que já passou por uma falência, propõe um plano em etapas para quem se sente preso às dívidas. O livro reúne histórias de pessoas comuns que mudaram a relação com o dinheiro e insiste em uma ideia: o plano funciona quando a pessoa muda os hábitos, e não só as contas.",
+   "l": [
+    {
+     "t": "Dinheiro é mais comportamento do que conta",
+     "x": "Para o autor, a maioria das pessoas sabe que precisa gastar menos do que ganha. O problema não é falta de informação, é o comportamento: compras por impulso, vontade de acompanhar os outros, adiar decisões. Por isso o plano dele é pensado para dar motivação e criar novos hábitos, mesmo quando a matemática pura sugeriria outro caminho."
+    },
+    {
+     "t": "Primeiro, uma pequena reserva",
+     "x": "Antes de atacar as dívidas, o livro sugere juntar uma reserva pequena, só para os imprevistos do dia a dia. Assim, quando o carro quebra ou aparece um remédio, você não volta para o cartão ou para o empréstimo. É um colchão simples que impede que um susto vire dívida nova enquanto você arruma o resto."
+    },
+    {
+     "t": "A bola de neve das dívidas",
+     "x": "Liste as dívidas da menor para a maior, sem olhar os juros. Pague o mínimo em todas e coloque todo o dinheiro extra na menor. Quando ela acabar, junte o valor que ia para ela à parcela da próxima. A cada dívida quitada, o valor que sobra cresce, como uma bola de neve rolando morro abaixo."
+    },
+    {
+     "t": "Cada real com uma função",
+     "x": "Ramsey defende fazer o orçamento antes do mês começar, dando um destino para cada real que entra: contas, comida, dívidas, reserva e lazer. Quando o dinheiro já tem função, sobra menos espaço para ele sumir em gastos pequenos que ninguém lembra. O orçamento deixa de ser uma prisão e vira um plano que você mesmo escolheu."
+    },
+    {
+     "t": "Esforço agora, tranquilidade depois",
+     "x": "O livro admite que o caminho pede alguns sacrifícios por um tempo: cortar excessos, adiar trocas e dizer não a certas compras. Depois das dívidas, a proposta é montar uma reserva maior, de alguns meses de despesas, e então pensar em investir. A ideia é viver com menos folga hoje para ter mais paz e liberdade lá na frente."
+    }
+   ],
+   "ap": {
+    "d": "Em Finanças, cadastre suas dívidas e ordene da menor para a maior. Defina qual será a primeira a quitar e acompanhe a cada mês. Se as dívidas estiverem pesadas demais, vale procurar orientação de um profissional ou do seu banco.",
+    "go": "fin",
+    "b": "Abrir Finanças"
+   },
+   "q": [
+    {
+     "p": "Na bola de neve, por qual dívida você começa?",
+     "o": [
+      "A de juros mais altos",
+      "A de menor valor",
+      "A mais antiga"
+     ],
+     "c": 1,
+     "e": "O autor sugere começar pela menor, para ter vitórias rápidas e ganhar motivação."
+    },
+    {
+     "p": "Para que serve a pequena reserva antes de atacar as dívidas?",
+     "o": [
+      "Para investir na bolsa",
+      "Para os imprevistos não virarem dívida nova",
+      "Para pagar o lazer do mês"
+     ],
+     "c": 1,
+     "e": "Ela cobre os sustos do dia a dia, evitando voltar ao cartão ou ao empréstimo."
+    },
+    {
+     "p": "Quando uma dívida acaba, o que fazer com o valor que ia para ela?",
+     "o": [
+      "Gastar como prêmio",
+      "Somar à parcela da próxima dívida",
+      "Deixar parado na conta"
+     ],
+     "c": 1,
+     "e": "Somar à próxima faz o valor crescer a cada etapa, como uma bola de neve."
+    }
+   ]
   }
  ]
 }

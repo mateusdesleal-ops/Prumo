@@ -8139,7 +8139,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.57";
+const PRUMO_V="3.58";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12819,6 +12819,26 @@ try{const q=new URLSearchParams(location.search);if(q.get("go")==="biblia"){hist
   const nome=S.pet&&S.pet.name?esc(S.pet.name):"Seu porquinho";
   const card=`<div class="card row" style="gap:12px;align-items:center"><span style="font-size:34px">🐷</span><div class="grow stack-s" style="gap:4px"><b class="small">${nome} diz:</b><span class="small">“Me manda seus gastos no WhatsApp que eu anoto pra você! Tipo: <i>mercado 87</i>.”</span><div class="row" style="gap:8px;justify-content:flex-start"><button class="btn sm" data-act="waOpen">Ligar o WhatsApp</button><button class="btn ghost sm" data-act="waSayOff">Depois</button></div></div></div>`;
   const i=h.indexOf('<div class="card stack" id="prumoCard"');return i>=0?h.slice(0,i)+card+h.slice(i):card+h}catch(e){return h}};
+}
+
+/* 277: aviso "Atualize o aplicativo" no app do iPhone/Android (18/12)
+   O app da loja leva o código dentro da build. O site publica app-versao.json com a versão do código (PRUMO_V) que está
+   na build mais nova aprovada em cada loja. Se o app aberto tem código mais antigo, mostra o aviso (no máximo 1 vez por dia).
+   Quando a Apple/Google aprovar uma build nova: atualizar ../prumo/app-versao.json com o PRUMO_V daquela build. */
+{
+ const LOJA={ios:"https://apps.apple.com/app/prumo-vida-em-ordem/id6832061965",android:"https://play.google.com/store/apps/details?id=br.com.prumovidaemordem.app"};
+ const plat=()=>{try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return"";return C.getPlatform()==="android"?"android":"ios"}catch(e){return""}};
+ const vnum=v=>String(v||"0").split(".").map(n=>+n||0).reduce((s,n,i)=>s+n/Math.pow(1000,i),0);
+ let feito=false;
+ async function checar(){const p=plat();if(!p||feito||typeof PRUMO_V==="undefined")return;feito=true;
+  let last="";try{last=localStorage.getItem("prumo:upd")||""}catch(e){}if(last===today())return;
+  try{const r=await fetch("https://prumovidaemordem.com.br/app-versao.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const nova=j&&j[p]&&j[p].v;
+   if(!nova||vnum(PRUMO_V)>=vnum(nova))return;
+   try{localStorage.setItem("prumo:upd",today())}catch(e){}
+   const art=(typeof pigSVG==="function"&&S.profile&&S.profile.pet!==false)?`<div style="width:150px;margin:0 auto">${pigSVG({score:90,mood:"feliz",equip:(S.pet&&S.pet.equip)||{},env:0,mini:true})}</div>`:`<div style="font-size:64px;text-align:center">📲</div>`;
+   const nome=S.pet&&S.pet.name&&S.profile.pet!==false?esc(S.pet.name):"";
+   openModal("Atualize o aplicativo",`<div class="stack" style="text-align:center">${art}<p style="margin:0">Tem uma versão nova do Prumo na ${p==="ios"?"App Store":"Google Play"}.${nome?` ${nome} já está esperando por lá!`:""}</p>${j[p].novidades?`<p class="small muted" style="margin:0">${esc(j[p].novidades)}</p>`:""}<a class="btn block" href="${LOJA[p]}" target="_blank" rel="noopener" style="text-decoration:none">Atualizar</a><button class="btn ghost block" data-act="closeModal">Agora não</button></div>`)}catch(e){}}
+ const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(!feito&&S.profile&&S.profile.created)setTimeout(checar,2500)}catch(e){}return x};
 }
 
 /* início */

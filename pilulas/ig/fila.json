@@ -1,175 +1,175 @@
 {
- "_leia": "Fila dos Reels das Pílulas no Instagram (versão completa, com a cena final). Também entram os vídeos da Bíblia (\"serie\":\"biblia\", n = \"bNNN\"). Um por dia, às 12h15, pela tarefa agendada 'Pílulas no Instagram', na ordem da lista. postado = data AAAA-MM-DD em que foi publicado (null = ainda na fila).",
- "fila": [
-  {
-   "n": 1,
-   "livro": "Nação Dopamina",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/001.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Por que é tão difícil parar de rolar a tela? 📱\nEm Nação Dopamina, a psiquiatra Anna Lembke explica que o cérebro funciona como uma balança entre prazer e dor: cada vídeo curto pesa de um lado, e depois vem o vazio pedindo mais um. Uma saída simples é criar barreiras, como deixar o celular em outro cômodo na hora de dormir.\nMais ideias do livro no app, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#nacaodopamina #celular #habitos #livros #prumo",
-   "postado": "2026-12-10"
-  },
-  {
-   "n": 2,
-   "livro": "Conversas Difíceis",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/002.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Você falou sem maldade, mas a pessoa ficou magoada. Já aconteceu com você? 💬\nO livro Conversas Difíceis mostra que a gente se julga pela intenção e julga os outros pelo impacto. Antes de se defender, conte como aquilo te afetou e pergunte o que o outro quis dizer.\nAs 5 ideias do livro estão no app, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#conversasdificeis #comunicacao #relacionamentos #livros #prumo",
-   "postado": "2026-12-11"
-  },
-  {
-   "n": 3,
-   "livro": "Quatro Mil Semanas",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/003.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Uma vida de 80 anos tem mais ou menos 4 mil semanas. ⏳\nEm Quatro Mil Semanas, Oliver Burkeman lembra que a lista de tarefas nunca vai acabar, e que a saída é escolher bem o que fica de fora. Que tal começar com até 3 prioridades nesta semana?\nMais ideias do livro no app, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#quatromilsemanas #produtividade #tempo #livros #prumo",
-   "postado": "2026-12-12"
-  },
-  {
-   "n": 4,
-   "livro": "Negocie Como se Sua Vida Dependesse Disso",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/004.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Quer que alguém se abra com você sem precisar insistir? 🤝\nChris Voss, ex-negociador do FBI, ensina o espelhamento: repetir, em tom de pergunta, as últimas palavras que a pessoa disse. Quase sempre ela continua e conta o que realmente está pesando. Na próxima conversa difícil, repita e espere em silêncio.\nMais ideias do livro no app, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#negociacao #comunicacao #chrisvoss #livros #prumo",
-   "postado": "2026-12-13"
-  },
-  {
-   "n": 5,
-   "livro": "Micro-hábitos",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/005.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Você sempre esquece o hábito novo que prometeu começar? 🌱\nNo livro Micro-hábitos, BJ Fogg mostra que contar com a memória não funciona. O segredo é prender o hábito novo a algo que você já faz: depois de servir o café, anote o gasto de ontem. E comemore logo em seguida.\nAs ideias do livro estão no app, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#microhabitos #habitos #bjfogg #livros #prumo",
-   "postado": "2026-12-14"
-  },
-  {
-   "n": 6,
-   "livro": "Flow",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/006.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Por que algumas horas passam voando e outras não passam nunca? ⏳\n\nNo livro Flow, o psicólogo Mihaly Csikszentmihalyi mostra que o tempo some quando o desafio está na medida certa: nem fácil demais (tédio), nem difícil demais (ansiedade). 🌊\n\nDica: tarefa difícil demais? Divida em partes. Fácil demais? Crie uma meta.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#flow #foco #produtividade #livros #prumo",
-   "postado": "2026-12-15"
-  },
-  {
-   "n": 7,
-   "livro": "A Psicologia Financeira",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/007.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Aquele vizinho de carro novo é rico mesmo? 🚗\n\nEm A Psicologia Financeira, Morgan Housel lembra que o carro mostra só quanto a pessoa gastou. Riqueza de verdade é o dinheiro que você não gastou e que quase ninguém vê, mas que te dá liberdade e calma nos imprevistos. 💰\n\nDica: bateu vontade de comprar algo só para impressionar? Guarde uma parte desse valor no cofrinho.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#financaspessoais #dinheiro #educacaofinanceira #livros #prumo",
-   "postado": "2026-12-16"
-  },
-  {
-   "n": 8,
-   "livro": "As Armas da Persuasão",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/008.mp4",
-   "thumb_offset": 1500,
-   "legenda": "\"Últimas unidades!\" e você já está com o dedo no botão de comprar? 🏃‍♀️\n\nNo livro As Armas da Persuasão, Robert Cialdini mostra que tudo o que parece estar acabando passa a parecer mais valioso. O medo de perder fala mais alto e a gente decide na pressa.\n\nAntes de comprar, pergunte: eu levaria isso se tivesse de sobra na loja? Se a resposta for não, o dinheiro fica com você. 💰\n\nAs ideias desse livro estão no app Prumo, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
-   "postado": null
-  },
-  {
-   "n": 9,
-   "livro": "Hábitos Atômicos",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/009.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Melhorar só 1% por dia faz diferença? 📈\n\nEm Hábitos Atômicos, James Clear explica que pequenas melhoras se acumulam como juros. No começo parece que nada muda, e é aí que muita gente desiste. Mas é como um cubo de gelo: ele só derrete no zero, e cada grau antes contou. 🧊\n\nEscolha um passo tão pequeno que dá para fazer hoje e olhe para a direção, não só para o resultado de hoje.\n\nMais ideias desse livro no app Prumo, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
-   "postado": null
-  },
-  {
-   "n": 10,
-   "livro": "Hiperfoco",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/010.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Já leu a mesma frase três vezes e não entendeu nada? 🎯\n\nNo livro Hiperfoco, Chris Bailey explica que a atenção é um espaço pequeno. Quando o celular, a conversa e as tarefas entram juntos, ele lota, e nada recebe atenção de verdade.\n\nO caminho: uma tarefa por vez, celular longe e, quando a cabeça fugir, é só trazer de volta, sem bronca.\n\nTem mais ideias desse livro no Prumo, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
-   "postado": null
-  },
-  {
-   "n": 11,
-   "livro": "O Homem Mais Rico da Babilônia",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/011.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Você só guarda dinheiro quando sobra? 🏺\n\nUm conselho de quase cem anos, do livro O Homem Mais Rico da Babilônia: inverta a ordem e pague primeiro a você mesmo. Separe uma parte do que ganhar antes das contas, nem que seja pouco.\n\nNão precisa ser muito. Precisa ser primeiro.\n\nTem mais ideias desse livro no Prumo, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
-   "postado": null
-  },
-  {
-   "n": 12,
-   "livro": "Dinheiro: Domine esse Jogo",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/012.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Uma taxa de 1% ao ano parece pouca coisa, né? 💸\n\nEla é cobrada todo ano, sobre tudo o que você já juntou, e o que sai não volta a render para você. Com o tempo, pode virar uma fatia grande. A ideia vem do livro Dinheiro: Domine esse Jogo, de Tony Robbins.\n\nAntes de investir, pergunte as taxas e compare. Na dúvida, procure um profissional.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
-   "postado": null
-  },
-  {
-   "n": 13,
-   "livro": "Coma Aquele Sapo!",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/013.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Tem uma tarefa que você está empurrando desde segunda? 🐸\n\nNo livro Coma Aquele Sapo!, de Brian Tracy, o sapo é a tarefa mais difícil e mais importante do dia. Quanto mais você adia, maior ele parece. Por isso a ideia é comer o sapo logo cedo e, se tiver dois, começar pelo maior.\n\nÀ noite, escolha o sapo de amanhã e coloque no primeiro horário da agenda.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
-   "postado": null
-  },
-  {
-   "n": 14,
-   "livro": "Bons Hábitos, Maus Hábitos",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/014.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Você decide mudar um hábito e, uma semana depois, voltou tudo? 🔁\nNo livro Bons Hábitos, Maus Hábitos, a psicóloga Wendy Wood mostra que boa parte do dia roda no piloto automático e que a força de vontade, sozinha, cansa.\nO segredo é o atrito: deixe o hábito bom fácil e coloque obstáculos no caminho do ruim.\nDica de hoje: à noite, deixe pronto o que o seu hábito bom vai pedir amanhã.\nMais ideias desse livro no app Prumo, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#habitos #rotina #produtividade #organizacao #prumo",
-   "postado": null
-  },
-  {
-   "n": 15,
-   "livro": "Mindset",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/015.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Quando algo dá errado, você pensa \"não sou bom nisso\"? 🌱\nNo livro Mindset, Carol Dweck mostra a diferença entre ver a capacidade como algo fixo ou como algo que cresce. Quem acha que cresce vê o erro como parte do treino.\nDica de hoje: quando pensar \"não consigo\", complete com \"ainda\". Não consigo, ainda.\nMais ideias desse livro no app Prumo, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#mindset #crescimento #autoconhecimento #desenvolvimentopessoal #prumo",
-   "postado": null
-  },
-  {
-   "n": 16,
-   "livro": "O Poder dos Quietos",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/016.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Depois de um dia cheio de gente, você precisa de um tempo quieto para voltar ao normal? Isso tem nome. 🔋\n\nEm O Poder dos Quietos, Susan Cain mostra que introversão não é timidez: é sobre de onde vem a sua energia. Dá para sair do seu jeito pelo que importa, desde que você tenha um canto de recarga depois.\n\nDica: antes de um dia cheio, marque na agenda uma pausa quieta, nem que seja de 15 minutos.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#introversao #autoconhecimento #livros #organizacao #prumo",
-   "postado": null
-  },
-  {
-   "n": "b008",
-   "serie": "biblia",
-   "livro": "A casa sobre a rocha (Mateus 7)",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/b008.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Quando a tempestade chega, o que segura a sua casa? 🪨\n\nNo Evangelho de Mateus, capítulo 7, Jesus conta de dois homens: um construiu sobre a rocha, o outro sobre a areia. Veio a chuva, a correnteza e o vento. A casa da rocha ficou de pé.\n\nPara Jesus, a rocha é ouvir e praticar. Escolha hoje uma palavra dele e transforme numa atitude simples.\n\nMais passagens explicadas no app, na aba Oração › Bíblia em vídeo.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#biblia #fe #palavradedeus #evangelho #prumo",
-   "postado": "2026-12-17"
-  },
-  {
-   "n": 17,
-   "livro": "Essencialismo",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/017.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Você diz sim para tudo e depois não sobra tempo para nada? 🎯\n\nEm Essencialismo, Greg McKeown propõe fazer menos, porém melhor. A régua é simples: se não é um sim claro, então é um não.\n\nDica: dê uma nota de 0 a 100 para o convite. Abaixo de 90, recuse com gentileza. Cada não bem dado abre espaço para o que importa.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#essencialismo #produtividade #foco #livros #prumo",
-   "postado": null
-  },
-  {
-   "n": 18,
-   "livro": "Foco",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/018.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Você senta para estudar e, cinco minutos depois, já está no celular? 📱\n\nNo livro Foco, Daniel Goleman mostra que a atenção funciona como um músculo. Cada vez que você percebe que se distraiu e volta, é uma repetição do treino.\n\nTeste hoje: celular em outro cômodo por 25 minutos. Se a mente fugir, só volte.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
-   "postado": null
-  },
-  {
-   "n": "b009",
-   "serie": "biblia",
-   "livro": "Coragem para o novo (Josué 1)",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/b009.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Já teve que começar algo novo com medo de não dar conta? 🧭\n\nNo Livro de Josué, capítulo 1, Josué assume a missão de guiar o povo depois de Moisés. E ouve uma promessa: \"o SENHOR teu Deus será contigo onde quer que fores.\"\n\nA coragem não vinha de tudo ser fácil, mas de não estar sozinho. Hoje, entregue em oração o que dá medo e dê só o próximo passo.\n\nMais passagens explicadas no app Prumo, na aba Oração › Bíblia em vídeo.\nTexto bíblico: Bíblia Livre (CC BY 3.0 BR).\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
-   "postado": null
-  },
-  {
-   "n": 19,
-   "livro": "Pai Rico, Pai Pobre",
-   "video": "https://prumovidaemordem.com.br/pilulas/ig/019.mp4",
-   "thumb_offset": 1500,
-   "legenda": "Aquela compra que parecia investimento te dá lucro ou só boleto? 💸\n\nEm Pai Rico, Pai Pobre, Robert Kiyosaki separa tudo em dois grupos: ativo põe dinheiro no seu bolso, passivo tira dinheiro dele todo mês.\n\nAntes de uma compra grande, pergunte: isso vai me pagar ou eu vou pagar por isso?\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
-   "postado": null
-  }
- ]
+  "_leia": "Fila dos Reels das Pílulas no Instagram (versão completa, com a cena final). Também entram os vídeos da Bíblia (\"serie\":\"biblia\", n = \"bNNN\"). Um por dia, às 12h15, pela tarefa agendada 'Pílulas no Instagram', na ordem da lista. postado = data AAAA-MM-DD em que foi publicado (null = ainda na fila).",
+  "fila": [
+    {
+      "n": 1,
+      "livro": "Nação Dopamina",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/001.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Por que é tão difícil parar de rolar a tela? 📱\nEm Nação Dopamina, a psiquiatra Anna Lembke explica que o cérebro funciona como uma balança entre prazer e dor: cada vídeo curto pesa de um lado, e depois vem o vazio pedindo mais um. Uma saída simples é criar barreiras, como deixar o celular em outro cômodo na hora de dormir.\nMais ideias do livro no app, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#nacaodopamina #celular #habitos #livros #prumo",
+      "postado": "2026-12-10"
+    },
+    {
+      "n": 2,
+      "livro": "Conversas Difíceis",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/002.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Você falou sem maldade, mas a pessoa ficou magoada. Já aconteceu com você? 💬\nO livro Conversas Difíceis mostra que a gente se julga pela intenção e julga os outros pelo impacto. Antes de se defender, conte como aquilo te afetou e pergunte o que o outro quis dizer.\nAs 5 ideias do livro estão no app, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#conversasdificeis #comunicacao #relacionamentos #livros #prumo",
+      "postado": "2026-12-11"
+    },
+    {
+      "n": 3,
+      "livro": "Quatro Mil Semanas",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/003.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Uma vida de 80 anos tem mais ou menos 4 mil semanas. ⏳\nEm Quatro Mil Semanas, Oliver Burkeman lembra que a lista de tarefas nunca vai acabar, e que a saída é escolher bem o que fica de fora. Que tal começar com até 3 prioridades nesta semana?\nMais ideias do livro no app, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#quatromilsemanas #produtividade #tempo #livros #prumo",
+      "postado": "2026-12-12"
+    },
+    {
+      "n": 4,
+      "livro": "Negocie Como se Sua Vida Dependesse Disso",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/004.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Quer que alguém se abra com você sem precisar insistir? 🤝\nChris Voss, ex-negociador do FBI, ensina o espelhamento: repetir, em tom de pergunta, as últimas palavras que a pessoa disse. Quase sempre ela continua e conta o que realmente está pesando. Na próxima conversa difícil, repita e espere em silêncio.\nMais ideias do livro no app, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#negociacao #comunicacao #chrisvoss #livros #prumo",
+      "postado": "2026-12-13"
+    },
+    {
+      "n": 5,
+      "livro": "Micro-hábitos",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/005.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Você sempre esquece o hábito novo que prometeu começar? 🌱\nNo livro Micro-hábitos, BJ Fogg mostra que contar com a memória não funciona. O segredo é prender o hábito novo a algo que você já faz: depois de servir o café, anote o gasto de ontem. E comemore logo em seguida.\nAs ideias do livro estão no app, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#microhabitos #habitos #bjfogg #livros #prumo",
+      "postado": "2026-12-14"
+    },
+    {
+      "n": 6,
+      "livro": "Flow",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/006.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Por que algumas horas passam voando e outras não passam nunca? ⏳\n\nNo livro Flow, o psicólogo Mihaly Csikszentmihalyi mostra que o tempo some quando o desafio está na medida certa: nem fácil demais (tédio), nem difícil demais (ansiedade). 🌊\n\nDica: tarefa difícil demais? Divida em partes. Fácil demais? Crie uma meta.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#flow #foco #produtividade #livros #prumo",
+      "postado": "2026-12-15"
+    },
+    {
+      "n": 7,
+      "livro": "A Psicologia Financeira",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/007.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Aquele vizinho de carro novo é rico mesmo? 🚗\n\nEm A Psicologia Financeira, Morgan Housel lembra que o carro mostra só quanto a pessoa gastou. Riqueza de verdade é o dinheiro que você não gastou e que quase ninguém vê, mas que te dá liberdade e calma nos imprevistos. 💰\n\nDica: bateu vontade de comprar algo só para impressionar? Guarde uma parte desse valor no cofrinho.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#financaspessoais #dinheiro #educacaofinanceira #livros #prumo",
+      "postado": "2026-12-16"
+    },
+    {
+      "n": 8,
+      "livro": "As Armas da Persuasão",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/008.mp4",
+      "thumb_offset": 1500,
+      "legenda": "\"Últimas unidades!\" e você já está com o dedo no botão de comprar? 🏃‍♀️\n\nNo livro As Armas da Persuasão, Robert Cialdini mostra que tudo o que parece estar acabando passa a parecer mais valioso. O medo de perder fala mais alto e a gente decide na pressa.\n\nAntes de comprar, pergunte: eu levaria isso se tivesse de sobra na loja? Se a resposta for não, o dinheiro fica com você. 💰\n\nAs ideias desse livro estão no app Prumo, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
+      "postado": null
+    },
+    {
+      "n": 9,
+      "livro": "Hábitos Atômicos",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/009.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Melhorar só 1% por dia faz diferença? 📈\n\nEm Hábitos Atômicos, James Clear explica que pequenas melhoras se acumulam como juros. No começo parece que nada muda, e é aí que muita gente desiste. Mas é como um cubo de gelo: ele só derrete no zero, e cada grau antes contou. 🧊\n\nEscolha um passo tão pequeno que dá para fazer hoje e olhe para a direção, não só para o resultado de hoje.\n\nMais ideias desse livro no app Prumo, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
+      "postado": null
+    },
+    {
+      "n": 10,
+      "livro": "Hiperfoco",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/010.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Já leu a mesma frase três vezes e não entendeu nada? 🎯\n\nNo livro Hiperfoco, Chris Bailey explica que a atenção é um espaço pequeno. Quando o celular, a conversa e as tarefas entram juntos, ele lota, e nada recebe atenção de verdade.\n\nO caminho: uma tarefa por vez, celular longe e, quando a cabeça fugir, é só trazer de volta, sem bronca.\n\nTem mais ideias desse livro no Prumo, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
+      "postado": null
+    },
+    {
+      "n": 11,
+      "livro": "O Homem Mais Rico da Babilônia",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/011.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Você só guarda dinheiro quando sobra? 🏺\n\nUm conselho de quase cem anos, do livro O Homem Mais Rico da Babilônia: inverta a ordem e pague primeiro a você mesmo. Separe uma parte do que ganhar antes das contas, nem que seja pouco.\n\nNão precisa ser muito. Precisa ser primeiro.\n\nTem mais ideias desse livro no Prumo, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
+      "postado": null
+    },
+    {
+      "n": 12,
+      "livro": "Dinheiro: Domine esse Jogo",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/012.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Uma taxa de 1% ao ano parece pouca coisa, né? 💸\n\nEla é cobrada todo ano, sobre tudo o que você já juntou, e o que sai não volta a render para você. Com o tempo, pode virar uma fatia grande. A ideia vem do livro Dinheiro: Domine esse Jogo, de Tony Robbins.\n\nAntes de investir, pergunte as taxas e compare. Na dúvida, procure um profissional.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
+      "postado": null
+    },
+    {
+      "n": 13,
+      "livro": "Coma Aquele Sapo!",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/013.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Tem uma tarefa que você está empurrando desde segunda? 🐸\n\nNo livro Coma Aquele Sapo!, de Brian Tracy, o sapo é a tarefa mais difícil e mais importante do dia. Quanto mais você adia, maior ele parece. Por isso a ideia é comer o sapo logo cedo e, se tiver dois, começar pelo maior.\n\nÀ noite, escolha o sapo de amanhã e coloque no primeiro horário da agenda.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
+      "postado": null
+    },
+    {
+      "n": 14,
+      "livro": "Bons Hábitos, Maus Hábitos",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/014.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Você decide mudar um hábito e, uma semana depois, voltou tudo? 🔁\nNo livro Bons Hábitos, Maus Hábitos, a psicóloga Wendy Wood mostra que boa parte do dia roda no piloto automático e que a força de vontade, sozinha, cansa.\nO segredo é o atrito: deixe o hábito bom fácil e coloque obstáculos no caminho do ruim.\nDica de hoje: à noite, deixe pronto o que o seu hábito bom vai pedir amanhã.\nMais ideias desse livro no app Prumo, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#habitos #rotina #produtividade #organizacao #prumo",
+      "postado": null
+    },
+    {
+      "n": 15,
+      "livro": "Mindset",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/015.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Quando algo dá errado, você pensa \"não sou bom nisso\"? 🌱\nNo livro Mindset, Carol Dweck mostra a diferença entre ver a capacidade como algo fixo ou como algo que cresce. Quem acha que cresce vê o erro como parte do treino.\nDica de hoje: quando pensar \"não consigo\", complete com \"ainda\". Não consigo, ainda.\nMais ideias desse livro no app Prumo, em Estudos › Pílulas.\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n#mindset #crescimento #autoconhecimento #desenvolvimentopessoal #prumo",
+      "postado": null
+    },
+    {
+      "n": 16,
+      "livro": "O Poder dos Quietos",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/016.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Depois de um dia cheio de gente, você precisa de um tempo quieto para voltar ao normal? Isso tem nome. 🔋\n\nEm O Poder dos Quietos, Susan Cain mostra que introversão não é timidez: é sobre de onde vem a sua energia. Dá para sair do seu jeito pelo que importa, desde que você tenha um canto de recarga depois.\n\nDica: antes de um dia cheio, marque na agenda uma pausa quieta, nem que seja de 15 minutos.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#introversao #autoconhecimento #livros #organizacao #prumo",
+      "postado": null
+    },
+    {
+      "n": "b008",
+      "serie": "biblia",
+      "livro": "A casa sobre a rocha (Mateus 7)",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/b008.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Quando a tempestade chega, o que segura a sua casa? 🪨\n\nNo Evangelho de Mateus, capítulo 7, Jesus conta de dois homens: um construiu sobre a rocha, o outro sobre a areia. Veio a chuva, a correnteza e o vento. A casa da rocha ficou de pé.\n\nPara Jesus, a rocha é ouvir e praticar. Escolha hoje uma palavra dele e transforme numa atitude simples.\n\nMais passagens explicadas no app, na aba Oração › Bíblia em vídeo.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#biblia #fe #palavradedeus #evangelho #prumo",
+      "postado": "2026-12-17"
+    },
+    {
+      "n": 17,
+      "livro": "Essencialismo",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/017.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Você diz sim para tudo e depois não sobra tempo para nada? 🎯\n\nEm Essencialismo, Greg McKeown propõe fazer menos, porém melhor. A régua é simples: se não é um sim claro, então é um não.\n\nDica: dê uma nota de 0 a 100 para o convite. Abaixo de 90, recuse com gentileza. Cada não bem dado abre espaço para o que importa.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965\n\n#essencialismo #produtividade #foco #livros #prumo",
+      "postado": null
+    },
+    {
+      "n": 18,
+      "livro": "Foco",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/018.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Você senta para estudar e, cinco minutos depois, já está no celular? 📱\n\nNo livro Foco, Daniel Goleman mostra que a atenção funciona como um músculo. Cada vez que você percebe que se distraiu e volta, é uma repetição do treino.\n\nTeste hoje: celular em outro cômodo por 25 minutos. Se a mente fugir, só volte.\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
+      "postado": null
+    },
+    {
+      "n": "b009",
+      "serie": "biblia",
+      "livro": "Coragem para o novo (Josué 1)",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/b009.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Já teve que começar algo novo com medo de não dar conta? 🧭\n\nNo Livro de Josué, capítulo 1, Josué assume a missão de guiar o povo depois de Moisés. E ouve uma promessa: \"o SENHOR teu Deus será contigo onde quer que fores.\"\n\nA coragem não vinha de tudo ser fácil, mas de não estar sozinho. Hoje, entregue em oração o que dá medo e dê só o próximo passo.\n\nMais passagens explicadas no app Prumo, na aba Oração › Bíblia em vídeo.\nTexto bíblico: Bíblia Livre (CC BY 3.0 BR).\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
+      "postado": "2026-12-18"
+    },
+    {
+      "n": 19,
+      "livro": "Pai Rico, Pai Pobre",
+      "video": "https://prumovidaemordem.com.br/pilulas/ig/019.mp4",
+      "thumb_offset": 1500,
+      "legenda": "Aquela compra que parecia investimento te dá lucro ou só boleto? 💸\n\nEm Pai Rico, Pai Pobre, Robert Kiyosaki separa tudo em dois grupos: ativo põe dinheiro no seu bolso, passivo tira dinheiro dele todo mês.\n\nAntes de uma compra grande, pergunte: isso vai me pagar ou eu vou pagar por isso?\n\nMais ideias desse livro no app, em Estudos › Pílulas.\n\n🌐 prumovidaemordem.com.br\n🍎 apps.apple.com/app/prumo-vida-em-ordem/id6832061965",
+      "postado": null
+    }
+  ]
 }

@@ -8138,7 +8138,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.58";
+const PRUMO_V="3.59";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12838,6 +12838,57 @@ try{const q=new URLSearchParams(location.search);if(q.get("go")==="biblia"){hist
    const nome=S.pet&&S.pet.name&&S.profile.pet!==false?esc(S.pet.name):"";
    openModal("Atualize o aplicativo",`<div class="stack" style="text-align:center">${art}<p style="margin:0">Tem uma versão nova do Prumo na ${p==="ios"?"App Store":"Google Play"}.${nome?` ${nome} já está esperando por lá!`:""}</p>${j[p].novidades?`<p class="small muted" style="margin:0">${esc(j[p].novidades)}</p>`:""}<a class="btn block" href="${LOJA[p]}" target="_blank" rel="noopener" style="text-decoration:none">Atualizar</a><button class="btn ghost block" data-act="closeModal">Agora não</button></div>`)}catch(e){}}
  const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(!feito&&S.profile&&S.profile.created)setTimeout(checar,2500)}catch(e){}return x};
+}
+
+/* 278: recompensas do porquinho (18/12)
+   Antes os pontos vinham quase só de estudos; 72% das pessoas com porquinho não tinham nenhum item.
+   Agora tudo rende pontos (finanças, oração, água, tarefas, Pílulas e Bíblia), o porquinho tem NÍVEL (barra que enche),
+   a cada 5 níveis ganha uma roupa de presente (sem gastar pontos, via S.pet.gifts), todo mundo ganha o laço de boas-vindas
+   e a loja tem 4 roupas novas. Presentes não descontam pontos (o desconto está em 276-whatsapp-incentivo.js). */
+{
+ /* ---- roupas novas (cores novas de peças que já existem) ---- */
+ const NOVAS=[{id:"bone_rosa",n:"Boné rosa",slot:"head",cost:80,base:"bone",hue:180},{id:"cachecol_azul",n:"Cachecol azul",slot:"neck",cost:70,base:"cachecol",hue:180},
+  {id:"camiseta_verde",n:"Camiseta verde",slot:"body",cost:60,base:"camiseta",hue:240},{id:"gorro_roxo",n:"Gorro roxo",slot:"head",cost:70,base:"gorro",hue:60}];
+ try{for(const a of NOVAS)if(!ACCESSORIES.some(x=>x.id===a.id))ACCESSORIES.push({id:a.id,n:a.n,slot:a.slot,cost:a.cost})}catch(e){}
+ {const _a=accSVG;accSVG=function(id,x,y,s){const nv=NOVAS.find(a=>a.id===id);if(!nv)return _a.apply(this,arguments);
+  const fid="hr_"+id;return `<filter id="${fid}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${nv.hue}"/></filter><g filter="url(#${fid})">${_a(nv.base,x,y,s)}</g>`}}
+
+ /* ---- pontos de tudo ---- */
+ let cache={t:0,v:null};
+ function extra(){if(cache.v&&Date.now()-cache.t<1500)return cache.v;const r={fin:0,azul:0,fut:0,task:0,ora:0,agua:0,leit:0};
+  try{const dias=new Set(Object.keys(S.checkins||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)));
+   const docs=finDocs()||{};const cur=mkey();
+   for(const key of Object.keys(docs)){if(!/^m\d{6}$/.test(key))continue;const k=key.slice(1,5)+"-"+key.slice(5);const m=monthData(k);
+    m.expenses.forEach(e=>{const d=e.added||e.date;if(d)dias.add(d)});m.incomes.forEach(e=>{if(e.date)dias.add(e.date)});
+    try{const t=totals(k,false);if(t.income>0){if(k<cur&&t.spent<=t.income)r.azul+=30;const plan=planFor(refIncome(k));const alvo=refIncome(k)*plan.F/100;if(alvo>0&&t.b.F>=alvo)r.fut+=20}}catch(e){}}
+   r.fin=[...dias].filter(d=>d<=today()).length*2}catch(e){}
+  try{r.task=+((S.tasks||{}).doneTotal)||0}catch(e){}
+  try{r.ora=Object.values((S.prayer||{}).log||{}).filter(x=>x&&Object.values(x).some(Boolean)).length*2}catch(e){}
+  try{const g=waterGoal();r.agua=Object.values(((S.food||{}).water)||{}).filter(v=>(+v||0)>=g).length}catch(e){}
+  try{r.leit=Object.keys(((S.pil||{}).read)||{}).length+Object.keys(((S.bib||{}).read)||{}).length}catch(e){}
+  r.total=r.fin+r.azul+r.fut+r.task+r.ora+r.agua+r.leit;cache={t:Date.now(),v:r};return r}
+ window.pigExtra=extra;
+ const _dp=devPoints;devPoints=function(){const r=_dp.apply(this,arguments);const x=extra().total;return{...r,earned:r.earned+x,avail:r.avail+x}};
+
+ /* ---- nível: do nível N para o N+1 precisa de 40 + 20×(N−1) pontos ganhos ---- */
+ const need=n=>40+20*(n-1);
+ window.pigLevel=function(){let e=devPoints().earned,n=1;while(e>=need(n)&&n<99){e-=need(n);n++}return{n,cur:e,need:need(n)}};
+ const presentes=()=>ACCESSORIES.filter(a=>a.cost>0&&!S.pet.owned[a.id]).sort((a,b)=>a.cost-b.cost);
+ function dar(a,msg){S.pet.gifts=S.pet.gifts||{};S.pet.gifts[a.id]=today();try{wdGive(a,msg)}catch(e){S.pet.owned[a.id]=today();commit();toast(msg)}}
+ function checar(){try{if(!S.profile||!S.profile.created||S.profile.pet===false||!S.pet||Store.demo&&!window.__testPig)return;
+  S.pet.gifts=S.pet.gifts||{};const nome=S.pet.name||"O porquinho";
+  if(!S.pet.gifts.laco&&!S.pet.owned.laco){const a=ACCESSORIES.find(x=>x.id==="laco");if(a){dar(a,`🎀 ${nome} ganhou um laço de boas-vindas! Agora tudo que você faz no Prumo rende pontos para o guarda-roupa.`);return}}
+  const L=pigLevel().n;if(!S.pet.lvl){S.pet.lvl=L;commit();if(L>1)setTimeout(()=>toast(`⭐ Novidade: agora finanças, oração, água e tarefas também rendem pontos. ${nome} já está no nível ${L}!`,6000),1200);return}
+  if(L>S.pet.lvl){const de=S.pet.lvl;S.pet.lvl=L;let ganhou=false;for(let n=de+1;n<=L;n++)if(n%5===0){const a=presentes()[0];if(a){dar(a,`⭐ Nível ${n}! ${nome} ganhou de presente: ${a.n}.`);ganhou=true}}
+   if(!ganhou){commit();toast(`⭐ ${nome} subiu para o nível ${L}!`)}}}catch(e){}}
+ const _r=render;render=function(){const x=_r.apply(this,arguments);clearTimeout(checar.t);checar.t=setTimeout(checar,1200);return x};
+
+ /* ---- tela do porquinho: barra de nível e como ganhar pontos ---- */
+ const _vp=viewPig;viewPig=function(){let h=_vp.apply(this,arguments);try{if(S.profile.pet===false)return h;const lv=pigLevel(),x=extra();
+  const card=`<div class="card stack" style="gap:8px"><div class="row between"><b>⭐ Nível ${lv.n}</b><span class="small muted num">${lv.cur}/${lv.need} pontos</span></div><div class="meter"><i style="width:${Math.round(lv.cur/lv.need*100)}%;background:var(--primary,#D9547F)"></i></div><span class="tiny muted">A cada 5 níveis, uma roupa de presente. Próximo presente no nível ${lv.n+(5-lv.n%5)}.</span></div>`;
+  const como=`<p class="small muted">Como ganhar pontos: registrar as finanças no dia (2), fechar o mês no azul (30), pagar o futuro no mês (20), oração do dia (2), tarefa concluída (1), meta de água (1), Pílula ou passagem da Bíblia lida (1), estudar (1 a cada 5 min), meditar e registrar refeições.</p>`;
+  h=h.replace(/<p class="small muted">Ganhe pontos estudando:[^<]*<\/p>/,como);
+  const i=h.indexOf('<div class="section"><div class="row between"><div class="label">Guarda-roupa');if(i>=0)h=h.slice(0,i)+card+h.slice(i)}catch(e){}return h};
 }
 
 /* início */

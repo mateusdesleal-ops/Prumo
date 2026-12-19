@@ -769,6 +769,76 @@
      "e": "Somar à próxima faz o valor crescer a cada etapa, como uma bola de neve."
     }
    ]
+  },
+  {
+   "id": "efeitocumulativo",
+   "t": "O Efeito Cumulativo",
+   "a": "Darren Hardy",
+   "y": 2010,
+   "cat": "habitos",
+   "e": "🌱",
+   "c": "#2E6B4F",
+   "f": "Pequenas escolhas, repetidas com constância ao longo do tempo, constroem resultados grandes, para o bem ou para o mal. O que muda a vida é o que você faz todo dia.",
+   "s": "Darren Hardy, editor de uma revista americana sobre sucesso pessoal, reúne neste livro uma ideia simples: não existe virada mágica. Os resultados que temos hoje são a soma de escolhas pequenas que parecem não fazer diferença no dia a dia. O livro mostra como perceber essas escolhas, criar rotinas e manter o ritmo.",
+   "l": [
+    {
+     "t": "Escolhas pequenas, resultados grandes",
+     "x": "Uma sobremesa a mais, dez minutos de leitura, uma compra por impulso: sozinhas, essas escolhas não mudam nada. Repetidas por meses, mudam muito. O autor chama isso de efeito cumulativo. O perigo é que, no começo, você não vê o resultado, nem do lado bom nem do lado ruim, e por isso desiste ou relaxa cedo demais."
+    },
+    {
+     "t": "Anote para enxergar",
+     "x": "Hardy sugere anotar por um tempo tudo o que você quer mudar: cada gasto, cada refeição, cada hora no celular. Não é para se culpar, e sim para enxergar. Muita coisa acontece no automático e só aparece quando vai para o papel. Ver os números com clareza costuma ser o primeiro passo para escolher diferente."
+    },
+    {
+     "t": "Troque o hábito, não só a vontade",
+     "x": "Força de vontade acaba. Por isso o livro propõe entender o que dispara cada mau hábito e mexer no ambiente: tirar de perto o que atrapalha, deixar à mão o que ajuda e trocar uma rotina ruim por outra melhor. Também sugere ligar o hábito a um motivo forte, que faça sentido para você."
+    },
+    {
+     "t": "Ritmo é tudo",
+     "x": "Começar é difícil, como empurrar um carro parado. Mas, quando ele anda, fica mais fácil mantê-lo em movimento. O autor chama isso de embalo. Rotinas fixas, no mesmo horário, ajudam a ganhar esse embalo. E parar por muito tempo cobra caro: recomeçar costuma ser mais pesado do que continuar."
+    },
+    {
+     "t": "Cuide do que entra e de quem está perto",
+     "x": "O que você lê, assiste e escuta, e as pessoas com quem mais convive, influenciam as suas escolhas sem você perceber. O livro convida a escolher melhor essas influências e a procurar gente que puxe você para cima. Também incentiva fazer um pouco além do esperado, porque esse pouco a mais também se acumula."
+    }
+   ],
+   "ap": {
+    "d": "Escolha uma coisa para acompanhar por uma semana: seus gastos em Finanças ou um hábito na sua rotina. Anote todo dia, sem se julgar. No fim da semana, olhe o total e escolha uma pequena mudança para repetir.",
+    "go": "fin",
+    "b": "Abrir Finanças"
+   },
+   "q": [
+    {
+     "p": "Por que muita gente desiste cedo de um bom hábito, segundo o livro?",
+     "o": [
+      "Porque o hábito é difícil demais",
+      "Porque no começo o resultado não aparece",
+      "Porque falta dinheiro"
+     ],
+     "c": 1,
+     "e": "Os efeitos das pequenas escolhas demoram a aparecer, e isso faz muita gente desistir antes da hora."
+    },
+    {
+     "p": "Qual é o primeiro passo que o autor sugere para mudar?",
+     "o": [
+      "Anotar o que você faz",
+      "Fazer uma mudança radical",
+      "Esperar a motivação"
+     ],
+     "c": 0,
+     "e": "Anotar ajuda a enxergar escolhas que acontecem no automático."
+    },
+    {
+     "p": "O que o livro chama de embalo?",
+     "o": [
+      "A sorte de começar bem",
+      "O ritmo que facilita continuar depois que você começou",
+      "A pressa para terminar"
+     ],
+     "c": 1,
+     "e": "Como um carro que já está andando, manter o ritmo é mais fácil do que recomeçar do zero."
+    }
+   ]
   }
  ]
 }

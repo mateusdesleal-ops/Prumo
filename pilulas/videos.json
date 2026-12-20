@@ -275,6 +275,30 @@
    "poster": "https://prumovidaemordem.com.br/pilulas/v/023.jpg",
    "dur": 38,
    "em": "2026-12-19"
+  },
+  {
+   "n": 24,
+   "livro": "principio8020",
+   "lt": "O Princípio 80/20",
+   "la": "Richard Koch",
+   "c": "#9A4A1C",
+   "t": "Você trabalha o dia inteiro e sente que quase nada andou?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/024.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/024.jpg",
+   "dur": 41,
+   "em": "2026-12-20"
+  },
+  {
+   "n": 25,
+   "livro": "arrumacao",
+   "lt": "A Mágica da Arrumação",
+   "la": "Marie Kondo",
+   "c": "#C98AA0",
+   "t": "Você arruma a casa no sábado e, na quarta, está tudo bagunçado de novo?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/025.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/025.jpg",
+   "dur": 41,
+   "em": "2026-12-20"
   }
  ]
 }

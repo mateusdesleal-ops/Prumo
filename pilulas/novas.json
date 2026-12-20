@@ -839,6 +839,76 @@
      "e": "Como um carro que já está andando, manter o ritmo é mais fácil do que recomeçar do zero."
     }
    ]
+  },
+  {
+   "id": "principio8020",
+   "t": "O Princípio 80/20",
+   "a": "Richard Koch",
+   "y": 1997,
+   "cat": "foco",
+   "e": "🎯",
+   "c": "#9A4A1C",
+   "f": "Poucas coisas trazem a maior parte dos resultados. Descobrir quais são e dar mais tempo a elas vale mais do que tentar fazer tudo.",
+   "s": "Richard Koch, consultor e empresário inglês, popularizou uma observação antiga do economista Vilfredo Pareto: os resultados quase nunca se distribuem por igual. Uma pequena parte das causas costuma responder pela maior parte dos efeitos. O livro mostra como usar essa ideia no trabalho, no tempo, no dinheiro e nas relações, para fazer menos coisas e fazer melhor.",
+   "l": [
+    {
+     "t": "O mundo não é equilibrado",
+     "x": "A gente costuma achar que cada esforço vale o mesmo. Koch mostra que não é assim: poucos clientes trazem a maior parte das vendas, poucas roupas são as que você mais usa, poucos hábitos explicam boa parte do seu bem-estar. O 80/20 não é uma conta exata, é um jeito de lembrar que esforço e resultado costumam ser desiguais."
+    },
+    {
+     "t": "Ache os poucos que importam",
+     "x": "O primeiro passo é olhar com calma e perguntar: entre tudo o que eu faço, o que traz mais resultado? Quais tarefas, gastos ou pessoas pesam mais? O autor sugere desconfiar do óbvio e procurar esses poucos pontos fortes, porque muitas vezes eles ficam escondidos no meio de muita coisa sem importância."
+    },
+    {
+     "t": "Faça menos, e melhor",
+     "x": "Depois de achar o que mais importa, a proposta é dar mais tempo e energia a isso e cortar ou simplificar o resto. Não é trabalhar mais horas, e sim trocar volume por escolha. Para Koch, boa parte da correria do dia a dia vem de encher o tempo com coisas que quase não mudam o resultado."
+    },
+    {
+     "t": "O seu tempo também é 80/20",
+     "x": "Segundo o livro, uma pequena parte do seu tempo costuma produzir a maior parte do que você realiza e do que te faz feliz. Em vez de só correr mais rápido, vale perguntar em quais momentos você rende e se sente bem de verdade, e tentar ter mais deles na semana."
+    },
+    {
+     "t": "Pessoas e alegrias que pesam mais",
+     "x": "A mesma ideia vale para a vida pessoal. Poucas relações costumam trazer a maior parte do apoio e da alegria que sentimos. Koch convida a cuidar melhor dessas pessoas e das atividades que mais fazem bem, em vez de espalhar a atenção um pouquinho por tudo."
+    }
+   ],
+   "ap": {
+    "d": "Abra a sua Agenda e olhe as tarefas desta semana. Marque as duas ou três que mais fariam diferença e coloque essas primeiro no dia. O resto pode esperar, ficar mais simples ou sair da lista.",
+    "go": "agenda",
+    "b": "Abrir Agenda"
+   },
+   "q": [
+    {
+     "p": "O que o número 80/20 quer lembrar?",
+     "o": [
+      "Que tudo deve ser dividido em partes iguais",
+      "Que poucas causas costumam trazer a maior parte dos resultados",
+      "Que é preciso trabalhar 80% do dia"
+     ],
+     "c": 1,
+     "e": "O número não é exato: é um lembrete de que esforço e resultado costumam ser desiguais."
+    },
+    {
+     "p": "O que o livro propõe depois de achar o que mais importa?",
+     "o": [
+      "Fazer tudo mais rápido",
+      "Dar mais tempo ao que importa e simplificar o resto",
+      "Trabalhar mais horas por dia"
+     ],
+     "c": 1,
+     "e": "A ideia é trocar volume por escolha: menos coisas, feitas com mais atenção."
+    },
+    {
+     "p": "Para o autor, a regra 80/20 vale só para empresas?",
+     "o": [
+      "Sim, só para vendas",
+      "Não, vale também para o tempo e para as relações",
+      "Só vale para dinheiro"
+     ],
+     "c": 1,
+     "e": "Koch aplica a ideia ao tempo, às pessoas e às alegrias do dia a dia."
+    }
+   ]
   }
  ]
 }

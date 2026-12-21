@@ -1,4 +1,12 @@
 {
- "ios": {"v": "3.34", "loja": "1.16", "novidades": ""},
- "android": {"v": "3.34", "loja": "1.0", "novidades": ""}
+ "ios": {
+  "v": "3.60",
+  "loja": "1.17",
+  "novidades": "Seu porquinho agora sobe de nível com tudo o que você faz no Prumo e ganha roupinhas novas. Cadastro mais rápido, lembretes no horário certo e vídeos da Bíblia."
+ },
+ "android": {
+  "v": "3.34",
+  "loja": "1.0",
+  "novidades": ""
+ }
 }

@@ -8138,7 +8138,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.64";
+const PRUMO_V="3.65";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13113,6 +13113,41 @@ document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="parMes"&&e
  const _f=A.onbFinish;A.onbFinish=function(){const r=_f.apply(this,arguments);try{if(S.profile&&!S.profile.tourVisto)setTimeout(abrir,700)}catch(e){}return r};
  const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);const card=`<div class="card row between" style="gap:10px"><span class="small">Primeira vez por aqui? Veja um resumo do app.</span><button class="btn ghost sm" data-act="tourVer">Ver o tour de novo</button></div>`;
   const j=h.lastIndexOf("</div>");return j>=0?h.slice(0,j)+card+h.slice(j):h+card};
+}
+
+/* 282: Entrar com o Google (21/12, sugestão do teste fechado do Google Play)
+   Liga/desliga sem build: ../prumo/app-flags.json {"google":true}. Só no site e no Android:
+   no iPhone a Apple exige "Entrar com a Apple" junto (regra 4.8), então lá o botão não aparece.
+   Site: redireciona para o Google e volta (o Supabase lê o token na volta).
+   Android: abre o Google no navegador (@capacitor/browser) e volta pelo link br.com.prumovidaemordem.app://login
+   (intent-filter colocado no build do Codemagic; @capacitor/app avisa a volta). */
+{
+ const GFLAG={google:false};
+ const plat=()=>(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform())||"web";
+ const NATIVO=()=>plat()!=="web";
+ const VOLTA="br.com.prumovidaemordem.app://login";
+ (async()=>{try{const u=(NATIVO()?"https://prumovidaemordem.com.br/":"")+"app-flags.json?t="+Date.now();const r=await fetch(u,{cache:"no-store"});if(r.ok){Object.assign(GFLAG,await r.json());if(typeof AUTH!=="undefined"&&!SESSION)render()}}catch(e){}})();
+ const pode=()=>!!(GFLAG.google&&typeof sb!=="undefined"&&sb&&plat()!=="ios");
+ const G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+ const _va=viewAuth;viewAuth=function(){const h=_va.apply(this,arguments);if(!pode()||!["entrar","criar"].includes(AUTH.mode))return h;
+  const bt=`<div class="row" style="gap:10px;align-items:center;margin:2px 0"><span style="flex:1;height:1px;background:var(--line)"></span><span class="tiny muted">ou</span><span style="flex:1;height:1px;background:var(--line)"></span></div>
+  <button class="btn ghost block" data-act="authGoogle" ${AUTH.busy?"disabled":""} style="display:flex;gap:10px;justify-content:center;align-items:center;background:var(--surface,#fff);border:1px solid var(--line)">${G}<span>Continuar com o Google</span></button>`;
+  const k=h.indexOf('data-act="authGo"');if(k<0)return h;const e=h.indexOf("</button>",k)+9;return h.slice(0,e)+bt+h.slice(e)};
+ async function deVolta(url){try{const B=window.Capacitor.Plugins.Browser;if(B)B.close().catch(()=>{})}catch(e){}
+  const u=new URL(url.replace(VOLTA,"https://x/login"));const hp=new URLSearchParams((u.hash||"").slice(1));
+  try{if(hp.get("access_token")){const r=await sb.auth.setSession({access_token:hp.get("access_token"),refresh_token:hp.get("refresh_token")});if(r.error)throw r.error}
+   else if(u.searchParams.get("code")){const r=await sb.auth.exchangeCodeForSession(u.searchParams.get("code"));if(r.error)throw r.error}
+   else if(u.searchParams.get("error")||hp.get("error")){throw new Error(u.searchParams.get("error_description")||hp.get("error_description")||"cancelado")}
+   AUTH.busy=false;AUTH.msg=""}catch(e){AUTH.busy=false;AUTH.ok=false;AUTH.msg="Não deu para entrar com o Google. Tente de novo ou use e-mail e senha.";render()}}
+ try{const AP=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(AP&&AP.addListener)AP.addListener("appUrlOpen",ev=>{if(ev&&ev.url&&ev.url.startsWith(VOLTA))deVolta(ev.url)})}catch(e){}
+ A.authGoogle=async()=>{if(!pode())return;AUTH.busy=true;AUTH.msg="";render();
+  try{if(NATIVO()){const B=window.Capacitor.Plugins.Browser;if(!B)throw new Error("sem navegador");
+    const {data,error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:VOLTA,skipBrowserRedirect:true}});if(error)throw error;
+    await B.open({url:data.url,presentationStyle:"popover"});setTimeout(()=>{if(AUTH.busy&&!SESSION){AUTH.busy=false;render()}},60000)}
+   else{const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0].split("?")[0]}});if(error)throw error}}
+  catch(e){AUTH.busy=false;AUTH.ok=false;AUTH.msg="Não deu para abrir o Google agora. Tente de novo ou use e-mail e senha.";render()}};
+ // conta nova pelo Google: já sugere o primeiro nome no cadastro
+ const _vo=viewOnboarding;viewOnboarding=function(){try{if(typeof ONB!=="undefined"&&!ONB.name&&SESSION&&SESSION.user){const n=(SESSION.user.user_metadata||{}).full_name||(SESSION.user.user_metadata||{}).name;if(n)ONB.name=String(n).split(" ")[0]}}catch(e){}return _vo.apply(this,arguments)};
 }
 
 /* início */

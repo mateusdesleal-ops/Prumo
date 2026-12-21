@@ -8139,7 +8139,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.65";
+const PRUMO_V="3.66";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -12826,7 +12826,8 @@ try{const q=new URLSearchParams(location.search);if(q.get("go")==="biblia"){hist
    na build mais nova aprovada em cada loja. Se o app aberto tem código mais antigo, mostra o aviso (no máximo 1 vez por dia).
    Quando a Apple/Google aprovar uma build nova: atualizar ../prumo/app-versao.json com o PRUMO_V daquela build. */
 {
- const LOJA={ios:"https://apps.apple.com/app/prumo-vida-em-ordem/id6832061965",android:"https://play.google.com/store/apps/details?id=br.com.prumovidaemordem.app"};
+ // itms-apps:// e market:// abrem direto o app da loja (21/12); o https fica de reserva
+ const LOJA={ios:"itms-apps://apps.apple.com/app/id6832061965",android:"market://details?id=br.com.prumovidaemordem.app"};
  const plat=()=>{try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return"";return C.getPlatform()==="android"?"android":"ios"}catch(e){return""}};
  const vnum=v=>String(v||"0").split(".").map(n=>+n||0).reduce((s,n,i)=>s+n/Math.pow(1000,i),0);
  let feito=false;

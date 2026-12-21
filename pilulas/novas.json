@@ -909,6 +909,76 @@
      "e": "Koch aplica a ideia ao tempo, às pessoas e às alegrias do dia a dia."
     }
    ]
+  },
+  {
+   "id": "desafiosequipes",
+   "t": "Os 5 Desafios das Equipes",
+   "a": "Patrick Lencioni",
+   "y": 2002,
+   "cat": "pessoas",
+   "e": "🧩",
+   "c": "#2E5A8A",
+   "f": "Equipes travam menos por falta de talento e mais por falta de confiança. Quando as pessoas se abrem, discutem de verdade e se cobram, o resultado aparece.",
+   "s": "Patrick Lencioni, consultor americano de liderança, conta a história de uma diretora que assume uma empresa cheia de gente talentosa, mas que não funciona como time. A partir dessa fábula, ele descreve cinco problemas que se encadeiam, um puxando o outro, e mostra como uma equipe pode vencer cada um. Vale para o trabalho, para a família e para qualquer grupo que precisa andar junto.",
+   "l": [
+    {
+     "t": "Confiança começa em admitir fraquezas",
+     "x": "Para Lencioni, a base de tudo é a confiança, mas não a de achar que o colega é competente. É a de poder dizer \"errei\", \"não sei\" ou \"preciso de ajuda\" sem medo de ser julgado. Quando alguém mais experiente faz isso primeiro, os outros se sentem livres para fazer também, e o grupo para de gastar energia se protegendo."
+    },
+    {
+     "t": "Paz demais pode ser um mau sinal",
+     "x": "Reunião em que ninguém discorda parece tranquila, mas o autor chama isso de harmonia artificial. As críticas não somem: vão para o corredor, para a conversa paralela, para a reclamação depois. Discutir ideias com franqueza, sem atacar pessoas, é sinal de uma equipe saudável, e não de briga."
+    },
+    {
+     "t": "Sem debate, ninguém se compromete",
+     "x": "Quem não pôde dar a sua opinião dificilmente veste a camisa de uma decisão. O livro defende que nem sempre é preciso todos concordarem, mas é preciso que todos sejam ouvidos. Depois, a decisão precisa ficar clara: o que foi combinado, quem faz o quê e até quando, para ninguém sair da sala com uma ideia diferente."
+    },
+    {
+     "t": "Cobrar o colega também é cuidado",
+     "x": "Em muitos grupos, só o chefe chama a atenção quando algo não vai bem. Lencioni mostra que as equipes mais fortes são as que se cobram entre si, com respeito. Evitar uma conversa desconfortável para não criar clima ruim acaba sendo injusto com quem está fazendo a sua parte."
+    },
+    {
+     "t": "O placar do time vem primeiro",
+     "x": "O último desafio é quando cada um cuida só da própria imagem, do próprio setor ou da própria meta. A proposta é deixar bem claro qual é o resultado comum e olhar para ele com frequência. Quando todos sabem qual é o placar que importa, fica mais fácil deixar o ego de lado e ajudar quem precisa."
+    }
+   ],
+   "ap": {
+    "d": "Abra a Agenda e marque uma conversa curta com sua equipe ou com a sua família. Combinem um objetivo comum para a próxima semana e pergunte: o que a gente não está falando? Anote quem fica com cada parte.",
+    "go": "agenda",
+    "b": "Abrir Agenda"
+   },
+   "q": [
+    {
+     "p": "Que tipo de confiança é a base de uma equipe, segundo o livro?",
+     "o": [
+      "Achar que todo mundo é muito competente",
+      "Poder admitir erros e pedir ajuda sem medo",
+      "Nunca discordar do líder"
+     ],
+     "c": 1,
+     "e": "É a confiança de se mostrar vulnerável: dizer que errou ou que precisa de ajuda."
+    },
+    {
+     "p": "O que Lencioni chama de harmonia artificial?",
+     "o": [
+      "Quando ninguém discorda na reunião, mas as críticas aparecem depois",
+      "Quando a equipe briga o tempo todo",
+      "Quando o time ouve música junto"
+     ],
+     "c": 0,
+     "e": "É a falsa paz: as discordâncias não somem, só vão para fora da sala."
+    },
+    {
+     "p": "Para alguém se comprometer com uma decisão, o que mais ajuda?",
+     "o": [
+      "Todos concordarem com tudo",
+      "Ter sido ouvido e sair com o combinado claro",
+      "Receber a decisão por escrito do chefe"
+     ],
+     "c": 1,
+     "e": "Nem sempre há consenso, mas quem foi ouvido e sabe o que foi decidido se compromete mais."
+    }
+   ]
   }
  ]
 }

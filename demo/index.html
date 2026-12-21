@@ -8139,7 +8139,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.63";
+const PRUMO_V="3.64";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13077,6 +13077,43 @@ document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="parMes"&&e
  {const _vp=viewPig;viewPig=function(){let h=_vp.apply(this,arguments);if(today()>ACC_NOVO_ATE)return h;
   for(const a of NOVOS)h=h.replace(`data-v="${a.id}"`,`data-v="${a.id}" style="position:relative"`).replace(`<span>${a.n}</span>`,`<span>${a.n}</span><b style="position:absolute;top:6px;right:6px;background:var(--pig-deep);color:#fff;font-size:10px;line-height:1;padding:3px 6px;border-radius:999px;letter-spacing:.02em">Novo</b>`);
   return h}}
+}
+
+/* 281: olhinho nos campos de senha + tour rápido de boas-vindas (21/12, sugestões do teste fechado do Google Play)
+   - Todo campo de senha da conta ganha um botão para mostrar/esconder o que foi digitado.
+   - Quem acaba de criar a conta vê um tour de 4 telas (dá para pular). Dá para rever em Perfil › "Ver o tour de novo". */
+{
+ const OLHO='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+ const FECHADO='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A11 11 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+ function olhinhos(root){(root||document).querySelectorAll('input[type="password"][autocomplete$="password"]:not([data-eyed])').forEach(i=>{
+  i.dataset.eyed=1; // só os campos de senha da conta (entrar, criar, trocar senha); PIN e senha de PDF ficam como estão
+  const w=document.createElement("span");w.style.cssText="position:relative;display:block";i.parentNode.insertBefore(w,i);w.appendChild(i);i.style.paddingRight="48px";
+  const b=document.createElement("button");b.type="button";b.className="eyeBtn";b.setAttribute("aria-label","Mostrar senha");b.innerHTML=OLHO;
+  b.style.cssText="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:var(--muted,#8a7a80);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0";
+  b.addEventListener("click",ev=>{ev.preventDefault();ev.stopPropagation();const show=i.type==="password";i.type=show?"text":"password";b.innerHTML=show?FECHADO:OLHO;b.setAttribute("aria-label",show?"Esconder senha":"Mostrar senha");i.focus()});
+  w.appendChild(b)})}
+ new MutationObserver(()=>olhinhos()).observe(document.documentElement,{childList:true,subtree:true});
+ setTimeout(()=>olhinhos(),0);
+
+ /* ---- tour ---- */
+ const TELAS=()=>[
+  ["🐷","Este é o seu porquinho","Ele acompanha o seu dia, deixa um recado e cresce com você: tudo o que você faz no Prumo vira pontos, nível e roupinha nova."],
+  ["💰","Finanças, grátis para sempre","Anote um gasto em segundos (digitando, falando ou com foto), crie cofrinhos com meta e veja se uma compra cabe no mês antes de decidir."],
+  ["📅","Agenda, saúde e estudos","Tarefas e lembretes, água, alimentação e exercícios, cursos e resumos de livros. Tudo pelas abas lá embaixo."],
+  ["🙏","E tem espaço para a fé","Se quiser, ligue a aba de oração: orações do dia e a Bíblia em vídeo, também grátis."]];
+ const T={i:0};
+ function corpo(){const t=TELAS(),[ic,ti,tx]=t[T.i],ult=T.i===t.length-1;
+  return `<div class="stack" style="gap:14px;text-align:center;padding-top:4px"><div style="font-size:72px;line-height:1">${ic}</div><h3 style="margin:0">${ti}</h3><p class="muted" style="margin:0">${tx}</p>
+  <div class="row" style="justify-content:center;gap:6px">${t.map((_,k)=>`<span style="width:${k===T.i?20:8}px;height:8px;border-radius:4px;background:${k===T.i?"var(--pig-deep,#D9547F)":"var(--line,#e5dde0)"}"></span>`).join("")}</div>
+  <button class="btn block" data-act="${ult?"tourFim":"tourProx"}">${ult?"Começar":"Próximo"}</button>${ult?"":`<button class="btn ghost block" data-act="tourFim">Pular</button>`}</div>`}
+ function abrir(){T.i=0;openModal("Bem-vindo ao Prumo",`<div id="tourBox">${corpo()}</div>`)}
+ Object.assign(A,{
+  tourProx:()=>{T.i++;const b=$("#tourBox");if(b)b.innerHTML=corpo()},
+  tourFim:()=>{closeModal();if(S.profile&&!S.profile.tourVisto){S.profile.tourVisto=1;commit()}},
+  tourVer:()=>abrir()});
+ const _f=A.onbFinish;A.onbFinish=function(){const r=_f.apply(this,arguments);try{if(S.profile&&!S.profile.tourVisto)setTimeout(abrir,700)}catch(e){}return r};
+ const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);const card=`<div class="card row between" style="gap:10px"><span class="small">Primeira vez por aqui? Veja um resumo do app.</span><button class="btn ghost sm" data-act="tourVer">Ver o tour de novo</button></div>`;
+  const j=h.lastIndexOf("</div>");return j>=0?h.slice(0,j)+card+h.slice(j):h+card};
 }
 
 /* início */

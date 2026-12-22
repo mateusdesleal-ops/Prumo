@@ -8151,7 +8151,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.69";
+const PRUMO_V="3.70";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13424,7 +13424,7 @@ function chsFormHTML(c){const sc=c.sc||{};const started=c.id&&today()>=c.start;
  </div></details>
  <span class="tiny muted">A pontuação trava quando o desafio começa.</span></div>`}
 function chsOptsRender(){const un=(document.getElementById("chs_un")||{}).value,modo=(document.getElementById("chs_modo")||{}).value;const unN=(document.getElementById("chs_unn")||{}).value;
- const opt=(k,v,e,t,d,on)=>`<button type="button" class="chsopt ${on?"on":""}" data-act="chsPick" data-k="${k}" data-v="${v}"><span class="chsopt-e">${e}</span><span><b>${t}</b><br><span class="tiny muted">${d}</span></span></button>`;
+ const opt=(k,v,e,t,d,on)=>`<button type="button" class="chsopt ${on?"on":""}" data-act="chsPick" data-k="${k}" data-v="${v}"><span class="chsopt-e">${e}</span><span class="grow"><b>${t}</b><br><span class="tiny muted">${d}</span></span>${k==="modo"?`<span class="chsinfo" role="button" tabindex="0" data-act="chsInfo" data-v="${v}" title="Toque para ver como os pontos são contados" aria-label="Como os pontos são contados">i</span>`:""}</button>`;
  const T=document.getElementById("chs_tipos");if(T)T.innerHTML=CHS_TIPOS.map(([v,e,t,d])=>opt("un",v,e,t,d,v===un)).join("");
  const M=document.getElementById("chs_modos");if(M)M.innerHTML=chsModos(un,unN).map(([v,e,t,d])=>opt("modo",v,e,t,d,v===modo)).join("")}
 function chsFormRead(){if(!document.getElementById("chs_modo"))return null;const g=id=>(document.getElementById(id)||{}).value;const ck=id=>!!(document.getElementById(id)||{}).checked;
@@ -13457,9 +13457,9 @@ function chsLogs(d,onlyHk){const T=TEAM;try{TEAM=null;return withPersonal(()=>{c
 function chsBox(c){const sc=c.sc;const d=UI.chDay||today();
  const lvIn=sc.modo==="niveis"&&sc.pess&&!chsL1(c,ME.uid)?`<label class="field"><span>Sua meta do dia (em ${chsUn(sc)})</span><input id="chs_l1" type="number" inputmode="decimal" min="0" step="any" placeholder="Ex.: ${sc.un==="mov"?20:sc.un==="min"?20:sc.un==="km"?3:1}"><span class="tiny muted">Bater a meta = 1 ponto, o dobro = 2, o triplo = 3. Escolha com honestidade: ela não muda depois.</span></label>`:"";
  if(sc.un==="mov"){if(sc.src==="relogio"){const ls=chsLogs(d,true);UI.chsRows=ls;
-   return `<div class="card flat stack-s" id="chs_box"><b class="small">Treinos do relógio/App Saúde ${d===today()?"hoje":"ontem"}</b>${ls.length?ls.map(a=>`<span class="small">• ${esc((EXT[a.type]||EXT.outro).n)}: ${a.min} min${a.n?` · ${chsN(a.n)} ${(EXT[a.type].q||{}).u||""}`:""}</span>`).join(""):`<span class="small">Nenhum treino sincronizado ${d===today()?"hoje":"ontem"}. Neste desafio só valem treinos do relógio ou do App Saúde: abra a Saúde do Prumo para sincronizar.</span>`}${lvIn}<p class="small" id="chs_tot" style="margin:0"></p></div>`}
+   return `<div class="card flat stack-s" id="chs_box"><div class="row between"><b class="small">Treinos do relógio/App Saúde ${d===today()?"hoje":"ontem"}</b><span class="chsinfo" role="button" tabindex="0" data-act="chsInfo" data-c="${c.id}" aria-label="Como os pontos são contados">i</span></div>${ls.length?ls.map(a=>`<span class="small">• ${esc((EXT[a.type]||EXT.outro).n)}: ${a.min} min${a.n?` · ${chsN(a.n)} ${(EXT[a.type].q||{}).u||""}`:""}</span>`).join(""):`<span class="small">Nenhum treino sincronizado ${d===today()?"hoje":"ontem"}. Neste desafio só valem treinos do relógio ou do App Saúde: abra a Saúde do Prumo para sincronizar.</span>`}${lvIn}<p class="small" id="chs_tot" style="margin:0"></p></div>`}
   if(!UI.chsRows||!UI.chsRows.length){const fromLogs=chsLogs(d,false);const last=(S.profile.chEx||{})[c.id];UI.chsRows=fromLogs.length?fromLogs:[{type:last&&EXT[last.type]?last.type:"caminhada",min:last&&last.min||30}]}
-  return `<div class="card flat stack-s" id="chs_box"><b class="small">O que você fez ${d===today()?"hoje":"ontem"}</b><div id="chs_rows" class="stack-s"></div>
+  return `<div class="card flat stack-s" id="chs_box"><div class="row between"><b class="small">O que você fez ${d===today()?"hoje":"ontem"}</b><span class="chsinfo" role="button" tabindex="0" data-act="chsInfo" data-c="${c.id}" title="Como os pontos são contados" aria-label="Como os pontos são contados">i</span></div><div id="chs_rows" class="stack-s"></div>
   ${UI.chsRows.length<4?`<button type="button" class="btn ghost sm" data-act="chsAdd" style="align-self:flex-start">+ Outra atividade</button>`:""}
   <label class="check" style="margin:0"><input type="checkbox" id="chs_sau" checked><span class="small">Registrar também na minha Saúde</span></label>${lvIn}
   <p class="small" id="chs_tot" style="margin:0"></p></div>`}
@@ -13551,6 +13551,22 @@ Object.assign(A,{
   return h}}
 
 (()=>{const st=document.createElement("style");st.textContent=`.chsopts{display:grid;gap:8px}.chsopt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}.chsopt.on{border-color:var(--pig-deep,#D85A82);background:color-mix(in srgb,var(--pig-deep,#D85A82) 10%,var(--card))}.chsopt-e{font-size:22px;line-height:1.2}`;document.head.appendChild(st)})();
+
+/* ⓘ: janelinha por cima (não fecha o formulário) com a explicação completa */
+function chsInfoOpen(sc){if(!sc)return;chsInfoClose();const t=sc.modo==="dias"?"Constância: como funciona":sc.modo==="niveis"?"Metas do dia: como funciona":sc.un==="mov"?"Pontos de esforço: como funcionam":"Como os pontos são contados";
+ const ex=sc.modo==="qtd"&&sc.un==="mov"?`<div class="card flat" style="padding:10px;margin-bottom:10px"><b class="small">Exemplos</b><div class="list" style="margin-top:4px">${[["1 km de corrida em ritmo leve (pace 7:00)",{type:"corrida",min:7,n:1}],["1 km de corrida forte (pace 4:00)",{type:"corrida",min:4,n:1}],["20 min de dança",{type:"danca",min:20}],["30 min de musculação",{type:"forca",min:30}],["30 min de futebol",{type:"futebol",min:30}],["5 km de caminhada (1 h)",{type:"caminhada",min:60,n:6500}],["30 min de yoga",{type:"alongamento",min:30}]].map(([a,x])=>[a,chsN(chsAct(sc,x).pts)]).map(([a,b])=>`<div class="item"><span class="grow small">${a}</span><b class="small">${b} pts</b></div>`).join("")}</div></div>`:"";
+ const el=document.createElement("div");el.id="chs_info";el.className="chsinfo-ov";
+ el.innerHTML=`<div class="chsinfo-card" role="dialog" aria-modal="true" aria-label="${esc(t)}"><div class="row between" style="margin-bottom:8px"><b>${esc(t)}</b><button type="button" class="btn ghost sm" data-act="chsInfoX" aria-label="Fechar">✕</button></div>${ex}${chsExplain(sc)}${chsTable(sc)}<button type="button" class="btn block" data-act="chsInfoX" style="margin-top:12px">Entendi</button></div>`;
+ document.body.appendChild(el);el.addEventListener("click",e=>{if(e.target===el)chsInfoClose()})}
+function chsInfoClose(){const o=document.getElementById("chs_info");if(o)o.remove()}
+Object.assign(A,{
+ chsInfo:el=>{let sc;if(el.dataset.c){const c=chGet(el.dataset.c);sc=c&&c.sc}else{sc=chsFormRead()||{};sc={...sc,modo:el.dataset.v};if(sc.modo!=="dias"&&!sc.un){sc.un="mov"}
+   if(sc.modo==="niveis"&&!sc.pess&&!sc.niv)sc.niv=CHS_NIV[sc.un||"mov"];if(sc.modo==="qtd"&&!sc.teto){const u=sc.un||"mov";sc.teto={t:CHS_TETO[u][0],v:CHS_TETO[u][1]}}}
+  chsInfoOpen(sc)},
+ chsInfoX:()=>chsInfoClose(),
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")chsInfoClose();if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&e.target.classList.contains("chsinfo")){e.preventDefault();e.target.click()}});
+(()=>{const st=document.createElement("style");st.textContent=`.chsinfo{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font:700 13px/1 Georgia,serif;font-style:italic;opacity:.7;cursor:pointer;align-self:center}.chsinfo:hover{opacity:1}.chsopt .grow{flex:1}.chsinfo-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}.chsinfo-card{background:var(--card,#fff);color:var(--ink,inherit);border-radius:18px;padding:16px;max-width:480px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}`;document.head.appendChild(st)})();
 
 /* início */
 (function boot(){

@@ -979,6 +979,76 @@
      "e": "Nem sempre há consenso, mas quem foi ouvido e sabe o que foi decidido se compromete mais."
     }
    ]
+  },
+  {
+   "id": "organizarvida",
+   "t": "Como Organizar Sua Vida Financeira",
+   "a": "Gustavo Cerbasi",
+   "y": 2009,
+   "cat": "dinheiro",
+   "e": "📒",
+   "c": "#2E6B4F",
+   "f": "Organizar o dinheiro começa por enxergar para onde ele vai: anotar, planejar, gastar menos do que entra e fazer a diferença trabalhar para você.",
+   "s": "Gustavo Cerbasi é um dos educadores financeiros mais conhecidos do Brasil. Neste livro curto e prático, ele mostra como montar um orçamento de verdade, usar o crédito sem cair em armadilhas e construir uma vida financeira tranquila, com espaço para os sonhos e para os imprevistos.",
+   "l": [
+    {
+     "t": "Gaste menos do que ganha, sempre",
+     "x": "A base de tudo é simples de dizer e difícil de fazer: o que sai precisa ser menor do que o que entra. Para o autor, essa diferença não é sobra para gastar depois, e sim o motor da sua tranquilidade. Quando ela é guardada com regularidade, cada mês deixa você um pouco mais livre."
+    },
+    {
+     "t": "Anote tudo antes de cortar qualquer coisa",
+     "x": "Não dá para organizar o que você não enxerga. A primeira tarefa é registrar entradas e saídas, as fixas e as eventuais, por algumas semanas. Muita gente descobre que o problema não está nas contas grandes, mas nos pequenos gastos diários que passavam sem ser notados."
+    },
+    {
+     "t": "Orçamento é um mapa, não uma prisão",
+     "x": "Com os gastos anotados, o orçamento vira uma ferramenta para decidir prioridades. Você compara um mês com o outro, vê o que pesa demais e escolhe onde quer colocar o dinheiro. Ele também ajuda a simular situações difíceis, como perder parte da renda, antes que elas aconteçam."
+    },
+    {
+     "t": "Crédito pode ajudar ou afundar",
+     "x": "Cartão e empréstimo não são vilões, mas cobram caro de quem se descuida. O autor alerta para o cheque especial, o rotativo do cartão e os contratos assinados sem ler. Pagar em dia e manter um bom histórico faz o crédito trabalhar a seu favor, e não o contrário."
+    },
+    {
+     "t": "Viva um degrau abaixo do que poderia",
+     "x": "Segurança financeira vem de ter folga. Levar um padrão de vida um pouco mais simples do que a renda permite, manter uma reserva para imprevistos e ter um plano B protege você quando algo sai do roteiro. Não é viver apertado: é não depender de tudo dar certo o tempo todo."
+    }
+   ],
+   "ap": {
+    "d": "Registre suas entradas e saídas em Finanças durante este mês e, no fim, veja quanto sobrou e para onde foi cada real.",
+    "go": "fin",
+    "b": "Abrir Finanças"
+   },
+   "q": [
+    {
+     "p": "Segundo o livro, qual é o primeiro passo para organizar o dinheiro?",
+     "o": [
+      "Cortar todos os gastos de lazer",
+      "Anotar entradas e saídas para enxergar para onde o dinheiro vai",
+      "Pegar um empréstimo para quitar as dívidas"
+     ],
+     "c": 1,
+     "e": "Sem anotar, não dá para saber o que precisa mudar."
+    },
+    {
+     "p": "O que o autor diz sobre o crédito?",
+     "o": [
+      "Deve ser evitado em qualquer situação",
+      "Pode ajudar, desde que se pague em dia e se fuja do rotativo e do cheque especial",
+      "É a melhor forma de aumentar a renda"
+     ],
+     "c": 1,
+     "e": "Bem usado, o crédito ajuda; mal usado, cobra muito caro."
+    },
+    {
+     "p": "Por que viver um pouco abaixo do padrão que a renda permite?",
+     "o": [
+      "Para ter folga e se proteger dos imprevistos",
+      "Porque gastar é sempre errado",
+      "Para conseguir mais crédito no banco"
+     ],
+     "c": 0,
+     "e": "A folga vira reserva e tranquilidade quando algo sai do roteiro."
+    }
+   ]
   }
  ]
 }

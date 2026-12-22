@@ -6476,10 +6476,13 @@ const chDays=c=>{const out=[];for(let d=c.start;d<=chEnd(c)&&d<=today();d=addDay
 function chPoints(c,u){const ck=(c.checkins||{})[u]||{};return Object.keys(ck).filter(d=>ck[d]&&d>=c.start&&d<=chEnd(c)).length}
 function chStreak(c,u){const ck=(c.checkins||{})[u]||{};let n=0,d=today();if(!ck[d])d=addDays(d,-1);while(ck[d]&&d>=c.start){n++;d=addDays(d,-1)}return n}
 /* posição dividida: quem tem os mesmos pontos fica na mesma colocação */
-const chPos=(r,x)=>1+r.filter(z=>z.p>x.p).length;
-function chRankMsg(c,r){if(!r.length)return"";const top=r[0].p;const lead=r.filter(z=>z.p===top);const next=r.find(z=>z.p<top);const meTop=lead.some(z=>z.u===ME.uid);const ended=today()>chEnd(c);
+const chPos=(r,x)=>1+r.filter(z=>z.p>x.p||(z.p===x.p&&(z.k||0)>(x.k||0))).length;
+/* empatado com o 1º (z.k = desempate da pontuação nova; nos desafios antigos é sempre 0) */
+const chTop=(r,x)=>!!(x.p&&r[0]&&x.p===r[0].p&&(x.k||0)===(r[0].k||0));
+function chRankMsg(c,r){if(!r.length)return"";const top=r[0].p;const lead=r.filter(z=>chTop(r,z));const next=r.find(z=>z.p<top);const meTop=lead.some(z=>z.u===ME.uid);const ended=today()>chEnd(c);
  const N=u=>u===ME.uid?"Você":esc(teamNick(u));const pts=n=>`${n} ponto${n===1?"":"s"}`;let m="";
  if(!top)m=ended?"Ninguém pontuou neste desafio.":"Ninguém pontuou ainda. Quem vai ser o primeiro?";
+ else if(lead.length===1&&r.filter(z=>z.p===top).length>1){const L=lead[0];const o=r.find(z=>z.u!==L.u&&z.p===top);m=ended?`${N(L.u)} venceu no desempate com ${pts(top)}: ${N(o.u)} fez os mesmos pontos. 🏆`:`${N(L.u)} lidera no desempate: ${N(o.u)} tem os mesmos ${pts(top)}. Toque em "Como os pontos são contados" para ver o critério.`}
  else if(ended)m=lead.length>1?`Empate no topo! ${lead.map(z=>N(z.u)).join(", ").replace(/, ([^,]*)$/," e $1")} dividem o título com ${pts(top)}.`:`${N(lead[0].u)} venceu o desafio com ${pts(top)}. 🏆`;
  else if(lead.length===r.length&&r.length>1)m=`Disputa acirrada! Está todo mundo empatado com ${pts(top)}.`;
  else if(lead.length>1)m=meTop?`Disputa acirrada! Você divide a liderança com mais ${lead.length-1}. Não dá para vacilar!`:`Disputa acirrada! ${lead.length} pessoas dividem a liderança com ${pts(top)}.`;
@@ -6520,7 +6523,7 @@ function chPendPopup(cid,d){if(typeof quietOn==="function"&&quietOn())return;con
 /* ---------- arte para os stories: começo do desafio e resultado ---------- */
 const chPigOf=u=>{const pg=u===ME.uid?myPigSig():((teamMembers().find(x=>x.uid===u)||{}).pig);return pg&&pg.pet?{equip:pg.equip||{},mood:"feliz",score:90}:{equip:{},mood:"feliz",score:80}};
 const chEnded=c=>today()>chEnd(c);
-function chWinners(c){const r=chRank(c);const top=r.length?r[0].p:0;return top>0?r.filter(x=>x.p===top):[]}
+function chWinners(c){const r=chRank(c);const top=r.length?r[0].p:0;return top>0?r.filter(x=>chTop(r,x)):[]}
 function chMode(c){return chEnded(c)?"end":today()>c.start?"mid":"start"}
 async function chStoryArt(c,mode){const W=1080,H=1920,F=STK_F;const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
  try{await document.fonts.load('700 100px Fredoka');await document.fonts.load('600 40px Fredoka')}catch(e){}
@@ -6625,7 +6628,7 @@ async function chLoadPhotos(){if(Store.demo||!sb)return;const need=[...document.
 /* ---------- telas ---------- */
 function chCard(c){const r=chRank(c);const me=r.find(x=>x.u===ME.uid)||{p:0,today:false};const end=chEnd(c);const left=Math.max(0,(parseDate(end)-parseDate(today()))/864e5);const act=chActive(c);
  return `<button class="card stack" style="text-align:left;gap:8px" data-act="chalOpen" data-v="${c.id}"><div class="row between"><b style="font-size:16px">${esc(c.name)}</b><span class="pill ${act?"good":today()<c.start?"info":""}" style="padding:1px 8px">${act?`faltam ${Math.round(left)+1} dia${left?"s":""}`:today()<c.start?"começa "+ddmm(c.start):"terminou"}</span></div>
- <div class="row" style="gap:6px;flex-wrap:wrap">${r.slice(0,3).map((x,i)=>`<span class="chip" style="cursor:default">${x.p&&x.p===r[0].p?"👑 ":""}<span class="avatar">${teamInitials(x.u)}</span>${x.p}</span>`).join("")}</div>
+ <div class="row" style="gap:6px;flex-wrap:wrap">${r.slice(0,3).map((x,i)=>`<span class="chip" style="cursor:default">${chTop(r,x)?"👑 ":""}<span class="avatar">${teamInitials(x.u)}</span>${x.p}</span>`).join("")}</div>
  ${act?`<span class="small">${me.today?"✅ Você já fez o check-in de hoje.":(chPend(c,today())?"📸 Falta a foto para validar o check-in de hoje.":"Seu check-in de hoje ainda está pendente.")} ${me.p} ponto${me.p===1?"":"s"}.</span>`:""}</button>`}
 function viewChal(){if(!TEAM||!teamHas("desafios")){UI.tab="home";return viewHome()}if(UI.chalOpen==="mural")return muralView();if(UI.chalOpen&&CHP().items[UI.chalOpen])return chDetail(CHP().items[UI.chalOpen]);UI.chalOpen=null;
  const all=vals(CHP().items).sort((a,b)=>(b.start||"").localeCompare(a.start||""));const act=all.filter(c=>today()<=chEnd(c)),old=all.filter(c=>today()>chEnd(c));
@@ -6647,7 +6650,7 @@ function chDetail(c){const r=chRank(c);const me=r.find(x=>x.u===ME.uid)||{};cons
   ${act?(me.today?`<div class="banner info"><div class="stack-s" style="gap:6px"><span>✅ Check-in de hoje feito${(((c.checkins||{})[ME.uid]||{})[today()]||{}).auto?" automaticamente":""}! ${me.s>1?`Sequência de ${me.s} dias.`:""}</span><button class="btn line sm" data-act="chalEdit2" data-c="${c.id}" data-d="${today()}" style="align-self:flex-start">${ckPics(((c.checkins||{})[ME.uid]||{})[today()]).length?"Editar check-in":"📸 Pôr fotos ou comentário"}</button></div></div>`:`${chPend(c,today())?`<div class="banner warn"><span>${chPendText(c)}</span></div>`:""}<button class="btn block" data-act="chalCheckin">📸 ${chPend(c,today())?(chLive(c)?"Tirar a foto e validar o check-in":"Mandar a foto e validar o check-in"):"Fazer meu check-in de hoje"}</button>`):today()<c.start?`<div class="banner info"><span>O desafio começa em ${dayLabel(c.start)}.</span></div>`:`<div class="banner info"><span>Desafio encerrado. ${r[0]&&r[0].p?`Campeão: <b>${esc(nm(r[0].u))}</b> com ${r[0].p} pontos!`:""}</span></div>`}
  </div>
  ${allToday?`<div class="card row" style="gap:10px"><span style="width:56px;flex:none">${pigSVG({score:95,mood:"feliz",equip:{},env:0,mini:true})}</span><span class="small"><b>Todo mundo cumpriu hoje!</b> O porquinho está orgulhoso da equipe.</span></div>`:""}
- <div class="card stack"><div class="label">Ranking</div>${chRankMsg(c,r)}<div class="list">${r.map((x,i)=>`<div class="item"><b class="num" style="width:30px">${chPos(r,x)}º</b><span class="avatar">${teamInitials(x.u)}</span><span class="grow">${x.p&&x.p===r[0].p?"👑 ":""}${esc(nm(x.u))}${x.today?" <span class='tiny' title='Fez hoje'>✅</span>":""}</span><span class="tiny muted">${x.s>1?`🔥 ${x.s} · `:""}</span><b class="num">${x.p} pt${x.p===1?"":"s"}</b></div>`).join("")}</div></div>
+ <div class="card stack"><div class="label">Ranking</div>${chRankMsg(c,r)}<div class="list">${r.map((x,i)=>`<div class="item"><b class="num" style="width:30px">${chPos(r,x)}º</b><span class="avatar">${teamInitials(x.u)}</span><span class="grow">${chTop(r,x)?"👑 ":""}${esc(nm(x.u))}${x.today?" <span class='tiny' title='Fez hoje'>✅</span>":""}</span><span class="tiny muted">${x.s>1?`🔥 ${x.s} · `:""}</span><b class="num">${x.p} pt${x.p===1?"":"s"}</b></div>`).join("")}</div></div>
  <div class="section"><div class="label">Mural</div>
  ${feed.length?feed.slice(0,UI.chFeedN||15).map(f=>{const rs=f.ck.r||{};return `<div class="card stack" style="gap:8px;padding:12px">
   <div class="row between"><span class="row" style="gap:6px"><span class="avatar">${teamInitials(f.u)}</span><b class="small">${esc(nm(f.u))}</b></span><span class="tiny muted">${chWhen(f)}${f.ck.auto?" · automático":""}</span></div>
@@ -8149,7 +8152,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.67";
+const PRUMO_V="3.68";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13308,6 +13311,227 @@ function bshPrep(){(BAN.list||[]).forEach(b=>{if(!/^share:/.test(b.go||"")||BSH[
  try{if(f&&f!=="…"&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}
  try{if(navigator.share){await navigator.share({text:(txt?txt+"\n":"")+url});return}}catch(e){if(e&&e.name==="AbortError")return}
  try{window.open(url,"_blank")}catch(e){}}}
+
+/* ============================================================
+   Desafios da equipe: jeitos de pontuar (22/12).
+   O criador escolhe na hora de criar: "Dias feitos" (1 ponto por dia, como sempre foi),
+   "Quantidade" (soma do que cada um fez: pontos de movimento, km, minutos, litros ou outra unidade)
+   ou "Metas por níveis" (1, 2 ou 3 pontos por dia conforme a meta batida; metas iguais para todos ou pessoais).
+   Pontos de movimento: 1 ponto = 10 MET-minutos (OMS / Compendium of Physical Activities). Atividades com
+   distância contam por km e o ritmo só aumenta os pontos (mais devagar nunca vale mais).
+   Opções: teto por dia ou por semana, bônus de intensidade, musculação intensa, só relógio/App Saúde,
+   anulação (criador ou 2 votos), ranking por total ou média por dia desde a entrada.
+   Desafios antigos (sem c.sc) seguem como estavam. As regras travam quando o desafio começa.
+   ============================================================ */
+const CHS_MODOS=[["dias","Dias feitos"],["qtd","Quantidade"],["niveis","Metas por níveis"]];
+const CHS_UNID=[["mov","Pontos de movimento"],["km","Quilômetros"],["min","Minutos"],["agua","Litros de água"],["outro","Outra unidade"]];
+/* pontos por km = gasto médio por km na escala 1 ponto = 10 MET-minutos */
+const CHS_KM={corrida:6,caminhada:4,caminhada_leve:4,trilha:9,bike:1.5,natacao:25};
+const CHS_VMAX={corrida:25,caminhada:8,caminhada_leve:8,trilha:12,bike:60,natacao:7.2};
+const CHS_NIV={mov:[15,30,45],km:[2,5,10],min:[15,30,60],agua:[1,2,3],outro:[1,2,3]};
+const CHS_TETO={mov:["semana",300],km:["nao",0],min:["dia",180],agua:["dia",4],outro:["nao",0]};
+const chsN=x=>{const r=Math.round((+x||0)*10)/10;return String(r).replace(".",",")};
+const chsSc=c=>c&&c.sc&&c.sc.modo&&c.sc.modo!=="dias"?c.sc:null;
+const chsUn=(sc,n)=>{const u=sc.un;const one=n!=null&&Math.abs(n-1)<1e-9;
+ return u==="mov"?(one?"ponto de movimento":"pontos de movimento"):u==="km"?"km":u==="min"?(one?"minuto":"minutos"):u==="agua"?(one?"litro":"litros"):(sc.unN||"unidades")};
+const chsUnS=sc=>sc.un==="mov"?"pts":sc.un==="km"?"km":sc.un==="min"?"min":sc.un==="agua"?"L":(sc.unN||"")
+/* ---------- conta de uma atividade (pontos de movimento) ---------- */
+function chsAct(sc,a){const e=EXT[a.type]||EXT.outro;let met=e.met;if(a.type==="forca"&&sc.musc)met=6;const min=+a.min||0;
+ let km=0;const q=e.q,n=+a.n||0;if(q&&n>0){km=q.u==="km"?n:q.u==="passos"?n/1300:q.u==="metros"?n/1000:0}
+ let pts,calc,vig=met>=6;const nm=e.n.toLowerCase();
+ if(km>0&&CHS_KM[a.type]){const sp=min>0?km/(min/60):0;
+  if(sp>CHS_VMAX[a.type])return {pts:0,bad:`${chsN(km)} km em ${min} min dá ${chsN(sp)} km/h, acima do possível para ${nm} (máx. ${CHS_VMAX[a.type]} km/h). Confira os números.`};
+  let bon=1;if(a.type==="corrida"){if(sp>=15)bon=1.5;else if(sp>=12)bon=1.25;vig=true}if(a.type==="bike"&&sp>25){bon=1.25;vig=true}
+  pts=km*CHS_KM[a.type]*bon;calc=`${chsN(km)} km de ${nm} × ${chsN(CHS_KM[a.type])}${bon>1?` + ${Math.round((bon-1)*100)}% pelo ritmo`:""}`}
+ else{if(!min)return {pts:0,calc:""};const f=q&&CHS_KM[a.type]?.8:1;pts=min*met*f/10;calc=`${min} min de ${nm} × ${chsN(met)} MET${f<1?" × 0,8 (sem distância)":""} ÷ 10`}
+ if(sc.int&&vig){pts*=2;calc+=" × 2 (vigorosa)"}
+ return {pts,calc}}
+/* ---------- valor de um dia (na unidade do desafio) ---------- */
+function chsDay(c,ck){const sc=c.sc;if(!ck)return 0;let x;
+ if(sc.un==="mov")x=Math.round((ck.acts||[]).reduce((s,a)=>s+(chsAct(sc,a).pts||0),0));else x=+ck.q||0;
+ if(sc.un==="agua")x=Math.min(4,x);return Math.max(0,x)}
+function chsVoid(c,u,d){const x=((c.void||{})[u]||{})[d];if(!x)return false;return (c.sc||{}).anul==="votos"?(x.v||[]).length>=2:!!x.ok}
+const chsL1=(c,u)=>{const sc=c.sc;return sc.pess?+((c.lv||{})[u])||0:+(sc.niv||[])[0]||0};
+const chsLevels=(c,u)=>{const sc=c.sc;if(sc.pess){const l=chsL1(c,u);return l?[l,2*l,3*l]:[]}return (sc.niv||[]).map(Number)};
+const chsLvl=(c,u,x)=>{const L=chsLevels(c,u);return L.length?L.filter(t=>x>=t-1e-9).length:0};
+function chsStats(c,u){const sc=c.sc||{};const ck=(c.checkins||{})[u]||{};const days=Object.keys(ck).filter(d=>ck[d]&&d>=c.start&&d<=chEnd(c)&&!chsVoid(c,u,d)).sort();
+ let total=0,qty=0,nd=0;const wk={};const cap=sc.teto&&sc.teto.t!=="nao"?+sc.teto.v||0:0;
+ for(const d of days){nd++;if(!chsSc(c)){total++;continue}const x=chsDay(c,ck[d]);
+  if(sc.modo==="niveis"){total+=chsLvl(c,u,x);const l1=chsL1(c,u);qty+=sc.pess?(l1?Math.min(3,x/l1):0):x;continue}
+  qty+=x;if(cap&&sc.teto.t==="dia")total+=Math.min(x,cap);else if(cap&&sc.teto.t==="semana"){const w=Math.floor((parseDate(d)-parseDate(c.start))/(7*864e5));wk[w]=(wk[w]||0)+x}else total+=x}
+ for(const w in wk)total+=Math.min(wk[w],cap);
+ let avg=null;if(sc.rank==="media"){const st=[(c.join||{})[u]||c.start,c.start].sort().pop();const en=[today(),chEnd(c)].sort()[0];const n=Math.max(1,Math.round((parseDate(en)-parseDate(st))/864e5)+1);avg=total/n}
+ return {total,qty,days:nd,avg}}
+/* ---------- pontos e ranking ---------- */
+{const _p=chPoints;chPoints=function(c,u){if(!c||!c.sc)return _p(c,u);const s=chsStats(c,u);const sc=c.sc;
+  const v=sc.rank==="media"?s.avg:s.total;const dec=sc.rank==="media"||(sc.modo==="qtd"&&(sc.un==="km"||sc.un==="agua"||sc.un==="outro"));return dec?Math.round(v*10)/10:Math.round(v)}}
+{const _r=chRank;chRank=function(c){if(!c||!c.sc)return _r(c);const sc=c.sc;
+  return teamMembers().map(m=>{const s=chsStats(c,m.uid);const st=chStreak(c,m.uid);const p=chPoints(c,m.uid);
+   const k=sc.modo==="niveis"?Math.round(s.qty*100)*1e6+s.days*1e3+st:sc.modo==="qtd"?s.days*1e3+st:sc.rank==="media"?s.total*1e3+st:st;
+   return {u:m.uid,p,k,s:st,today:!!((c.checkins||{})[m.uid]||{})[today()]&&!chsVoid(c,m.uid,today()),st:s}}).sort((a,b)=>b.p-a.p||b.k-a.k)}}
+/* ---------- explicação (o criador e todos os participantes leem a mesma) ---------- */
+function chsExplain(sc){if(!sc)return"";const L=[];const un=chsUn(sc);const anul=sc.anul==="votos"?"Se 2 pessoas da equipe contestarem um check-in (com o motivo), ele é anulado e não vale ponto. A pessoa é avisada.":"O criador pode anular um check-in que pareça errado, escrevendo o motivo. Todo mundo vê a anulação e a pessoa é avisada.";
+ const rank=sc.rank==="media"?"O ranking usa a <b>média de pontos por dia</b>, contada a partir do dia em que cada um entrou no desafio. Assim quem chegou depois não começa em desvantagem.":"O ranking usa o <b>total de pontos</b> do desafio.";
+ if(sc.modo==="dias"){L.push("Cada dia com check-in vale <b>1 ponto</b>. Quem fizer todos os dias termina com a pontuação máxima, e empatar no topo é sinal de que todo mundo cumpriu.");
+  L.push("No empate, fica na frente quem tem a maior sequência de dias seguidos. Se continuar igual, os dois dividem a posição.")}
+ if(sc.modo==="qtd"){L.push(sc.un==="mov"?`Cada check-in vira <b>pontos de movimento</b>, uma conta usada pela ciência do exercício para comparar atividades diferentes de forma justa.`:`Cada check-in soma a quantidade feita no dia: <b>1 ${chsUn(sc,1)} = 1 ponto</b>.`)
+  L.push("No empate, fica na frente quem fez check-in em mais dias; depois, quem tem a maior sequência.")}
+ if(sc.modo==="niveis"){const N=sc.pess?null:(sc.niv||[]);
+  L.push(sc.pess?`Cada participante define a <b>própria meta do dia</b> (em ${un}) no primeiro check-in, e ela não muda mais. Bater a meta vale <b>1 ponto</b>, o dobro dela vale <b>2</b> e o triplo vale <b>3</b>. Assim quem está começando compete de igual para igual com quem já treina, cada um contra a própria meta.`
+   :`Por dia: <b>${chsN(N[0])} ${chsUn(sc,N[0])}</b> = 1 ponto, <b>${chsN(N[1])}</b> = 2 pontos, <b>${chsN(N[2])}</b> = 3 pontos. Cada dia vale no máximo 3 pontos, então ninguém dispara com um dia exagerado.`)
+  L.push(sc.pess?"No empate, fica na frente quem passou mais da própria meta ao longo do desafio; depois, quem fez mais dias.":`No empate, fica na frente quem somou mais ${un} no desafio; depois, quem fez mais dias.`)}
+ if(sc.un==="mov"&&sc.modo!=="dias"){L.push(`<b>Como as atividades viram pontos</b><br>• <b>1 ponto = 10 MET-minutos.</b> O MET mede quanto a atividade gasta comparado a ficar sentado parado (1 MET). Correr a 10 km/h é cerca de 10 MET: gasta 10 vezes mais. É o padrão da OMS e do Compendium of Physical Activities.<br>• O MET já desconta o peso da pessoa, então pessoas diferentes que fazem o mesmo treino ganham os mesmos pontos.<br>• <b>Atividades sem distância</b> (dança, musculação, futebol, yoga…): minutos × MET ÷ 10. Ex.: 30 min de musculação (MET ${sc.musc?6:5}) = ${sc.musc?18:15} pontos.<br>• <b>Corrida, caminhada, trilha, bike e natação contam por km</b>, porque o gasto por km quase não muda com a velocidade. O ritmo só pode <b>aumentar</b> os pontos: na corrida, pace até 5:00/km dá +25% e até 4:00/km dá +50%; na bike, acima de 25 km/h dá +25%. Fazer a mesma distância mais devagar nunca vale mais.<br>• Sem informar a distância nessas atividades, conta por minuto com desconto (× 0,8), para nunca valer mais do que informar o km.${sc.int?"<br>• <b>Bônus de intensidade ligado:</b> atividades vigorosas (6 MET ou mais, ou corrida/bike no ritmo do bônus) valem o dobro. É a regra da OMS: 75 min de exercício vigoroso equivalem a 150 min de moderado.":""}<br>• Se o mesmo treino aparecer duas vezes (anotado à mão e vindo do relógio), conta uma vez só. Números impossíveis (ex.: corrida acima de 25 km/h) não são aceitos.`)}
+ if(sc.un==="agua")L.push("Água tem teto fixo de <b>4 litros por dia</b>: beber demais faz mal, então o que passar disso não conta.");
+ if(sc.modo==="qtd"&&sc.teto&&sc.teto.t!=="nao")L.push(`<b>Teto:</b> contam no máximo <b>${chsN(sc.teto.v)} ${chsUn(sc,sc.teto.v)} por ${sc.teto.t==="dia"?"dia":"semana do desafio"}</b>. O que passar não soma. ${sc.teto.t==="semana"?"Dá para concentrar o esforço em alguns dias (o treino longo do fim de semana vale), mas exagerar não adianta.":"Assim vale mais a constância do que um dia exagerado."} Descanso também faz parte.`);
+ if(sc.src==="relogio")L.push("<b>Só valem treinos vindos do App Saúde ou do relógio</b> (sincronizados no Prumo). Anotação à mão não pontua.");
+ L.push(rank);L.push(anul);L.push("Cada check-in mostra no mural a conta que gerou os pontos. As regras foram travadas quando o desafio começou e não mudam no meio.");
+ return `<ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">${L.map(x=>`<li>${x}</li>`).join("")}</ul>`}
+function chsTable(sc){if(!sc||sc.un!=="mov")return"";
+ return `<details style="margin-top:8px"><summary class="small" style="cursor:pointer"><b>Ver a tabela de todas as atividades</b></summary><div class="list" style="margin-top:6px">${EX_TYPES.map(e=>{const met=e.id==="forca"&&sc.musc?6:e.met;const k=CHS_KM[e.id];const v2=sc.int&&met>=6?2:1;
+  return `<div class="item"><span class="grow small">${esc(e.n)}</span><span class="tiny muted" style="text-align:right">${k?`${chsN(k*v2)} pts/km · `:""}${chsN(met*10/10*v2*(k?.8:1))} pts a cada 10 min${k?" sem km":""}</span></div>`}).join("")}</div>
+  <p class="tiny muted" style="margin-top:6px">Valores médios de pesquisa. Não sabem se a pessoa está mais ou menos condicionada, mas são o padrão mais aceito para comparar atividades.</p></details>`}
+function chsSummary(sc){if(!sc)return"Dias feitos: 1 ponto por dia";const m=sc.modo==="dias"?"Dias feitos: 1 ponto por dia":sc.modo==="qtd"?`Quantidade: soma de ${chsUn(sc)}`:`Metas por níveis${sc.pess?" (meta pessoal)":""}: até 3 pontos por dia`;return m+(sc.rank==="media"?" · ranking pela média por dia":"")}
+/* ---------- formulário de criação ---------- */
+function chsFormHTML(c){const sc=c.sc||{};const started=c.id&&today()>=c.start;
+ if(started)return c.sc?`<div class="card flat stack-s"><b class="small">Pontuação (travada: o desafio já começou)</b><span class="small">${esc(chsSummary(c.sc))}</span></div>`:"";
+ const un=sc.un||"mov",modo=sc.modo||"dias",niv=sc.niv||CHS_NIV[un],teto=sc.teto||{t:CHS_TETO[un][0],v:CHS_TETO[un][1]};
+ const sel=(id,opts,val)=>`<select id="${id}">${opts.map(([k,n])=>`<option value="${k}" ${k===val?"selected":""}>${n}</option>`).join("")}</select>`;
+ return `<div class="card flat stack" id="chs_form" style="gap:10px"><b>Como os pontos vão ser contados</b>
+ <label class="field"><span>Jeito de pontuar</span>${sel("chs_modo",CHS_MODOS,modo)}<span class="tiny muted" id="chs_modoh"></span></label>
+ <div id="chs_mais" class="stack" style="gap:10px">
+ <label class="field"><span>O que conta</span>${sel("chs_un",CHS_UNID,un)}<span class="tiny muted" id="chs_unh"></span></label>
+ <label class="field" id="chs_unnw"><span>Nome da unidade</span><input id="chs_unn" maxlength="20" value="${esc(sc.unN||"")}" placeholder="Ex.: páginas, repetições, flexões"></label>
+ <div id="chs_nivw" class="stack-s"><label class="check" style="margin:0"><input type="checkbox" id="chs_pess" ${sc.pess?"checked":""}><span><b>Cada um define a própria meta</b><br><span class="tiny muted">Bom para grupos com pessoas em níveis diferentes (família, iniciantes, idosos, gestantes). Cada um escolhe a meta do dia no 1º check-in; o dobro vale 2 pontos e o triplo vale 3.</span></span></label>
+  <div class="grid3" id="chs_nivf" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[0,1,2].map(i=>`<label class="field"><span>${i+1} ponto${i?"s":""}</span><input id="chs_n${i}" type="number" inputmode="decimal" min="0" step="any" value="${niv[i]}"></label>`).join("")}</div></div>
+ <div id="chs_tetow" class="grid2"><label class="field"><span>Teto</span>${sel("chs_tt",[["nao","Sem teto"],["dia","Por dia"],["semana","Por semana"]],teto.t)}</label><label class="field" id="chs_tvw"><span>Máximo que conta</span><input id="chs_tv" type="number" inputmode="decimal" min="0" step="any" value="${teto.v||""}"></label></div>
+ <div id="chs_movw" class="stack-s">
+  <label class="check" style="margin:0"><input type="checkbox" id="chs_int" ${sc.int?"checked":""}><span><b>Bônus de intensidade</b><br><span class="tiny muted">Atividades vigorosas (corrida, futebol, lutas, HIIT, bike forte…) valem o dobro. Premia quem treina pesado. É a regra da OMS: 75 min vigorosos = 150 min moderados.</span></span></label>
+  <label class="check" style="margin:0"><input type="checkbox" id="chs_musc" ${sc.musc?"checked":""}><span><b>Musculação como intensa</b><br><span class="tiny muted">Conta a musculação com 6 MET em vez de 5. O MET mede gasto de energia e subestima o esforço de força; ligue se o grupo for de academia.</span></span></label>
+  <label class="field"><span>De onde vêm os treinos</span>${sel("chs_src",[["todos","À mão e do relógio"],["relogio","Só do relógio/App Saúde"]],sc.src||"todos")}<span class="tiny muted">"Só do relógio/App Saúde" é mais confiável, mas quem não tem relógio ou iPhone fica de fora.</span></label></div>
+ </div>
+ <label class="field"><span>Anular check-in errado</span>${sel("chs_an",[["criador","Só o criador"],["votos","2 pessoas contestam"]],sc.anul||"criador")}<span class="tiny muted">"Só o criador": quem criou o desafio anula sozinho. "2 pessoas contestam": qualquer um pode contestar e, com 2 contestações, o check-in deixa de valer. Toda anulação aparece para a equipe, com o motivo, e a pessoa é avisada.</span></label>
+ <label class="field"><span>Ranking</span>${sel("chs_rk",[["total","Total de pontos"],["media","Média por dia"]],sc.rank||"total")}<span class="tiny muted">"Média por dia" conta a partir do dia em que cada um entrou: é justo para quem entra depois.</span></label>
+ <details class="card flat" style="padding:10px"><summary class="small" style="cursor:pointer"><b>Ver como os participantes vão entender os pontos</b></summary><div id="chs_prev" style="margin-top:8px"></div></details>
+ <span class="tiny muted">As regras de pontuação travam quando o desafio começa.</span></div>`}
+function chsFormRead(){if(!document.getElementById("chs_modo"))return null;const g=id=>(document.getElementById(id)||{}).value;const ck=id=>!!(document.getElementById(id)||{}).checked;
+ const modo=g("chs_modo")||"dias",un=g("chs_un")||"mov";const sc={modo,anul:g("chs_an")||"criador",rank:g("chs_rk")||"total"};
+ if(modo!=="dias"){sc.un=un;if(un==="outro")sc.unN=(g("chs_unn")||"").trim().slice(0,20)||"unidades";
+  if(modo==="niveis"){sc.pess=ck("chs_pess");if(!sc.pess){const n=[0,1,2].map(i=>parseFloat(String(g("chs_n"+i)).replace(",","."))||0);sc.niv=n}}
+  if(modo==="qtd"){const t=un==="agua"?"dia":g("chs_tt")||"nao";sc.teto={t,v:un==="agua"?4:parseFloat(String(g("chs_tv")).replace(",","."))||0};if(t!=="nao"&&!(sc.teto.v>0))sc.teto={t:"nao",v:0}}
+  if(un==="mov"){sc.int=ck("chs_int");sc.musc=ck("chs_musc");sc.src=g("chs_src")||"todos"}}
+ return sc}
+function chsFormUpd(){const sc=chsFormRead();if(!sc)return;const $i=id=>document.getElementById(id);const show=(id,on)=>{const e=$i(id);if(e)e.style.display=on?"":"none"};
+ const modo=sc.modo,un=($i("chs_un")||{}).value||"mov";
+ show("chs_mais",modo!=="dias");show("chs_unnw",un==="outro");show("chs_nivw",modo==="niveis");show("chs_nivf",modo==="niveis"&&!($i("chs_pess")||{}).checked);
+ show("chs_tetow",modo==="qtd"&&un!=="agua");show("chs_tvw",($i("chs_tt")||{}).value!=="nao");show("chs_movw",un==="mov");
+ const mh=$i("chs_modoh");if(mh)mh.textContent=modo==="dias"?"1 ponto por dia com check-in. Simples e bom para constância. Quem é competitivo faz todos os dias, então os empates no topo são comuns.":modo==="qtd"?"Soma do que cada um fez (pontos de movimento, km, minutos…). Ganha quem fez mais. Use um teto para premiar a constância e não um dia exagerado.":"1, 2 ou 3 pontos por dia, conforme a meta batida. Ganha quem se esforça mais, mas cada dia vale no máximo 3 pontos. Empata menos que \"Dias feitos\" e é justo com quem tem menos tempo.";
+ const uh=$i("chs_unh");if(uh)uh.textContent=un==="mov"?"Mistura qualquer exercício: o app converte cada atividade em pontos pela ciência (MET), por km nas atividades com distância.":un==="km"?"Soma simples dos km informados. Bom quando todos fazem a mesma atividade (ex.: só corrida).":un==="min"?"Minutos de leitura, estudo, oração… Para leitura, minutos é mais justo que páginas.":un==="agua"?"Teto fixo de 4 litros por dia, por segurança.":"Ex.: páginas, flexões. Para dinheiro, prefira metas por níveis com meta pessoal (os valores não aparecem para a equipe).";
+ const p=$i("chs_prev");if(p)p.innerHTML=chsExplain(sc)+chsTable(sc)}
+{const _f=chForm;chForm=function(c){_f(c);const b=document.querySelector('#modal [data-act="chalSave"]');if(!b)return;const cc=c||{start:today()};const h=chsFormHTML(cc);if(!h)return;b.insertAdjacentHTML("beforebegin",h);chsFormUpd()}}
+document.addEventListener("change",e=>{const id=e.target&&e.target.id||"";if(/^chs_(modo|un|tt|pess|int|musc|src|an|rk)$/.test(id)){if(id==="chs_un"){const un=e.target.value;[0,1,2].forEach(i=>{const x=document.getElementById("chs_n"+i);if(x)x.value=CHS_NIV[un][i]});const tt=document.getElementById("chs_tt"),tv=document.getElementById("chs_tv");if(tt){tt.value=CHS_TETO[un][0];tv.value=CHS_TETO[un][1]||""}}chsFormUpd()}});
+document.addEventListener("input",e=>{const id=e.target&&e.target.id||"";if(/^chs_(n\d|tv|unn)$/.test(id))chsFormUpd()});
+{const _s=A.chalSave;A.chalSave=el=>{const id0=el.dataset.v;const old=id0&&CHP().items[id0];const can=!old||today()<old.start;const sc=can?chsFormRead():null;
+  if(sc&&sc.modo==="niveis"&&!sc.pess&&!(sc.niv[0]>0&&sc.niv[1]>sc.niv[0]&&sc.niv[2]>sc.niv[1])){toast("As metas dos níveis precisam crescer: 1 ponto < 2 pontos < 3 pontos.");return}
+  _s(el);const id=id0||UI.chalOpen;const c=CHP().items[id];if(!c||!sc)return;c.sc=sc;commit()}}
+/* ---------- check-in: o que a pessoa fez hoje ---------- */
+function chsLogs(d,onlyHk){const T=TEAM;try{TEAM=null;return withPersonal(()=>{const ls=vals(S.ex.logs).filter(l=>l.date===d&&(+l.min||0)>0);const hk=ls.filter(l=>l.hk);
+  const keep=ls.filter(l=>l.hk||!hk.some(h=>h.type===l.type&&Math.abs((+h.min||0)-(+l.min||0))<=Math.max(5,(+h.min||0)*.25)));
+  return (onlyHk?keep.filter(l=>l.hk):keep).map(l=>({type:EXT[l.type]?l.type:"outro",min:+l.min||0,...(+l.n>0?{n:+l.n}:{}),...(l.hk?{hk:1}:{})}))})}catch(e){return[]}finally{TEAM=T}}
+function chsBox(c){const sc=c.sc;const d=UI.chDay||today();
+ const lvIn=sc.modo==="niveis"&&sc.pess&&!chsL1(c,ME.uid)?`<label class="field"><span>Sua meta do dia (em ${chsUn(sc)})</span><input id="chs_l1" type="number" inputmode="decimal" min="0" step="any" placeholder="Ex.: ${sc.un==="mov"?20:sc.un==="min"?20:sc.un==="km"?3:1}"><span class="tiny muted">Bater a meta = 1 ponto, o dobro = 2, o triplo = 3. Escolha com honestidade: ela não muda depois.</span></label>`:"";
+ if(sc.un==="mov"){if(sc.src==="relogio"){const ls=chsLogs(d,true);UI.chsRows=ls;
+   return `<div class="card flat stack-s" id="chs_box"><b class="small">Treinos do relógio/App Saúde ${d===today()?"hoje":"ontem"}</b>${ls.length?ls.map(a=>`<span class="small">• ${esc((EXT[a.type]||EXT.outro).n)}: ${a.min} min${a.n?` · ${chsN(a.n)} ${(EXT[a.type].q||{}).u||""}`:""}</span>`).join(""):`<span class="small">Nenhum treino sincronizado ${d===today()?"hoje":"ontem"}. Neste desafio só valem treinos do relógio ou do App Saúde: abra a Saúde do Prumo para sincronizar.</span>`}${lvIn}<p class="small" id="chs_tot" style="margin:0"></p></div>`}
+  if(!UI.chsRows||!UI.chsRows.length){const fromLogs=chsLogs(d,false);const last=(S.profile.chEx||{})[c.id];UI.chsRows=fromLogs.length?fromLogs:[{type:last&&EXT[last.type]?last.type:"caminhada",min:last&&last.min||30}]}
+  return `<div class="card flat stack-s" id="chs_box"><b class="small">O que você fez ${d===today()?"hoje":"ontem"}</b><div id="chs_rows" class="stack-s"></div>
+  ${UI.chsRows.length<4?`<button type="button" class="btn ghost sm" data-act="chsAdd" style="align-self:flex-start">+ Outra atividade</button>`:""}
+  <label class="check" style="margin:0"><input type="checkbox" id="chs_sau" checked><span class="small">Registrar também na minha Saúde</span></label>${lvIn}
+  <p class="small" id="chs_tot" style="margin:0"></p></div>`}
+ const st=sc.un==="min"&&typeof studyMin==="function"?studyMin(d):0;const wa=sc.un==="agua"?0:0;
+ return `<div class="card flat stack-s" id="chs_box"><label class="field"><span>Quantos ${chsUn(sc)} ${d===today()?"hoje":"ontem"}?</span><input id="chs_q" type="number" inputmode="decimal" min="0" step="any" value="${st||""}" placeholder="0">${sc.un==="agua"?`<span class="tiny muted">Conta no máximo 4 litros por dia.</span>`:""}</label>${lvIn}<p class="small" id="chs_tot" style="margin:0"></p></div>`}
+function chsRowsRender(){const box=document.getElementById("chs_rows");if(!box)return;
+ box.innerHTML=(UI.chsRows||[]).map((a,i)=>{const e=EXT[a.type]||EXT.outro;const q=e.q;return `<div class="stack-s" style="gap:6px;border-top:${i?"1px solid var(--line)":"0"};padding-top:${i?"8px":"0"}">
+ <div class="grid2"><label class="field"><span>Atividade</span><select data-chs="type" data-i="${i}">${EX_TYPES.map(x=>`<option value="${x.id}" ${x.id===a.type?"selected":""}>${x.n}</option>`).join("")}</select></label>
+ <label class="field"><span>Minutos</span><input data-chs="min" data-i="${i}" type="number" inputmode="numeric" min="0" value="${a.min||""}"></label></div>
+ ${q&&CHS_KM[a.type]?`<label class="field"><span>${q.u==="km"?"Distância (km)":q.u==="passos"?"Passos":"Distância (metros)"} <span class="tiny muted">— informe para pontuar por distância</span></span><input data-chs="n" data-i="${i}" type="number" inputmode="decimal" min="0" step="any" value="${a.n||""}"></label>`:""}
+ <span class="tiny" data-chs-calc="${i}"></span>${i?`<button type="button" class="btn ghost sm" data-act="chsDel" data-v="${i}" style="align-self:flex-start">Tirar esta</button>`:""}</div>`}).join("");chsCalcUpd()}
+function chsReadQ(c){const sc=c.sc;if(sc.un==="mov")return null;return parseFloat(String((document.getElementById("chs_q")||{}).value||"").replace(",","."))||0}
+function chsCalcUpd(){const c=chGet(UI.chalOpen);if(!c||!chsSc(c))return;const sc=c.sc;let tot=0,bad="";
+ if(sc.un==="mov")(UI.chsRows||[]).forEach((a,i)=>{const r=chsAct(sc,a);const el=document.querySelector(`[data-chs-calc="${i}"]`);if(r.bad)bad=r.bad;else tot+=r.pts;if(el)el.innerHTML=r.bad?`<span style="color:var(--bad)">${esc(r.bad)}</span>`:r.calc?`= <b>${chsN(r.pts)} pontos</b> <span class="muted">(${esc(r.calc)})</span>`:""});
+ else{tot=chsReadQ(c);if(sc.un==="agua")tot=Math.min(4,tot)}
+ if(sc.un==="mov")tot=Math.round(tot);
+ const t=document.getElementById("chs_tot");if(!t)return;
+ if(sc.modo==="niveis"){const l1in=document.getElementById("chs_l1");const l1=l1in?parseFloat(String(l1in.value).replace(",","."))||0:chsL1(c,ME.uid);const L=sc.pess?(l1?[l1,2*l1,3*l1]:[]):sc.niv;const lv=L.length?L.filter(x=>tot>=x-1e-9).length:0;
+  t.innerHTML=bad?"":`Hoje: <b>${chsN(tot)} ${chsUn(sc,tot)}</b> → <b>nível ${lv} de 3 = ${lv} ponto${lv===1?"":"s"}</b>${L.length&&lv<3?` <span class="muted">(próximo nível: ${chsN(L[lv])})</span>`:""}`}
+ else t.innerHTML=bad?"":`Total do dia: <b>${chsN(tot)} ${sc.un==="mov"?"pontos":chsUn(sc,tot)}</b>${sc.teto&&sc.teto.t==="dia"&&tot>sc.teto.v?` <span class="muted">(conta até ${chsN(sc.teto.v)}: é o teto por dia)</span>`:""}`}
+document.addEventListener("input",e=>{const t=e.target;if(!t)return;if(t.dataset&&t.dataset.chs){const i=+t.dataset.i;const r=(UI.chsRows||[])[i];if(!r)return;const k=t.dataset.chs;r[k]=k==="type"?t.value:parseFloat(String(t.value).replace(",","."))||0;if(k==="type"){if(!(EXT[r.type]||{}).q)delete r.n;chsRowsRender()}else chsCalcUpd()}else if(t.id==="chs_q"||t.id==="chs_l1")chsCalcUpd()});
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.chs==="type"){const i=+t.dataset.i;const r=(UI.chsRows||[])[i];if(r){r.type=t.value;delete r.n;chsRowsRender()}}});
+Object.assign(A,{
+ chsAdd:()=>{UI.chsRows=UI.chsRows||[];UI.chsRows.push({type:"forca",min:30});chsRowsRender();const b=document.querySelector('[data-act="chsAdd"]');if(b&&UI.chsRows.length>=4)b.remove()},
+ chsDel:el=>{UI.chsRows.splice(+el.dataset.v,1);chsRowsRender()},
+});
+{const _o=chCheckinForm;chCheckinForm=function(d0){UI.chsRows=null;_o(d0);const c=CHP().items[UI.chalOpen];if(!c||!chsSc(c))return;const b=document.querySelector('#modal [data-act="chalCheckSave"]');if(!b)return;
+  if(c.sc.un==="mov"){const ex=document.getElementById("ch_exon");if(ex){const card=ex.closest(".card");if(card)card.remove()}}
+  b.insertAdjacentHTML("beforebegin",chsBox(c));chsRowsRender();chsCalcUpd()}}
+/* trocar o dia (hoje/ontem) refaz a caixa: os treinos do relógio são do dia escolhido */
+{const _d=A.chDay;A.chDay=el=>{_d(el);const c=chGet(UI.chalOpen);const bx=document.getElementById("chs_box");if(c&&chsSc(c)&&bx){if(c.sc.src==="relogio"||!document.querySelector("[data-chs]"))UI.chsRows=null;bx.outerHTML=chsBox(c);chsRowsRender();chsCalcUpd()}}}
+function chsRead(c,d){const sc=c.sc;const out={};
+ if(sc.modo==="niveis"&&sc.pess&&!chsL1(c,ME.uid)){const x=parseFloat(String((document.getElementById("chs_l1")||{}).value||"").replace(",","."))||0;if(!(x>0))return {err:"Escolha a sua meta do dia (o número que vale 1 ponto)."};out.l1=x}
+ if(sc.un==="mov"){let rows=(sc.src==="relogio"||chPend(c,d))?chsLogs(d,sc.src==="relogio"):(UI.chsRows||[]).filter(a=>(+a.min||0)>0||(+a.n||0)>0);
+  if(sc.src==="relogio"&&!rows.length)return {err:"Neste desafio só valem treinos do relógio ou do App Saúde, e não há nenhum sincronizado neste dia."};
+  if(!rows.length)return {err:"Diga o que você fez: a atividade e os minutos."};
+  for(const a of rows){const r=chsAct(sc,a);if(r.bad)return {err:r.bad}}
+  out.acts=rows.map(a=>({type:a.type,min:+a.min||0,...(+a.n>0?{n:+a.n}:{}),...(a.hk?{hk:1}:{})}));out.sau=!!(document.getElementById("chs_sau")||{}).checked&&sc.src!=="relogio"&&!chPend(c,d)}
+ else{const q=chsReadQ(c);if(!(q>0))return {err:`Diga quantos ${chsUn(sc)} você fez.`};out.q=q}
+ return out}
+{const _cs=A.chalCheckSave;A.chalCheckSave=async el=>{const c=CHP().items[UI.chalOpen];if(!c||!chsSc(c))return _cs(el);const d=UI.chDay||today();
+  const had=!!(((c.checkins||{})[ME.uid]||{})[d]);const r=chsRead(c,d);if(r.err){toast(r.err,5000);return}
+  const t0=toast;toast=(m,...a)=>{if(/^Check-in feito/.test(String(m)))return;return t0(m,...a)};try{await _cs(el)}finally{toast=t0}const cN=chGet(c.id)||c;const ck=((cN.checkins||{})[ME.uid]||{})[d];if(!ck||had)return;
+  if(r.acts)ck.acts=r.acts;if(r.q!=null)ck.q=r.q;if(r.l1){cN.lv=cN.lv||{};cN.lv[ME.uid]=r.l1}
+  if(r.sau&&r.acts){let n=0;for(const a of r.acts){const dup=vals(S.ex.logs).some(l=>l.date===d&&l.type===a.type&&Math.abs((+l.min||0)-a.min)<1);if(dup||!a.min)continue;const id=rid();S.ex.logs[id]={id,type:a.type,min:a.min,int:(EXT[a.type]||{}).int||"moderada",desc:"Desafio",date:d,t:Date.now(),...(a.n?{n:a.n}:{})};n++}
+   S.profile.chEx=Object.assign(S.profile.chEx||{},{[c.id]:{type:r.acts[0].type,min:r.acts[0].min}});if(n)markActive(d)}
+  commit();const x=chsDay(cN,ck);const sc=cN.sc;
+  toast(sc.modo==="niveis"?`Check-in feito! Nível ${chsLvl(cN,ME.uid,x)} de 3 hoje.`:`Check-in feito! +${chsN(sc.teto&&sc.teto.t==="dia"?Math.min(x,sc.teto.v):x)} ${sc.un==="mov"?"pontos":chsUn(sc,x)}.`,4000)}}
+/* check-in automático: guarda o que veio do Prumo pessoal e atualiza se a pessoa treinar mais no mesmo dia */
+{const _a=chAutoCheck;chAutoCheck=function(){_a();if(!TEAM||!teamHas("desafios")||!TD.chal)return;const d=today();let ch=false;
+  for(const c of vals(CHP().items)){if(!chsSc(c)||!chActive(c)||!c.auto||c.auto==="none")continue;const ck=((c.checkins||{})[ME.uid]||{})[d];if(!ck||!ck.auto)continue;
+   if(c.sc.un==="mov"){const acts=chsLogs(d,c.sc.src==="relogio");if(acts.length&&JSON.stringify(acts)!==JSON.stringify(ck.acts||[])){ck.acts=acts;ch=true}}
+   else if(c.sc.un==="min"&&c.auto==="study"&&typeof studyMin==="function"){const q=studyMin(d);if(q>0&&q!==ck.q){ck.q=q;ch=true}}}
+  if(ch)chQuietSave()}}
+/* ---------- mural: a conta de cada check-in e a anulação ---------- */
+function chsCkLine(c,u,d){if(!c||!c.sc||c.id==="mural")return"";const ck=((c.checkins||{})[u]||{})[d];if(!ck)return"";const sc=c.sc;const vo=((c.void||{})[u]||{})[d];const isV=chsVoid(c,u,d);
+ let txt="";if(chsSc(c)){const x=chsDay(c,ck);
+  if(sc.modo==="niveis"){const lv=chsLvl(c,u,x);txt=`🎯 <b>Nível ${lv} de 3 = ${lv} ponto${lv===1?"":"s"}</b>${sc.pess?"":` · ${chsN(x)} ${chsUn(sc,x)}`}`}
+  else txt=`🎯 <b>${chsN(x)} ${sc.un==="mov"?"pontos":chsUn(sc,x)}</b>`;
+  if(sc.un==="mov"&&!(sc.modo==="niveis"&&sc.pess))txt+=`<span class="muted"> · ${(ck.acts||[]).map(a=>esc(chsAct(sc,a).calc||"")).filter(Boolean).join(" + ")}</span>`;
+  if(sc.un==="agua"&&(+ck.q||0)>4)txt+=`<span class="muted"> · contam até 4 L</span>`}
+ else txt=`🎯 <b>1 ponto</b>`;
+ const owner=c.by===ME.uid;const vs=(vo&&vo.v)||[];const voted=vs.includes(ME.uid);let btn="";
+ if(u!==ME.uid&&!isV){if(sc.anul==="votos")btn=`<button type="button" class="chip" data-act="chsVoid" data-c="${c.id}" data-u="${u}" data-d="${d}" style="padding:2px 8px" ${voted?"disabled":""}>${voted?"Você contestou":"Contestar"}${vs.length?` (${vs.length}/2)`:""}</button>`;else if(owner)btn=`<button type="button" class="chip" data-act="chsVoid" data-c="${c.id}" data-u="${u}" data-d="${d}" style="padding:2px 8px">Anular</button>`}
+ if(isV&&(owner&&sc.anul!=="votos"||sc.anul==="votos"&&voted))btn=`<button type="button" class="chip" data-act="chsUnvoid" data-c="${c.id}" data-u="${u}" data-d="${d}" style="padding:2px 8px">Desfazer</button>`;
+ return `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><span class="tiny" style="${isV?"text-decoration:line-through;opacity:.6":""}">${txt}</span>${btn}</div>${isV?`<div class="tiny" style="color:var(--bad);margin:-2px 0 6px">Anulado${vo.why?`: ${esc(vo.why)}`:""}</div>`:vs.length&&!isV?`<div class="tiny muted" style="margin:-2px 0 6px">Contestado por ${vs.length} pessoa${vs.length>1?"s":""}${vo.why?`: ${esc(vo.why)}`:""}</div>`:""}`}
+{const _rx=chRxBar;chRxBar=function(c,u,d){return chsCkLine(c,u,d)+_rx(c,u,d)}}
+Object.assign(A,{
+ chsVoid:el=>{const {c:cid,u,d}=el.dataset;const c=chGet(cid);if(!c)return;const votos=(c.sc||{}).anul==="votos";
+  openModal(votos?"Contestar check-in":"Anular check-in",`<div class="stack"><p class="small">${votos?`Se mais uma pessoa contestar, o check-in de <b>${esc(nm(u))}</b> em ${ddmm(d)} deixa de valer ponto.`:`O check-in de <b>${esc(nm(u))}</b> em ${ddmm(d)} vai deixar de valer ponto.`} Todo mundo vai ver o motivo e a pessoa é avisada.</p>
+  <label class="field"><span>Motivo</span><input id="chs_why" maxlength="120" placeholder="Ex.: a foto é de outro dia"></label>
+  <button class="btn block" data-act="chsVoidOk" data-c="${cid}" data-u="${u}" data-d="${d}">${votos?"Contestar":"Anular"}</button><button class="btn ghost block" data-act="closeModal">Cancelar</button></div>`)},
+ chsVoidOk:el=>{const {c:cid,u,d}=el.dataset;const c=chGet(cid);if(!c)return;const why=v("chs_why").trim();if(!why){toast("Escreva o motivo.");return}
+  c.void=c.void||{};c.void[u]=c.void[u]||{};const x=c.void[u][d]||{};const votos=(c.sc||{}).anul==="votos";
+  if(votos){x.v=[...new Set([...(x.v||[]),ME.uid])];x.why=x.why?x.why+(x.why.includes(why)?"":" / "+why):why}else{x.ok=1;x.by=ME.uid;x.why=why}x.t=Date.now();c.void[u][d]=x;
+  closeModal();commit();const done=chsVoid(c,u,d);toast(done?"Check-in anulado.":"Contestação registrada. Falta mais 1 pessoa.");
+  if(done&&typeof teamNotify==="function")teamNotify([u],"chal",`${TEAM.name} · ${c.name}`,`Seu check-in de ${ddmm(d)} foi anulado: ${x.why}`,`chal&i=${c.id}`)},
+ chsUnvoid:el=>{const {c:cid,u,d}=el.dataset;const c=chGet(cid);const x=c&&((c.void||{})[u]||{})[d];if(!x)return;
+  if((c.sc||{}).anul==="votos"){x.v=(x.v||[]).filter(z=>z!==ME.uid);if(!x.v.length)delete c.void[u][d]}else delete c.void[u][d];commit();toast("Anulação desfeita.")},
+});
+/* ---------- tela do desafio: explicação para todos + entrada no desafio ---------- */
+{const _dt=chDetail;chDetail=function(c){let h=_dt(c);if(!c||!c.sc)return h;
+  if(chActive(c)&&!((c.join||{})[ME.uid])){c.join=c.join||{};c.join[ME.uid]=today();setTimeout(()=>{try{chQuietSave()}catch(e){}},50)}
+  const mine=Object.entries((c.void||{})[ME.uid]||{}).filter(([d])=>chsVoid(c,ME.uid,d));
+  const card=`${mine.length?`<div class="banner warn"><span>${mine.map(([d,x])=>`Seu check-in de ${ddmm(d)} foi anulado${x.why?`: ${esc(x.why)}`:""}.`).join("<br>")}</span></div>`:""}
+  <details class="card"><summary style="cursor:pointer"><b>Como os pontos são contados</b><br><span class="small muted">${esc(chsSummary(c.sc))}</span></summary><div style="margin-top:10px">${chsExplain(c.sc)}${chsTable(c.sc)}${c.sc.modo==="niveis"&&c.sc.pess&&chsL1(c,ME.uid)?`<p class="small" style="margin-top:8px">Sua meta: <b>${chsN(chsL1(c,ME.uid))} ${chsUn(c.sc)}</b> por dia.</p>`:""}</div></details>`;
+  const k='<div class="card stack"><div class="label">Ranking</div>';const i=h.indexOf(k);if(i>=0)h=h.slice(0,i)+card+h.slice(i);
+  if(c.sc.rank==="media")h=h.replace(k,k+`<span class="tiny muted">Pontos = média por dia desde que cada um entrou.</span>`);
+  return h}}
 
 /* início */
 (function boot(){

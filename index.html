@@ -391,6 +391,12 @@ body.team-env .envbtn.cur{border-color:var(--money);background:color-mix(in srgb
 @keyframes wdWalk{0%,12%{transform:translateX(0)}30%{transform:translateX(var(--wdx))}34%{transform:translateX(calc(var(--wdx) + 4px)) rotate(4deg)}42%{transform:translateX(calc(var(--wdx) + 4px)) rotate(4deg)}46%{transform:translateX(var(--wdx))}66%,100%{transform:translateX(0)}}
 .wd-fly.gv{animation-name:wdGive;animation-timing-function:linear;animation-fill-mode:both}
 .wd-fly.st{animation-name:wdStore;animation-timing-function:linear;animation-fill-mode:both}
+.wd-fly.lk{animation-name:wdLockItem;animation-timing-function:linear;animation-fill-mode:both}
+@keyframes wdLockItem{0%,24%{transform:translate(var(--wx),var(--wy)) scale(.3);opacity:0}30%{transform:translate(var(--wx),calc(var(--wy) - 96px)) scale(1.1);opacity:1}36%{transform:translate(calc(var(--wx) - 4px),calc(var(--wy) - 96px)) scale(1.1) rotate(-6deg);opacity:1}42%{transform:translate(calc(var(--wx) + 4px),calc(var(--wy) - 96px)) scale(1.1) rotate(6deg);opacity:1}50%{transform:translate(var(--wx),calc(var(--wy) - 96px)) scale(1.1);opacity:1}62%,100%{transform:translate(var(--wx),var(--wy)) scale(.3);opacity:0}}
+.wd-lock{transform-box:fill-box;transform-origin:center;animation:wdLockIn linear both}
+.wd-lock.un{animation-name:wdUnlock}
+@keyframes wdUnlock{0%,12%{opacity:1;transform:translateY(0)}16%{opacity:1;transform:translateY(-3px) rotate(-12deg)}24%,100%{opacity:0;transform:translateY(26px) rotate(25deg)}}
+@keyframes wdLockIn{0%,80%{opacity:0;transform:scale(.4)}85%{opacity:1;transform:scale(1.2)}89%,96%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
 @keyframes wdGive{0%,30%{transform:translate(var(--wx),var(--wy)) scale(.45);opacity:0}33%{transform:translate(var(--wx),var(--wy)) scale(.5);opacity:1}42%{transform:translate(var(--qx),var(--py)) scale(1);opacity:1}46%{transform:translate(var(--qx),var(--py)) scale(1);opacity:1}66%,97%{transform:translate(var(--px),var(--py)) scale(1);opacity:1}100%{transform:translate(var(--px),var(--py)) scale(1);opacity:0}}
 @keyframes wdStore{0%,12%{transform:translate(var(--px),var(--py)) scale(1);opacity:1}30%{transform:translate(var(--qx),var(--py)) scale(1);opacity:1}34%{transform:translate(var(--qx),var(--py)) scale(1);opacity:1}43%{transform:translate(var(--wx),var(--wy)) scale(.45);opacity:1}46%,100%{transform:translate(var(--wx),var(--wy)) scale(.35);opacity:0}}
 @media (prefers-reduced-motion: reduce){.wd-go .pig-walk,.wd-go .leg{animation:none!important}}
@@ -873,11 +879,14 @@ const SLOT_XY={head:[160,92],face:[160,136],neck:[160,196],body:[160,150]};
 function wdArt(a){if(a.slot!=="body")return accSVG(a.id,0,0,a.slot==="head"?.8:.85);
  if(a.id==="capa")return `<path d="M-52 22 Q-90 43 -83 64 Q0 74 83 64 Q90 43 52 22 Z" fill="#D63B3B"/>`;
  try{return bodySVG(a.id,0,0,74,62)}catch(e){return""}}const WD_DX=34;
+/* item perdido que não estava vestido: sai do guarda-roupa, volta e a porta fica trancada (não aparece no porquinho) */
+function wdWorn(id){const e=(S.pet&&S.pet.equip)||{};return Object.values(e).includes(id)}
+function wdLockSVG(T,k){return `<g class="wd-lock ${k}" style="animation-duration:${T}s"><path d="M275 150 v-6 a7 7 0 0 1 14 0 v6" fill="none" stroke="#6B6B6B" stroke-width="3"/><rect x="271" y="149" width="22" height="17" rx="3" fill="#F2C230" stroke="#B8901A" stroke-width="1.5"/><circle cx="282" cy="156" r="2.4" fill="#5A4A1A"/><rect x="281" y="157" width="2" height="5" rx="1" fill="#5A4A1A"/></g>`}
 function wardrobeSVG(add,back,give){/* give: "give" (item novo), "keep" (guardou de propósito), "wear" (tirou de propósito) */const items=[...add.map(id=>({id,dir:"store"})),...back.map(id=>({id,dir:"back"}))];const T=8.5+.8*(items.length-1);
  const door=(cls,x,mirror)=>`<g class="${cls}" style="animation-duration:${T}s"><rect x="${x}" y="6" width="24" height="72" rx="2" fill="#C08A57" stroke="#7A4E2D" stroke-width="1.5"/><rect x="${x+4}" y="12" width="16" height="26" rx="2" fill="none" stroke="#9C6B43" stroke-width="1.2"/><rect x="${x+4}" y="44" width="16" height="28" rx="2" fill="${mirror?"#CFE8F6":"none"}" stroke="#9C6B43" stroke-width="1.2"/>${mirror?`<path d="M${x+7} 50 l6 -4 M${x+7} 58 l9 -6" stroke="#fff" stroke-width="1.5" opacity=".8"/>`:""}<circle cx="${cls==="wd-dl"?x+21:x+3}" cy="42" r="2" fill="#F2C230"/></g>`;
  const hanger=(x,c,k)=>`<g class="wd-hanger ${k}"><path d="M${x} 16 v3 l-7 5 h14 z" fill="none" stroke="#C9C9C9" stroke-width="1.5" stroke-linejoin="round"/><path d="M${x-8} 24 h16 l2 18 h-20 z" fill="${c}"/></g>`;
- const fly=items.map((it,i)=>{const a=ACCESSORIES.find(x=>x.id===it.id);if(!a)return"";const [px,py]=SLOT_XY[a.slot]||[160,140];const wx=282,wy=150;const st=it.dir==="store";
-  return `<g class="wd-fly ${st?"st":"gv"}" style="animation-duration:${T}s;animation-delay:${i*.12}s;--px:${px}px;--py:${py}px;--qx:${px+WD_DX}px;--wx:${wx}px;--wy:${wy}px">${wdArt(a)}</g>`}).join("");
+ const fly=items.map((it,i)=>{const a=ACCESSORIES.find(x=>x.id===it.id);if(!a)return"";const [px,py]=SLOT_XY[a.slot]||[160,140];const wx=282,wy=150;const st=it.dir==="store";const lk=(st||!give)&&!wdWorn(it.id);
+  return `<g class="wd-fly ${lk?"lk":st?"st":"gv"}" style="animation-duration:${T}s;animation-delay:${i*.12}s;--px:${px}px;--py:${py}px;--qx:${px+WD_DX}px;--wx:${wx}px;--wy:${wy}px">${wdArt(a)}</g>`}).join("");
  const sad=!give&&add.length>0&&!back.length;const MY={garrafa:"minha garrafinha",zen:"minha faixa zen",lapis:"meu lápis",escuros:"meus óculos",faixa:"minha medalha de campeão",laco:"meu laço",oculos:"meus óculos",gravata:"minha gravata",cachecol:"meu cachecol",bone:"meu boné",fone:"meu fone",capelo:"meu capelo",coroa:"minha coroa",cartola:"minha cartola",medalha:"minha medalha"};
  const plural=ids=>ids.length>1||/óculos/.test(MY[ids[0]]||"");
  const say=sad?(add.length>1?"Ah, não... minhas coisas!":`Ah, não... ${MY[add[0]]||"meu acessório"}!`):give==="keep"?"Vou guardar aqui.":give==="wear"?(add.length?"Vou trocar!":"Hoje vou de "+((ACCESSORIES.find(x=>x.id===back[0])||{n:"novo"}).n.toLowerCase())+"!"):give?"Oba, é pra mim?":(plural(back)?"Eba, voltaram!":"Eba, voltou!");
@@ -889,7 +898,7 @@ function wardrobeSVG(add,back,give){/* give: "give" (item novo), "keep" (guardou
   ${door("wd-dl",4,false)}${door("wd-dr",28,true)}
   <rect x="2" y="80" width="52" height="5" fill="#7A4E2D"/><rect x="5" y="86" width="6" height="7" rx="1" fill="#6A4126"/><rect x="45" y="86" width="6" height="7" rx="1" fill="#6A4126"/></g></g>
   <g class="wd-bubble" style="animation-duration:${T}s"><rect x="${130-bw/2}" y="28" width="${bw}" height="26" rx="13" fill="#FFFFFF" stroke="#2B1E24" stroke-width="1.5"/><path d="M${130-6} 53 L${136} 64 L${130+10} 53 Z" fill="#FFFFFF" stroke="#2B1E24" stroke-width="1.5" stroke-linejoin="round"/><rect x="${130-8}" y="51" width="20" height="4" fill="#FFFFFF"/><text x="130" y="45.5" text-anchor="middle" font-size="12" font-weight="700" fill="#2B1E24" font-family="system-ui,sans-serif">${esc(say)}</text></g>
-  ${fly}</svg>`}}
+  ${fly}${!give&&add.some(id=>!wdWorn(id))?wdLockSVG(T,""):!give&&back.some(id=>!wdWorn(id))?wdLockSVG(T,"un"):""}</svg>`}}
 /* rangido da porta (sintetizado) */
 function creak(delay){try{unlockAudio();if(!AC)return;const t=AC.currentTime+(delay||0);const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter(),lfo=AC.createOscillator(),lg=AC.createGain();
  o.type="sawtooth";o.frequency.setValueAtTime(420,t);o.frequency.linearRampToValueAtTime(260,t+.35);o.frequency.linearRampToValueAtTime(520,t+.6);
@@ -902,7 +911,8 @@ function wardrobePrepare(){UI.wdPending=null;if(!S.profile.pet||UI.wdBusy||!(UI.
  UI.wdPending={add,back,now};if(back.length)UI.wdHide=new Set(back)}
 function wardrobePlay(){const p=UI.wdPending;if(!p)return;UI.wdPending=null;if(!p.give){S.pet.seenLost=p.now;saveApp()}
  const names=ids=>ids.map(id=>(ACCESSORIES.find(a=>a.id===id)||{n:id}).n.toLowerCase()).join(" e ");
- const msg=p.msg||[p.add.length?`${petCap()} guardou no guarda-roupa: ${names(p.add)}.`:"",p.back.length?`${petCap()} tirou do guarda-roupa: ${names(p.back)}!`:""].filter(Boolean).join(" ");
+ const lkA=p.add.filter(id=>!wdWorn(id)),stA=p.add.filter(id=>wdWorn(id));
+ const msg=p.msg||[stA.length?`${petCap()} guardou no guarda-roupa: ${names(stA)}.`:"",lkA.length?`Ficou trancado no guarda-roupa: ${names(lkA)}.`:"",p.back.length?`${petCap()} tirou do guarda-roupa: ${names(p.back)}!`:""].filter(Boolean).join(" ");
  const st=document.querySelector(".pigstage");const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(!st){UI.wdHide=null;toast(msg,4500);if(p.back.length)render();return}
  UI.wdBusy=true;const w=wardrobeSVG(p.add,p.back,p.give);const ov=document.createElement("div");ov.className="wd-ov";ov.innerHTML=w.svg;st.appendChild(ov);
@@ -8138,7 +8148,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.69";
+const PRUMO_V="3.67";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros

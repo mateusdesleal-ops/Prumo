@@ -8151,7 +8151,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.70";
+const PRUMO_V="3.71";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13567,6 +13567,85 @@ Object.assign(A,{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")chsInfoClose();if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&e.target.classList.contains("chsinfo")){e.preventDefault();e.target.click()}});
 (()=>{const st=document.createElement("style");st.textContent=`.chsinfo{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font:700 13px/1 Georgia,serif;font-style:italic;opacity:.7;cursor:pointer;align-self:center}.chsinfo:hover{opacity:1}.chsopt .grow{flex:1}.chsinfo-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}.chsinfo-card{background:var(--card,#fff);color:var(--ink,inherit);border-radius:18px;padding:16px;max-width:480px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}`;document.head.appendChild(st)})();
+
+/* ---------- Buscar no Prumo: procura em tudo (23/12) ----------
+   Além dos dados (gastos, rendas, tarefas, compromissos, livros, dívidas, assinaturas), a busca agora acha
+   as telas e funções do app (ex.: "exercício" → Saúde › Exercícios) e também remédios, projetos e notas.
+   Sem acento e sem diferença de maiúsculas (gsNorm). As telas aparecem primeiro. */
+const GS_FEAT=[
+ /* [título, onde fica, palavras para achar, destino "tab|chave|valor" ou "@ação"] */
+ ["Início","Início","inicio home resumo missoes do dia seu dia em 2 minutos prumo checkup","home"],
+ ["Finanças do mês","Finanças › Mês","financas dinheiro gastos despesas lancar gasto mes saldo extrato","fin|fin|mes"],
+ ["Meu dinheiro (contas)","Finanças › Meu dinheiro","contas banco saldo carteira conta corrente poupanca meu dinheiro","fin|fin|contas"],
+ ["Cartões de crédito","Finanças › Cartões","cartao cartoes credito fatura fechamento melhor dia de compra parcelas importar fatura pdf","fin|fin|cartoes"],
+ ["Plano do mês","Finanças › Plano","plano orcamento limite do mes metas contas do ano ipva iptu radar","fin|fin|plano"],
+ ["Gastos fixos","Finanças › Fixos","fixos contas fixas aluguel luz agua internet assinaturas recorrente","fin|fin|fixos"],
+ ["Dívidas","Finanças › Dívidas","dividas divida emprestimo financiamento negociar nome limpo diagnostico","fin|fin|dividas"],
+ ["Posso comprar?","Finanças › Posso comprar?","posso comprar compra cabe no mes parcelar vale a pena","fin|fin|comprar"],
+ ["Orçamentos para clientes","Finanças › Orçamentos","orcamento orcamentos cliente autonomo pix link pdf aprovar lembrete de pagamento","fin|fin|orc"],
+ ["Aprender sobre dinheiro","Finanças › Aprender","aprender educacao financeira trilha licoes","fin|fin|aprender"],
+ ["Vaquinha","Vaquinha","vaquinha dividir conta racha amigos quem pagou","vaq"],
+ ["Estudos de hoje","Estudos › Hoje","estudos estudar meta de estudo leitura hoje","study|study|hoje"],
+ ["Foco (Pomodoro)","Estudos › Foco","foco pomodoro cronometro concentracao timer","study|study|foco"],
+ ["Livros","Estudos › Livros","livros livro leitura paginas lendo biblioteca","study|study|livros"],
+ ["Pílulas de livros","Estudos › Pílulas","pilulas resumos resumo de livro ideias videos rolar com proposito","study|study|resumos"],
+ ["Podcasts","Estudos › Podcasts","podcast podcasts episodios ouvir","study|study|podcasts"],
+ ["Cursos","Estudos › Cursos","cursos curso aulas youtube","study|study|cursos"],
+ ["Histórico de estudos","Estudos › Histórico","historico estudos tempo estudado","study|study|historico"],
+ ["Alimentação","Saúde › Alimentação","alimentacao comida refeicao prato calorias dieta nutricao cafe almoco jantar lanche agua jejum","ex|ex|comida"],
+ ["Peso","Saúde › Peso","peso balanca kg imc emagrecer","ex|ex|peso"],
+ ["Exercícios","Saúde › Exercícios","exercicio exercicios treino academia caminhada corrida musculacao atividade fisica passos bike natacao","ex|ex|plano"],
+ ["Semana da saúde","Saúde › Semana","semana saude minutos oms resumo","ex|ex|semana"],
+ ["Remédios","Saúde › Remédios","remedio remedios medicamento dose horario lembrete estoque","ex|ex|remed"],
+ ["Meditação e respiração","Saúde › Meditação","meditacao meditar respiracao ansiedade relaxar dormir calma","ex|ex|medit"],
+ ["Histórico da saúde","Saúde › Histórico","historico saude","ex|ex|historico"],
+ ["Calendário","Agenda › Calendário","calendario agenda compromissos eventos dia semana mes","agenda|agendaSub|cal"],
+ ["Tarefas","Agenda › Tarefas","tarefas tarefa afazeres lista quadro kanban linha do tempo matriz despejo mental passo a passo","agenda|agendaSub|tasks"],
+ ["Projetos","Agenda › Projetos","projetos projeto etapas metas progresso","agenda|agendaSub|proj"],
+ ["Notas","Agenda › Notas","notas nota anotacoes bloco de notas lembretes","@agNotes"],
+ ["Rotinas","Agenda › Rotinas","rotinas rotina manha noite habitos passos","@agRot"],
+ ["Oração","Oração","oracao rezar orar fe tercio terco biblia evangelho checklist gratidao","prayer"],
+ ["Bíblia em vídeo","Oração › Bíblia em vídeo","biblia passagens versiculos videos evangelho salmo","@bibOpen"],
+ ["Desafios da equipe","Desafios","desafio desafios ranking equipe pontos check-in mural","chal"],
+ ["Família e equipes","Família e equipes","familia equipe equipes time convidar membros lista de compras cardapio","fam"],
+ ["Porquinho","Porquinho","porquinho pet roupinhas acessorios loja pontos nivel sequencia","pig"],
+ ["Perfil e ajustes","Perfil","perfil conta ajustes configuracoes tema escuro notificacoes senha sair whatsapp assinatura plus indicacao codigo","profile"]];
+function gsFeatIndex(){return GS_FEAT.map(([t,sub,kw,go])=>({grp:"Telas e funções",t,sub,n:gsNorm(t+" "+sub+" "+kw),act:"gsNav",v:go,m:"",date:"9999"}))}
+{const _gi=gsIndex;gsIndex=function(){const R=_gi.apply(this,arguments);const add=(grp,t,sub,txt,go,date)=>R.push({grp,t,sub,n:gsNorm(t+" "+(txt||"")+" "+(sub||"")),act:"gsNav",v:go,m:"",date:date||""});
+ try{R.unshift(...gsFeatIndex())}catch(e){}
+ try{if(S.meds&&S.meds.items)vals(S.meds.items).forEach(x=>add("Remédios",x.name||x.n||"Remédio",[x.dose,x.times&&x.times.join?x.times.join(", "):""].filter(Boolean).join(" · "),`remedio ${x.notes||""}`,"ex|ex|remed"))}catch(e){}
+ try{if(S.projects&&S.projects.items)vals(S.projects.items).forEach(p=>add("Projetos",p.name||p.title||"Projeto",p.done?"Concluído":"Em andamento",`projeto ${(p.steps||[]).map(s=>s.t||s.title||"").join(" ")}`,"agenda|agendaSub|proj"))}catch(e){}
+ try{const N=S.notes;const list=Array.isArray(N)?N:(N&&typeof N==="object"?(N.items?vals(N.items):vals(N)):[]);
+  list.forEach(n=>{if(!n||typeof n!=="object")return;const tx=String(n.t||n.text||n.body||"");const ti=String(n.title||tx.split("\n")[0]||"Nota").slice(0,80);add("Notas",ti,n.date?ddmm(n.date):"",tx,"@agNotes",n.date||"")})}catch(e){}
+ return R}}
+{const _gr=gsRun;gsRun=function(q){_gr.apply(this,arguments);try{const el=document.getElementById("gsRes");if(el&&!gsNorm(q||"").trim())el.innerHTML=`<p class="tiny muted">Procura em tudo: telas e funções do app (ex.: "exercício", "cartão", "rotina"), gastos, rendas, tarefas, compromissos, notas, livros, remédios, projetos, dívidas e assinaturas. Dá para buscar por nome, categoria, lugar ou valor.</p>`}catch(e){}}}
+A.gsNav=el=>{const v=String(el.dataset.v||"");if(v.startsWith("@")){const f=A[v.slice(1)];if(f)f({dataset:{}});return}
+ const [tab,k,val]=v.split("|");UI.agNotes=false;UI.agRot=false;if(k)UI[k]=val;A.tab?A.tab({dataset:{v:tab}}):(UI.tab=tab,render());setTimeout(()=>window.scrollTo(0,0),30)};
+
+/* ---------- Rotinas: arrastar os passos para mudar a ordem + inverter a ordem (23/12) ----------
+   Cada passo ganha uma alça (⋮⋮) à esquerda: segure e arraste para cima ou para baixo (dedo ou mouse).
+   Ao lado de "+ Passo" fica o botão "⇅ Inverter ordem". */
+{const _rs=rotStepsHtml;rotStepsHtml=function(){const h=_rs.apply(this,arguments);
+ return h.replace(/<div class="row" style="gap:6px;align-items:center">(?=<input class="rt-ic" data-i="(\d+)")/g,(m,i)=>`<div class="row rt-row" data-i="${i}" style="gap:6px;align-items:center"><span class="rt-drag" data-i="${i}" role="button" aria-label="Arrastar para mudar a ordem" title="Arraste para mudar a ordem" style="cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:8px 2px;color:var(--muted,#888);font-size:18px;line-height:1;letter-spacing:-3px">⋮⋮</span>`)}}
+const RT_DRAG={};
+function rtDragMove(e){const D=RT_DRAG;if(!D.row)return;e.preventDefault();const box=document.getElementById("rt_steps");if(!box)return;
+ const rows=[...box.querySelectorAll(".rt-row")];const y=e.clientY;
+ for(const r of rows){if(r===D.row)continue;const b=r.getBoundingClientRect();
+  if(y>b.top&&y<b.bottom){const after=y>b.top+b.height/2;if(after&&r.nextSibling!==D.row)r.after(D.row);else if(!after&&r.previousSibling!==D.row)r.before(D.row);break}}
+ const sc=document.querySelector(".modal-body,.modal .body,.sheet")||null;if(sc){const sb=sc.getBoundingClientRect();if(y<sb.top+40)sc.scrollTop-=8;else if(y>sb.bottom-40)sc.scrollTop+=8}}
+function rtDragEnd(){const D=RT_DRAG;if(!D.row)return;document.removeEventListener("pointermove",rtDragMove);document.removeEventListener("pointerup",rtDragEnd);document.removeEventListener("pointercancel",rtDragEnd);
+ D.row.style.opacity="";D.row.style.transform="";const box=document.getElementById("rt_steps");const R=UI.rotEd;
+ if(box&&R){const order=[...box.querySelectorAll(".rt-row")].map(r=>+r.dataset.i);if(order.length===R.steps.length)R.steps=order.map(i=>R.steps[i]);rotRedraw()}
+ D.row=null}
+document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(".rt-drag");if(!h||!UI.rotEd)return;e.preventDefault();
+ rotRead();const row=h.closest(".rt-row");if(!row)return;RT_DRAG.row=row;row.style.opacity=".55";row.style.transform="scale(1.02)";
+ try{h.setPointerCapture&&h.releasePointerCapture&&h.releasePointerCapture(e.pointerId)}catch(_){}
+ document.addEventListener("pointermove",rtDragMove,{passive:false});document.addEventListener("pointerup",rtDragEnd);document.addEventListener("pointercancel",rtDragEnd)},{passive:false});
+A.rotStepRev=()=>{rotRead();if(UI.rotEd&&UI.rotEd.steps.length>1){UI.rotEd.steps.reverse();rotRedraw();try{toast("Ordem invertida")}catch(e){}}};
+/* botão "Inverter ordem" ao lado de "+ Passo" */
+{const _om=openModal;openModal=function(title,html,...r){if(typeof html==="string"&&html.includes('data-act="rotStepAdd"'))
+ html=html.replace(/(<button type="button" class="btn ghost sm" data-act="rotStepAdd" style=")align-self:flex-start;([^"]*">\+ Passo<\/button>)/,`<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost sm" data-act="rotStepAdd" style="$2<button type="button" class="btn ghost sm" data-act="rotStepRev" style="margin-top:6px">⇅ Inverter ordem</button></div>`);
+ return _om.call(this,title,html,...r)}}
 
 /* início */
 (function boot(){

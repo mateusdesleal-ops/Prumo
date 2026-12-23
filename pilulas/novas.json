@@ -1049,6 +1049,76 @@
      "e": "A folga vira reserva e tranquilidade quando algo sai do roteiro."
     }
    ]
+  },
+  {
+   "id": "cincosegundos",
+   "t": "O Poder dos 5 Segundos",
+   "a": "Mel Robbins",
+   "y": 2017,
+   "cat": "habitos",
+   "e": "🚀",
+   "c": "#B4462A",
+   "f": "A vontade quase nunca chega antes da hora de agir. Uma contagem regressiva de cinco segundos ajuda a sair do lugar antes que a cabeça invente uma desculpa.",
+   "s": "Mel Robbins estava num momento difícil da vida e não conseguia nem levantar da cama na hora. Um dia, contou de trás para frente como numa decolagem e se levantou. Neste livro, ela explica por que esse truque simples funciona e como usá-lo para começar tarefas, falar o que pensa e lidar com a preocupação.",
+   "l": [
+    {
+     "t": "Você nunca vai estar com vontade",
+     "x": "Muita gente espera se sentir pronta para começar: animada para treinar, inspirada para estudar, confiante para falar. A autora lembra que essa sensação quase nunca vem na hora certa. Quem espera a vontade aparecer acaba adiando para sempre. A ação costuma vir primeiro, e a motivação chega depois, já com a coisa andando."
+    },
+    {
+     "t": "Cinco segundos antes da desculpa",
+     "x": "Quando surge o impulso de fazer algo bom, existe uma janela curta antes que a cabeça comece a pesar prós e contras. Se você hesita, logo aparecem os motivos para ficar parado: está frio, amanhã é melhor, não vai dar tempo. A ideia do livro é agir dentro dessa janela, antes que a desculpa ganhe força."
+    },
+    {
+     "t": "Conte 5, 4, 3, 2, 1 e se mexa",
+     "x": "A regra é contar de trás para frente, como numa decolagem, e se mover fisicamente no um. A contagem ocupa a mente, corta a conversa interna e marca um ponto de partida claro. Não precisa ser bonito nem perfeito: o objetivo é só dar o primeiro passo, como colocar os pés no chão ou abrir o caderno."
+    },
+    {
+     "t": "Coragem do dia a dia",
+     "x": "Para a autora, a vida muda com pequenos atos de coragem, não com grandes gestos. Levantar a mão numa reunião, fazer aquela ligação, pedir ajuda, puxar uma conversa difícil. São momentos de poucos segundos que, somados ao longo dos meses, mudam a confiança que você tem em si mesmo."
+    },
+    {
+     "t": "Um freio para a preocupação",
+     "x": "O livro também sugere usar a contagem quando a mente entra num ciclo de preocupação: contar e, logo depois, puxar a atenção para algo concreto, como a tarefa da frente ou um pensamento que traga calma. Não substitui cuidado profissional: se a ansiedade pesa no dia a dia, procure um psicólogo ou um médico."
+    }
+   ],
+   "ap": {
+    "d": "Escolha uma tarefa que você vive adiando e coloque na Agenda com horário. Quando o lembrete tocar, conte 5, 4, 3, 2, 1 e faça só o primeiro passo.",
+    "go": "agenda",
+    "b": "Abrir a Agenda"
+   },
+   "q": [
+    {
+     "p": "Segundo o livro, o que costuma vir primeiro?",
+     "o": [
+      "A motivação",
+      "A ação",
+      "A confiança total"
+     ],
+     "c": 1,
+     "e": "A autora defende agir antes de se sentir pronto: a motivação aparece depois que a coisa começa."
+    },
+    {
+     "p": "Por que contar de trás para frente, de 5 até 1?",
+     "o": [
+      "Para ganhar tempo e pensar melhor",
+      "Para agir antes que a cabeça invente desculpas",
+      "Para decorar uma lista"
+     ],
+     "c": 1,
+     "e": "A contagem corta a hesitação e marca a hora de se mexer."
+    },
+    {
+     "p": "O que fazer quando a contagem chega ao 1?",
+     "o": [
+      "Contar de novo",
+      "Mover o corpo e dar o primeiro passo",
+      "Esperar a vontade chegar"
+     ],
+     "c": 1,
+     "e": "No 1 você se mexe: levanta, abre o caderno, faz a ligação."
+    }
+   ]
   }
  ]
 }

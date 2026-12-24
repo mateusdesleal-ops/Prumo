@@ -1119,6 +1119,76 @@
      "e": "No 1 você se mexe: levanta, abre o caderno, faz a ligação."
     }
    ]
+  },
+  {
+   "id": "menteorganizada",
+   "t": "A Mente Organizada",
+   "a": "Daniel J. Levitin",
+   "y": 2014,
+   "cat": "foco",
+   "e": "🗂️",
+   "c": "#2E5C8A",
+   "f": "A cabeça é ótima para pensar e péssima para guardar lembretes. Tirar as coisas da memória e dar um lugar para cada uma deixa a mente livre e mais calma.",
+   "s": "O neurocientista Daniel Levitin explica como o cérebro lida com o excesso de informação do dia a dia: tarefas, mensagens, objetos e decisões. Com exemplos da ciência e da vida de pessoas muito organizadas, ele mostra maneiras simples de colocar ordem fora da cabeça para pensar melhor dentro dela.",
+   "l": [
+    {
+     "t": "Tire da cabeça e ponha no papel",
+     "x": "Nossa atenção consegue segurar poucas coisas de cada vez. Quando tentamos lembrar de tudo, as pendências ficam voltando à mente como um alarme repetindo, e isso cansa. O autor sugere anotar cada tarefa ou ideia num lugar confiável, como um caderno, fichas ou uma lista no celular. Assim a mente para de vigiar e fica livre para pensar."
+    },
+    {
+     "t": "Multitarefa é troca rápida, e cansa",
+     "x": "Quando parece que fazemos várias coisas ao mesmo tempo, o cérebro está na verdade pulando de uma para outra. Cada troca gasta energia e deixa um pouco de atenção presa na tarefa anterior. Checar mensagens no meio do estudo dá a sensação de novidade, mas o trabalho fica mais lento e com mais erros."
+    },
+    {
+     "t": "Um lugar fixo para cada coisa",
+     "x": "O cérebro tem uma memória muito boa para lugares. Por isso, o autor recomenda dar um endereço certo para o que você usa sempre: um potinho para as chaves perto da porta, uma gaveta para documentos, uma pasta para contas. Quando cada coisa tem a sua casa, você não precisa lembrar onde deixou."
+    },
+    {
+     "t": "Decida menos coisas pequenas",
+     "x": "Cada decisão, mesmo boba, gasta um pouco da nossa energia mental. Ao longo do dia, isso se acumula e as escolhas pioram. O livro sugere agrupar tarefas parecidas, como responder todas as mensagens de uma vez, e aceitar o que é bom o bastante nas escolhas sem importância, guardando a energia para o que importa."
+    },
+    {
+     "t": "Pausas e sono também organizam",
+     "x": "A mente funciona em modos diferentes: um de foco, voltado para a tarefa, e outro mais solto, de devanear. Alternar entre eles ajuda a recarregar e a ter ideias. Pequenas pausas, uma caminhada ou olhar pela janela fazem parte do trabalho, e uma boa noite de sono ajuda o cérebro a arrumar o que foi vivido no dia."
+    }
+   ],
+   "ap": {
+    "d": "Antes de dormir, tire da cabeça tudo o que está pendente: coloque cada tarefa na Agenda com dia e horário. Amanhã, comece pela primeira da lista.",
+    "go": "agenda",
+    "b": "Abrir a Agenda"
+   },
+   "q": [
+    {
+     "p": "Segundo o livro, por que é bom anotar as tarefas?",
+     "o": [
+      "Para ter mais coisas para fazer",
+      "Para a mente parar de vigiar e ficar livre para pensar",
+      "Porque a memória não serve para nada"
+     ],
+     "c": 1,
+     "e": "Pendências guardadas na cabeça ficam voltando e roubam atenção. Anotar alivia esse peso."
+    },
+    {
+     "p": "O que acontece quando fazemos várias coisas ao mesmo tempo?",
+     "o": [
+      "O cérebro pula de uma para outra e se cansa",
+      "O cérebro fica mais rápido",
+      "Nada muda"
+     ],
+     "c": 0,
+     "e": "A multitarefa é uma troca rápida entre tarefas, e cada troca gasta energia."
+    },
+    {
+     "p": "Qual é a dica para não perder as chaves?",
+     "o": [
+      "Guardar cada dia num lugar diferente",
+      "Dar a elas um lugar fixo perto da porta",
+      "Fazer uma cópia nova"
+     ],
+     "c": 1,
+     "e": "O cérebro lembra bem de lugares: com um endereço certo, você não precisa pensar onde deixou."
+    }
+   ]
   }
  ]
 }

@@ -8152,7 +8152,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.71";
+const PRUMO_V="3.72";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13647,6 +13647,67 @@ A.rotStepRev=()=>{rotRead();if(UI.rotEd&&UI.rotEd.steps.length>1){UI.rotEd.steps
 {const _om=openModal;openModal=function(title,html,...r){if(typeof html==="string"&&html.includes('data-act="rotStepAdd"'))
  html=html.replace(/(<button type="button" class="btn ghost sm" data-act="rotStepAdd" style=")align-self:flex-start;([^"]*">\+ Passo<\/button>)/,`<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost sm" data-act="rotStepAdd" style="$2<button type="button" class="btn ghost sm" data-act="rotStepRev" style="margin-top:6px">⇅ Inverter ordem</button></div>`);
  return _om.call(this,title,html,...r)}}
+
+/* ============================================================
+   Telas mais enxutas (23/12, pedido do Mateus: "não tirar nada").
+   Nada sai do app: só o que é secundário fica agrupado, a um toque.
+   Início: recado do porquinho curto; metas, tarefas, compromissos, lição, palavra do dia,
+   sequências e sugestões vão para o cartão "Mais do seu dia".
+   Finanças: abas mostram 4 + "Mais"; sugestões num cartão só ("O Prumo sugere", uma por vez);
+   gráficos de 6 meses e próximos 30 dias num grupo que abre com um toque.
+   Liga/desliga: S.profile.tidyOff = 1 desliga para a pessoa (Perfil).
+   ============================================================ */
+const TIDY_LS="prumo_tidy_open";
+function tidyGet(k){try{return !!(JSON.parse(localStorage.getItem(TIDY_LS)||"{}"))[k]}catch(e){return false}}
+function tidyPut(k,v){try{const o=JSON.parse(localStorage.getItem(TIDY_LS)||"{}");o[k]=v?1:0;localStorage.setItem(TIDY_LS,JSON.stringify(o))}catch(e){}}
+const tidyT=e=>(e&&e.innerText||"").replace(/\s+/g," ").trim();
+function tidyCards(){return [...document.querySelectorAll(".card")].filter(e=>!e.parentElement.closest(".card,.tidy-box,#modal,.modal,.sheet")&&e.offsetParent!==null)}
+function tidyFind(list,res){return list.filter(c=>{const t=tidyT(c);return res.some(r=>r.test(t))})}
+function tidyBox(key,icon,title,sub,cards,anchor,before){if(!cards.length)return null;
+ const d=document.createElement("details");d.className="card tidy-box";d.dataset.tidy=key;if(tidyGet(key))d.open=true;
+ d.innerHTML=`<summary class="tidy-sum"><span class="tidy-ic">${icon}</span><span class="grow"><b>${title}</b><br><span class="tiny muted">${sub}</span></span><span class="tidy-chev">›</span></summary><div class="tidy-in stack"></div>`;
+ const inn=d.querySelector(".tidy-in");if(before)anchor.parentElement.insertBefore(d,anchor);else anchor.parentElement.insertBefore(d,anchor.nextSibling);
+ cards.forEach(c=>inn.appendChild(c));d.addEventListener("toggle",()=>tidyPut(key,d.open));return d}
+function tidyHome(){const cs=tidyCards();if(!cs.length||document.querySelector('.tidy-box[data-tidy="home"]'))return;
+ const rec=cs.find(c=>/Um recado d[oa] /.test(tidyT(c))&&/Ler o recado/.test(tidyT(c)));
+ if(rec&&!rec.classList.contains("tidy-clamp")){rec.classList.add("tidy-clamp");let big=null,n=0;rec.querySelectorAll("p,div").forEach(e=>{if(e.querySelector("button"))return;const l=tidyT(e).length;if(l>n){n=l;big=e}});if(big&&n>160)big.classList.add("tidy-clampx")}
+ const pats=[/^METAS DE HOJE/i,/^TAREFAS DE HOJE/i,/^PR[ÓO]XIMOS COMPROMISSOS/i,/^LI[ÇC][ÃA]O DO DIA/i,/Palavra do dia/i,/Suas sequ[êe]ncias/i,/dias seguidos/i,/Para onde vai o seu 13/i];
+ const grp=tidyFind(cs,pats);if(grp.length<2)return;
+ const bits=[];grp.forEach(c=>{const t=tidyT(c);if(/^METAS DE HOJE/i.test(t))bits.push("metas");else if(/^TAREFAS DE HOJE/i.test(t))bits.push("tarefas");else if(/COMPROMISSOS/i.test(t))bits.push("compromissos");else if(/^LI[ÇC][ÃA]O DO DIA/i.test(t))bits.push("lição do dia");else if(/Palavra do dia/i.test(t))bits.push("palavra do dia");else if(/sequ[êe]ncia|dias seguidos/i.test(t)){if(!bits.includes("sequências"))bits.push("sequências")}else if(/13/.test(t))bits.push("13º salário")});
+ const last=cs.filter(c=>!grp.includes(c)).pop()||grp[grp.length-1];
+ const pers=[...document.querySelectorAll("button")].find(b=>/Personalizar a tela inicial/.test(tidyT(b))&&b.offsetParent);
+ const anchor=pers||grp[grp.length-1];grp.forEach(c=>c.parentElement&&0);
+ tidyBox("home","📋","Mais do seu dia",bits.join(" · ").replace(/^./,m=>m.toUpperCase()),grp,anchor,!!pers)}
+function tidyFin(){const sub=document.querySelector(".subtabs");if(sub&&!sub.dataset.tidy&&sub.querySelector('[data-act="fin"]')){const bs=[...sub.querySelectorAll("button")];if(bs.length>5){sub.dataset.tidy=1;sub.classList.add("tidy-tabs");if(tidyGet("finTabs"))sub.classList.add("all");
+   bs.forEach((b,i)=>{if(i>=4&&!b.classList.contains("on"))b.classList.add("tidy-x")});const m=document.createElement("button");m.type="button";m.className="tidy-more";m.dataset.act="tidyTabs";m.textContent=sub.classList.contains("all")?"Menos ▴":`Mais ▾`;sub.appendChild(m)}}
+ const cs=tidyCards();if(!cs.length)return;
+ if(!document.querySelector('.tidy-box[data-tidy="finSug"]')){const sug=tidyFind(cs,[/Plano financeiro com o Bolota/i,/Tem mais de uma renda\?/i,/Limites por categoria/i,/Para onde vai o seu 13/i,/Tem CNPJ, MEI/i,/O Prumo percebeu/i]);
+  if(sug.length>=2){const resumo=cs.find(c=>{const t=tidyT(c);return /Renda/.test(t)&&/Gastos/.test(t)&&/Saldo/.test(t)&&!sug.includes(c)});
+   const anchor=resumo||sug[0];const box=document.createElement("div");box.className="card tidy-box tidy-sug";box.dataset.tidy="finSug";
+   box.innerHTML=`<div class="row between" style="align-items:center"><b class="small">💡 O Prumo sugere</b><span class="row" style="gap:6px;align-items:center"><button type="button" class="btn ghost sm" data-act="tidySug" data-v="-1" aria-label="Sugestão anterior">‹</button><span class="tiny muted tidy-n"></span><button type="button" class="btn ghost sm" data-act="tidySug" data-v="1" aria-label="Próxima sugestão">›</button></span></div><div class="tidy-in"></div>`;
+   anchor.parentElement.insertBefore(box,resumo?anchor.nextSibling:anchor);const inn=box.querySelector(".tidy-in");sug.forEach(c=>inn.appendChild(c));tidySugShow()}}
+ if(!document.querySelector('.tidy-box[data-tidy="finGraf"]')){const g=tidyFind(tidyCards(),[/^[ÚU]LTIMOS 6 MESES/i,/Pr[óo]ximos 30 dias/i]);
+  if(g.length)tidyBox("finGraf","📊","Gráficos e previsão",g.map(c=>/6 MESES/i.test(tidyT(c))?"últimos 6 meses":"próximos 30 dias").join(" · ").replace(/^./,m=>m.toUpperCase()),g,g[0],true)}}
+function tidySugShow(){const box=document.querySelector(".tidy-sug");if(!box)return;const it=[...box.querySelector(".tidy-in").children];const n=it.length;UI.tidySug=((UI.tidySug||0)%n+n)%n;
+ it.forEach((c,i)=>c.style.display=i===UI.tidySug?"":"none");const t=box.querySelector(".tidy-n");if(t)t.textContent=`${UI.tidySug+1} de ${n}`}
+Object.assign(A,{
+ tidySug:el=>{UI.tidySug=(UI.tidySug||0)+(+el.dataset.v||1);tidySugShow()},
+ tidyTabs:el=>{const s=el.closest(".subtabs");s.classList.toggle("all");tidyPut("finTabs",s.classList.contains("all"));el.textContent=s.classList.contains("all")?"Menos ▴":"Mais ▾"},
+});
+function tidyApply(){if(typeof S!=="undefined"&&S.profile&&S.profile.tidyOff)return;try{if(UI.tab==="home")tidyHome();else if(UI.tab==="fin")tidyFin()}catch(e){console.warn("tidy",e)}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);tidyApply();setTimeout(tidyApply,0);return x}}
+(()=>{const st=document.createElement("style");st.textContent=`
+.tidy-box>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center}.tidy-box>summary::-webkit-details-marker{display:none}
+.tidy-ic{font-size:20px}.tidy-chev{font-size:22px;opacity:.5;transition:transform .2s}.tidy-box[open] .tidy-chev{transform:rotate(90deg)}
+.tidy-box .tidy-in{margin-top:10px;gap:10px}.tidy-box .tidy-in>.card{margin:0;box-shadow:none;border:1px solid var(--line)}
+.tidy-sug .tidy-in>.card{border:0;padding:8px 0 0;background:transparent}
+.tidy-clampx{max-height:6.2em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.tidy-tabs:not(.all) .tidy-x{display:none}.tidy-more{border:1px dashed var(--line)!important;background:transparent!important;opacity:.85}`;document.head.appendChild(st)})();
+/* Perfil: quem preferir pode ver tudo aberto, como antes */
+{const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);const off=!!(S.profile&&S.profile.tidyOff);
+ const card=`<div class="card row between" style="gap:10px"><span class="small"><b>Telas agrupadas</b><br><span class="tiny muted">Início e Finanças mostram primeiro o principal; o resto fica a um toque.</span></span><button class="btn ghost sm" data-act="tidyToggle">${off?"Ligar":"Ver tudo aberto"}</button></div>`;
+ const j=h.lastIndexOf("</div>");return j>=0?h.slice(0,j)+card+h.slice(j):h+card}}
+A.tidyToggle=()=>{S.profile.tidyOff=S.profile.tidyOff?0:1;commit();render();toast(S.profile.tidyOff?"Pronto: Início e Finanças com tudo aberto.":"Pronto: telas agrupadas de novo.")};
 
 /* início */
 (function boot(){

@@ -1189,6 +1189,76 @@
      "e": "O cérebro lembra bem de lugares: com um endereço certo, você não precisa pensar onde deixou."
     }
    ]
+  },
+  {
+   "id": "setecasamento",
+   "t": "Sete Princípios para o Casamento Dar Certo",
+   "a": "John Gottman e Nan Silver",
+   "y": 1999,
+   "cat": "pessoas",
+   "e": "💑",
+   "c": "#A8325E",
+   "f": "Casamentos fortes não são feitos de grandes gestos, e sim de pequenas escolhas do dia a dia: conhecer o outro, admirar, dar atenção e brigar com cuidado.",
+   "s": "O psicólogo John Gottman passou décadas observando casais de perto, inclusive num laboratório montado como um apartamento. Neste livro, escrito com a jornalista Nan Silver, ele reúne o que viu nos casais que continuam juntos e felizes e transforma isso em sete princípios práticos, com exercícios para fazer a dois.",
+   "l": [
+    {
+     "t": "Conheça o mundo do outro",
+     "x": "Os casais que vão bem sabem muito um do outro: os medos, os sonhos, o nome do chefe chato, o que preocupa nesta semana. O autor chama isso de mapa do amor. Esse mapa precisa ser atualizado, porque as pessoas mudam. Perguntar com interesse de verdade, e não só sobre as tarefas da casa, mantém o casal perto mesmo nas fases mais corridas."
+    },
+    {
+     "t": "Cultive carinho e admiração",
+     "x": "Lembrar do que você admira no outro funciona como uma reserva de afeto para os dias difíceis. O livro sugere relembrar a história do casal, o começo, as qualidades que chamaram a atenção, e dizer isso em voz alta. Quando a admiração some, o desprezo entra no lugar, e o desprezo foi um dos sinais mais fortes de separação que o autor observou."
+    },
+    {
+     "t": "Responda aos pequenos chamados",
+     "x": "No dia a dia, um faz pequenos convites ao outro: um comentário, uma piada, um olha isso aqui. O autor percebeu que os casais que continuaram juntos respondiam a esses chamados na grande maioria das vezes, e os que se separaram ignoravam muito mais. Levantar o olho do celular e responder parece pouco, mas é assim que a confiança se constrói."
+    },
+    {
+     "t": "Cuidado com os quatro cavaleiros",
+     "x": "Quatro atitudes aparecem muito nas brigas que destroem relações: criticar a pessoa em vez do problema, tratar com desprezo, se defender o tempo todo e se fechar como um muro. O antídoto é começar a conversa com calma, falar do que você sente e precisa, assumir a sua parte e fazer uma pausa quando o coração disparar."
+    },
+    {
+     "t": "Nem todo problema tem solução",
+     "x": "Para o autor, boa parte dos conflitos de um casal é permanente, ligada a jeitos diferentes de ser. O objetivo não é vencer a discussão, e sim conseguir falar do assunto sem ferir, entendendo o sonho por trás da posição de cada um. Aceitar a influência do outro ajuda muito. Se as brigas pesam demais, procurar um terapeuta de casal é um bom passo."
+    }
+   ],
+   "ap": {
+    "d": "Combine com quem você ama um momento fixo na semana para conversar sem celular. Coloque na Agenda e, nesse dia, pergunte: o que está te preocupando nesta semana?",
+    "go": "agenda",
+    "b": "Abrir a Agenda"
+   },
+   "q": [
+    {
+     "p": "O que o autor chama de mapa do amor?",
+     "o": [
+      "Um roteiro de viagens a dois",
+      "Tudo o que você sabe sobre o mundo do outro",
+      "Uma lista de presentes"
+     ],
+     "c": 1,
+     "e": "É conhecer os medos, sonhos e preocupações do outro, e atualizar isso com o tempo."
+    },
+    {
+     "p": "O que os casais que continuaram juntos faziam com os pequenos chamados do outro?",
+     "o": [
+      "Respondiam na maioria das vezes",
+      "Ignoravam para não brigar",
+      "Deixavam para responder depois"
+     ],
+     "c": 0,
+     "e": "Responder a pequenos convites do dia a dia constrói confiança."
+    },
+    {
+     "p": "Segundo o livro, o que fazer com os conflitos permanentes?",
+     "o": [
+      "Brigar até alguém vencer",
+      "Fingir que não existem",
+      "Conversar sobre eles sem ferir, entendendo o que há por trás"
+     ],
+     "c": 2,
+     "e": "Muitos conflitos não têm solução; o importante é conseguir falar deles com respeito."
+    }
+   ]
   }
  ]
 }

@@ -1259,6 +1259,76 @@
      "e": "Muitos conflitos não têm solução; o importante é conseguir falar deles com respeito."
     }
    ]
+  },
+  {
+   "id": "egoinimigo",
+   "t": "O Ego é Seu Inimigo",
+   "a": "Ryan Holiday",
+   "y": 2016,
+   "cat": "mente",
+   "e": "🪞",
+   "c": "#7A3E2E",
+   "f": "O ego atrapalha nas três fases da vida: quando sonhamos, quando conseguimos e quando caímos. Trocar a vaidade por trabalho, humildade e aprendizado faz a gente ir mais longe.",
+   "s": "Ryan Holiday, escritor que se inspira na filosofia estoica, reúne histórias de atletas, líderes e artistas para mostrar como o ego, aquela vontade de parecer importante, sabota a gente. Ele divide o livro em três momentos: quando estamos começando, quando dá certo e quando dá errado.",
+   "l": [
+    {
+     "t": "Fale menos, faça mais",
+     "x": "Contar um plano para todo mundo dá uma sensação boa, quase como se ele já estivesse pronto. O autor mostra que essa sensação gasta a energia que iria para o trabalho. Quem chega longe costuma trabalhar quieto no começo e deixar que o resultado fale depois. Falar não é proibido, mas não pode virar o lugar do fazer."
+    },
+    {
+     "t": "Seja sempre aprendiz",
+     "x": "Achar que já sabe tudo é o jeito mais rápido de parar de aprender. O livro sugere ter por perto alguém que sabe mais que você, alguém no mesmo nível para trocar ideias e alguém que está começando, para você ensinar. Assim você continua estudando, ouvindo críticas e corrigindo o rumo, em vez de defender a própria imagem."
+    },
+    {
+     "t": "Ajude o outro a brilhar",
+     "x": "No começo da carreira, o autor propõe uma troca: ajudar quem está acima de você a fazer um bom trabalho, sem ficar contando quem merece o crédito. Parece perda, mas é assim que se aprende de perto, se ganha confiança e se abrem portas. Quem só quer aparecer cedo demais perde a chance de crescer por dentro."
+    },
+    {
+     "t": "No sucesso, continue com os pés no chão",
+     "x": "Quando as coisas dão certo, o ego diz que você é especial e não precisa mais se esforçar. O livro mostra pessoas que caíram justamente nessa hora. Manter a rotina de estudo, ouvir quem discorda e saber o que é suficiente para você evitam que o sucesso vire o começo da queda. Comparar-se o tempo todo com os outros só aumenta a insatisfação."
+    },
+    {
+     "t": "No fracasso, foque no que depende de você",
+     "x": "Todo mundo passa por fases ruins. O autor fala em transformar a espera em tempo vivo: usar o período difícil para aprender, treinar e se preparar, em vez de reclamar. Ele também lembra que o esforço bem feito já é uma vitória, mesmo quando o reconhecimento não vem. Medir-se só pelo aplauso deixa a gente frágil."
+    }
+   ],
+   "ap": {
+    "d": "Coloque na agenda do Prumo um horário fixo para trabalhar no seu plano, em vez de só falar dele. Conte para os outros quando tiver o primeiro resultado.",
+    "go": "agenda",
+    "b": "Abrir a agenda"
+   },
+   "q": [
+    {
+     "p": "Segundo o livro, o que acontece quando contamos um plano para todo mundo antes de começar?",
+     "o": [
+      "Ficamos mais motivados para sempre",
+      "Sentimos que já conseguimos e perdemos energia",
+      "Nada muda"
+     ],
+     "c": 1,
+     "e": "A sensação de conquista vem antes da hora e tira força do trabalho."
+    },
+    {
+     "p": "Que trio de pessoas o autor sugere ter por perto?",
+     "o": [
+      "Só quem sabe mais",
+      "Quem sabe mais, quem está no mesmo nível e quem está começando",
+      "Só amigos que concordam com você"
+     ],
+     "c": 1,
+     "e": "Assim você aprende, troca ideias e ensina."
+    },
+    {
+     "p": "O que fazer numa fase ruim, segundo o livro?",
+     "o": [
+      "Esperar a sorte mudar",
+      "Usar o tempo para aprender e se preparar",
+      "Desistir dos planos"
+     ],
+     "c": 1,
+     "e": "É o tempo vivo: a espera vira preparação."
+    }
+   ]
   }
  ]
 }

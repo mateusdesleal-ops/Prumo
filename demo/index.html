@@ -8152,7 +8152,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.72";
+const PRUMO_V="3.73";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13708,6 +13708,74 @@ function tidyApply(){if(typeof S!=="undefined"&&S.profile&&S.profile.tidyOff)ret
  const card=`<div class="card row between" style="gap:10px"><span class="small"><b>Telas agrupadas</b><br><span class="tiny muted">Início e Finanças mostram primeiro o principal; o resto fica a um toque.</span></span><button class="btn ghost sm" data-act="tidyToggle">${off?"Ligar":"Ver tudo aberto"}</button></div>`;
  const j=h.lastIndexOf("</div>");return j>=0?h.slice(0,j)+card+h.slice(j):h+card}}
 A.tidyToggle=()=>{S.profile.tidyOff=S.profile.tidyOff?0:1;commit();render();toast(S.profile.tidyOff?"Pronto: Início e Finanças com tudo aberto.":"Pronto: telas agrupadas de novo.")};
+
+/* ============================================================
+   Mais gente assinando (26/12, pedido do Mateus: "faça tudo").
+   1. Bloqueio da vitrine mostra os planos ali mesmo (antes era só um convite com "Ver os planos").
+   2. Fim do teste de 7 dias sem cartão: uma tela, uma vez, com o que a pessoa fez e os planos.
+      (Os últimos 3 dias já mostram o cartão "Seu teste grátis termina…" no Início, de 115.)
+   3. Logo depois do cadastro (uma vez): "Comece seus 7 dias grátis" com o teste da loja
+      (Apple: oferta introdutória do anual; site: Mercado Pago cobra só no 8º dia). Embaixo,
+      "Agora não", que segue com o teste sem cartão (teste7). Só aparece onde dá para assinar.
+   4. Conta nova cai primeiro em Finanças (o anúncio da App Store é de finanças).
+   5. Funil: plus:boasvindas:*, plus:fimteste:*, plus:lock:* no painel.
+   ============================================================ */
+const CVP={};
+const cvpCanBuy=()=>{try{if(Store.demo||!Store.cloud)return false;if(typeof IAP==="function"&&IAP())return true;return !isNativeApp()}catch(e){return false}};
+const cvpPaid=()=>{try{const t=plusTier(),p=PLUS.plan||{};return ["free_forever","founder"].includes(t)||(t==="plus"&&p.source!=="teste7")}catch(e){return false}};
+const cvpTeste7=()=>{try{return plusTier()==="plus"&&(PLUS.plan||{}).source==="teste7"}catch(e){return false}};
+function cvpDays(){try{const native=typeof IAP==="function"&&!!IAP();return native?pwIntro(UI.plusPick||"anual"):((UI.plusPick||"anual")==="anual"?7:0)}catch(e){return 0}}
+/* bloco de escolha: os 2 planos + botão de assinar (redesenha ao trocar o plano) */
+function cvpBox(ctx){UI.plusPick=UI.plusPick||"anual";const native=typeof IAP==="function"&&!!IAP();if(native&&!PLUS.prods)plusProducts();
+ const d=cvpDays();const price=((PLUS.prods||{})[UI.plusPick]||{}).price||PLUS_PRICE[UI.plusPick];const per=UI.plusPick==="anual"?"por ano":"por mês";
+ const buy=native?`<button class="btn block" style="min-height:52px;font-size:17px" data-act="plusBuy" data-cvp="${ctx}" ${PLUS.busy?"disabled":""}>${PLUS.busy?`Abrindo a ${IAP_STORE()}…`:d?`Começar ${d} dias grátis`:"Assinar"}</button>
+  <p class="tiny muted" style="margin:0;line-height:1.5;text-align:center">${d?`Grátis por ${d} dias, depois ${esc(price)} ${per}. Cancele antes de ${pwChargeDate(d)} e não paga nada. `:`${esc(price)} ${per}. `}Renova sozinha até você cancelar ${IAP_GP()?"no Google Play, em Pagamentos e assinaturas":"em Ajustes › seu nome › Assinaturas, até 24 horas antes da cobrança"}. <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Termos de uso</a> · <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`
+  :isNativeApp()?`<button class="btn block" data-act="pwShow">Ver os planos</button>`
+  :`<button class="btn block" style="min-height:52px;font-size:17px" data-act="plusMp" data-v="card" ${PLUS.busy?"disabled":""}>${d?"💳 Começar 7 dias grátis no cartão":"💳 Assinar no cartão"}</button>
+   <p class="tiny muted" style="margin:0;line-height:1.5;text-align:center">${d?`A primeira cobrança de ${esc(price)} só acontece em ${pwChargeDate(7)}`:`Cobrança de ${esc(price)} na hora`}; depois renova até você cancelar no Mercado Pago. Também dá para pagar com Pix na tela de planos. <a href="https://prumovidaemordem.com.br/privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`;
+ return `<div class="stack" id="cvpBox" data-ctx="${ctx}" style="gap:10px"><div class="grid2" style="gap:10px;margin-top:6px">${pwPlan("mensal")}${pwPlan("anual")}</div>${buy}</div>`}
+{const _pp=A.plusPick;A.plusPick=function(el){const r=_pp.apply(this,arguments);try{const b=document.getElementById("cvpBox");if(b)b.outerHTML=cvpBox(b.dataset.ctx)}catch(e){}return r}}
+{const _pb=A.plusBuy;A.plusBuy=async function(el){const ctx=el&&el.dataset&&el.dataset.cvp;if(ctx)PF(ctx+":toque");const r=await _pb.apply(this,arguments);try{if(cvpPaid()){if(ctx)PF(ctx+":assinou");if(UI.cvpWelcome){UI.cvpWelcome=false;render()}closeModal()}}catch(e){}return r}}
+/* 1. bloqueio da vitrine com os planos ali mesmo */
+pwLock=function(act){clearTimeout(PWV.t);PWV.t=setTimeout(()=>{try{PF("vitrine_bloqueou");PF("lock:viu");trackOnce("vitrine:bloqueio")}catch(e){}
+ try{const why=PW_WHY[act]||"salvar o que você fizer";const nome=(S.profile&&S.profile.name||"").split(" ")[0];
+  openModal("Continue no Prumo Plus",`<div class="stack" style="gap:12px">
+  <div class="row" style="gap:12px;align-items:center"><div style="width:72px;flex:none">${pigSVG({score:90,mood:"feliz",equip:effectiveEquip(),env:0,mini:true})}</div>
+  <p class="small" style="margin:0;line-height:1.5">${nome?esc(nome)+", para":"Para"} <b>${esc(why)}</b>, escolha um plano. Tudo o que você já guardou continua aqui.</p></div>
+  <div class="stack-s" style="gap:6px">${plusPerks().slice(0,3).map(([i,n])=>`<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">${i}</span><span>${n}</span></div>`).join("")}</div>
+  ${cvpCanBuy()?cvpBox("lock"):`<button class="btn block" data-act="pwShow">Ver os planos</button>`}
+  <button class="btn ghost block" data-act="closeModal">Continuar olhando</button></div>`)}catch(e){console.warn(e)}},60)};
+/* 2. fim do teste: uma tela, uma vez */
+function cvpEndCheck(){try{if(!UI.booted||!S.profile||!S.profile.created||S.profile.cvpFim||Store.demo||!Store.cloud)return;if(!pwNeeds()||!cvpCanBuy())return;
+ const age=(Date.now()-new Date(S.profile.created).getTime())/864e5;if(!(age>=6.5))return;if(document.querySelector("#modal .sheet"))return;
+ S.profile.cvpFim=today();try{commit()}catch(e){}PF("fimteste:viu");const u=plusUsage();const nome=(S.profile.name||"").split(" ")[0];
+ openModal("Seus 7 dias de Plus terminaram",`<div class="stack" style="gap:12px">
+ <div style="width:96px;margin:0 auto">${pigSVG({score:96,mood:"feliz",equip:effectiveEquip(),env:0,mini:true})}</div>
+ <p class="small" style="margin:0;text-align:center;line-height:1.5">${nome?esc(nome)+", olha":"Olha"} o que você já organizou com o Prumo:</p>
+ ${u.length?`<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center">${u.map(([i,n,l])=>`<span class="pill" style="padding:4px 10px">${i} <b>${n}</b> ${l}</span>`).join("")}</div>`:""}
+ <p class="small muted" style="margin:0;text-align:center">Assine para continuar com saúde, agenda, estudos, equipes e o consultor. Finanças e Oração seguem grátis, e nada do que você guardou se perde.</p>
+ ${cvpBox("fimteste")}
+ <button class="btn ghost block" data-act="cvpFimNao">Continuar só com Finanças e Oração</button></div>`)}catch(e){}}
+A.cvpFimNao=()=>{PF("fimteste:agora_nao");closeModal()};
+/* 3. logo depois do cadastro: "Comece seus 7 dias grátis" (uma vez, tela cheia) */
+function cvpWelcomeView(){UI.plusPick=UI.plusPick||"anual";const d=cvpDays();const nome=(S.profile&&S.profile.name||"").split(" ")[0];const t7=cvpTeste7();
+ return `<div class="stack" style="gap:14px;max-width:520px;margin:12px auto 40px;padding:0 4px" id="cvpWelcome">
+ <img src="/icons/icon-512.png" alt="Prumo" width="84" height="84" style="display:block;width:84px;height:84px;margin:6px auto 0;border-radius:20px;box-shadow:0 8px 24px rgba(43,30,36,.18)">
+ <div class="stack-s" style="gap:6px;text-align:center"><b style="font-size:24px;line-height:1.2">${nome?esc(nome)+", comece":"Comece"} com tudo liberado</b>
+  <span class="small muted" style="line-height:1.5">${d?`Use o Prumo Plus grátis por <b>${d} dias</b>. Se não gostar, cancele antes de ${pwChargeDate(d)} e não paga nada.`:"Escolha um plano e use tudo o que o Prumo tem."}</span></div>
+ <div class="stack-s" style="gap:6px">${plusPerks().slice(0,6).map(([i,n])=>`<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">${i}</span><span>${n}</span></div>`).join("")}<div class="row small" style="gap:10px"><span style="width:22px;text-align:center">💳</span><span><b>Finanças e Oração são grátis</b>, com ou sem plano</span></div></div>
+ ${cvpBox("boasvindas")}
+ <button class="btn ghost block" data-act="cvpWelcomeNao">${t7?"Agora não: usar 7 dias grátis sem cartão":"Agora não"}</button></div>`}
+A.cvpWelcomeNao=()=>{PF("boasvindas:agora_nao");UI.cvpWelcome=false;window.scrollTo(0,0);render();if(cvpTeste7())setTimeout(()=>toast("Pronto: você tem 7 dias de Plus grátis, sem cartão. Aproveite!",4500),250)};
+function cvpWelcomeOpen(){try{if(S.profile.cvpBv||cvpPaid()||!cvpCanBuy())return;S.profile.cvpBv=today();try{commit()}catch(e){}UI.cvpWelcome=true;PF("boasvindas:viu");window.scrollTo(0,0);render()}catch(e){}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(UI.cvpWelcome){if(cvpPaid()){UI.cvpWelcome=false}else{const app=$("#app");const h=app.querySelector(".top");app.innerHTML=(h?h.outerHTML:"")+cvpWelcomeView();const f=$("#fab");if(f)f.hidden=true;document.body.classList.add("pw-on")}}else cvpEndCheck()}catch(e){console.warn(e)}return x}}
+/* 4. conta nova: primeiro Finanças; a tela de boas-vindas aparece depois do tour (ou logo, se não houver tour) */
+{const _f=A.onbFinish;A.onbFinish=function(){const r=_f.apply(this,arguments);try{UI.tab="fin";UI.fin="mes";CVP.novo=1;render();if(S.profile&&S.profile.tourVisto)setTimeout(cvpWelcomeOpen,900)}catch(e){}return r}}
+{const _tf=A.tourFim;A.tourFim=function(){const r=_tf.apply(this,arguments);try{if(CVP.novo){CVP.novo=0;setTimeout(cvpWelcomeOpen,350)}}catch(e){}return r}}
+/* 5. funil no painel */
+try{PF_NAMES.push(["plus:boasvindas:viu","Boas-vindas: viram os 7 dias grátis"],["plus:boasvindas:toque","Boas-vindas: tocaram em começar"],["plus:boasvindas:assinou","Boas-vindas: assinaram"],["plus:boasvindas:agora_nao","Boas-vindas: agora não"],
+ ["plus:lock:viu","Vitrine: viram os planos no bloqueio"],["plus:lock:toque","Vitrine: tocaram em assinar"],["plus:lock:assinou","Vitrine: assinaram"],
+ ["plus:fimteste:viu","Fim do teste: viram a tela"],["plus:fimteste:toque","Fim do teste: tocaram em assinar"],["plus:fimteste:assinou","Fim do teste: assinaram"],["plus:fimteste:agora_nao","Fim do teste: continuaram grátis"])}catch(e){}
 
 /* início */
 (function boot(){

@@ -8151,7 +8151,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.73";
+const PRUMO_V="3.74";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13775,6 +13775,85 @@ function cvpWelcomeOpen(){try{if(S.profile.cvpBv||cvpPaid()||!cvpCanBuy())return
 try{PF_NAMES.push(["plus:boasvindas:viu","Boas-vindas: viram os 7 dias grátis"],["plus:boasvindas:toque","Boas-vindas: tocaram em começar"],["plus:boasvindas:assinou","Boas-vindas: assinaram"],["plus:boasvindas:agora_nao","Boas-vindas: agora não"],
  ["plus:lock:viu","Vitrine: viram os planos no bloqueio"],["plus:lock:toque","Vitrine: tocaram em assinar"],["plus:lock:assinou","Vitrine: assinaram"],
  ["plus:fimteste:viu","Fim do teste: viram a tela"],["plus:fimteste:toque","Fim do teste: tocaram em assinar"],["plus:fimteste:assinou","Fim do teste: assinaram"],["plus:fimteste:agora_nao","Fim do teste: continuaram grátis"])}catch(e){}
+
+/* ============================================================
+   Plano do salário (27/12, Plus). Quando a pessoa lança o salário (ou uma renda grande), abre
+   "Chegou o salário: o plano do mês":
+   1. Pague primeiro: contas, boletos, faturas e assinaturas até a próxima renda (fcEvents de 219).
+   2. Separe para o dia a dia: média dos gastos do dia a dia nos últimos 3 meses, proporcional aos dias.
+   3. O que sobra, nesta ordem: reserva mínima (1 mês de gastos) → dívida mais cara (juros > 2% a.m.)
+      → reserva de 3 a 6 meses → cofrinhos com prazo (o valor do mês) → investir o resto (longo prazo).
+   4. Se não fecha: mostra quanto falta e o que dá para adiar/cortar.
+   Nunca indica produto, banco ou ação: só quanto e o tipo. Quem não tem Plus vê o convite.
+   Também abre pelo cartão "Seu salário caiu" no mês (até 3 dias depois da renda) e pela busca.
+   ============================================================ */
+const SPX={};
+const spDt=d=>new Date(String(d).slice(0,10)+"T12:00:00");const spDays=(a,b)=>Math.max(0,Math.round((spDt(b)-spDt(a))/864e5));
+function spAvgDaily(){/* gastos do dia a dia (sem fixos, assinaturas, cartão já faturado, dívidas, reserva e investimento) nos 3 meses fechados */
+ const cur=mkey(today());const ks=allMonths().filter(k=>k<cur).slice(-3);if(!ks.length)return {mes:0,n:0};
+ const skip=new Set(["divida","reserva","investimento"]);let t=0;
+ ks.forEach(k=>monthData(k).expenses.forEach(e=>{if(e.fixed||e.sub||skip.has(e.cat))return;t+=+e.v||0}));return {mes:t/ks.length,n:ks.length}}
+function spAvgAll(){const cur=mkey(today());const ks=allMonths().filter(k=>k<cur).slice(-3);if(!ks.length)return 0;let t=0;const skip=new Set(["reserva","investimento"]);
+ ks.forEach(k=>monthData(k).expenses.forEach(e=>{if(!skip.has(e.cat))t+=+e.v||0}));return t/ks.length}
+function spPlan(valor){const td=today();const ev=typeof fcEvents==="function"?fcEvents(45):[];
+ const prox=ev.find(e=>e.t==="renda"&&e.d>td&&(e.v||0)>=valor*0.4);const ate=prox?prox.d:addDays(td,30);const dias=Math.max(1,spDays(td,ate));
+ const pagar=ev.filter(e=>e.v<0&&e.d<ate).map(e=>({...e,v:-e.v}));const P=pagar.reduce((s,e)=>s+e.v,0);
+ const ad=spAvgDaily();const dia=ad.mes*Math.min(1,dias/30);
+ let resto=valor-P-dia;const passos=[];
+ if(resto>=50){const gastoMes=spAvgAll()||(+S.profile.income||valor)*0.7;const res=reserveNow();
+  /* a) reserva mínima: 1 mês de gastos */
+  if(res<gastoMes){const v=Math.min(resto*0.5,gastoMes-res);if(v>=1){passos.push({i:"🛟",t:"Reserva de emergência (primeiro mês)",v,d:`Você tem ${brl0(res)} guardados. A primeira meta é 1 mês de gastos (${brl0(gastoMes)}), para um imprevisto não virar dívida. Guarde em algo seguro que dê para resgatar a qualquer hora.`});resto-=v}}
+  /* b) dívida mais cara */
+  const ds=debts().filter(d=>d.left>0&&(+d.rate||0)>2).sort((a,b)=>(+b.rate||0)-(+a.rate||0));
+  if(ds.length&&resto>0.5){const d=ds[0];const v=Math.min(resto*0.7,d.left);if(v>=1){passos.push({i:"🔥",t:`Adiantar a dívida "${d.name||"dívida"}"`,v,d:`É a mais cara (${String(+d.rate).replace(".",",")}% ao mês). Cada real pago antes economiza juros. Faltam ${brl0(d.left)}.`});resto-=v}}
+  /* c) reserva de 3 a 6 meses */
+  const resDepois=res+passos.filter(p=>p.i==="🛟").reduce((s,p)=>s+p.v,0);
+  if(!ds.length&&resDepois<gastoMes*6&&resto>0.5){const alvo=resDepois<gastoMes*3?gastoMes*3:gastoMes*6;const v=Math.min(resto*0.5,alvo-resDepois);if(v>=1){passos.push({i:"🛟",t:resDepois<gastoMes*3?"Reserva de emergência (até 3 meses)":"Reserva de emergência (até 6 meses)",v,d:`Meta: ${brl0(alvo)} (${resDepois<gastoMes*3?3:6} meses dos seus gastos). Com ela completa, o que sobra pode ir todo para investimentos.`});resto-=v}}
+  /* d) cofrinhos com prazo */
+  try{dreamsList().forEach(dr=>{if(resto<1)return;const s=dreamSaved(dr.id),t=+dr.target||0,left=Math.max(0,t-s);if(!left||!dr.due)return;const mo=Math.max(1,dreamMonths(dr.due));const v=Math.min(resto,left/mo);if(v>=1){passos.push({i:dr.emo||"🐷",t:`Cofrinho "${dr.name}"`,v,d:`Para chegar a ${brl0(t)} no prazo, guarde ${brl0(left/mo)} por mês.`,dream:dr.id});resto-=v}})}catch(e){}
+  /* e) investir o resto */
+  if(resto>=1){passos.push({i:"📈",t:ds.length?"Guardar o resto":"Investir o resto",v:resto,d:ds.length?"Enquanto houver dívida cara, guarde para ela ou para a reserva. Depois disso, este valor vai para investimentos de longo prazo.":"Para o longo prazo (aposentadoria, objetivos grandes). Se tiver dúvida de onde colocar, converse com o consultor ou com um profissional: o Prumo não indica produto nem banco.",inv:!ds.length});resto=0}}
+ const ok=passos.filter(x=>x.v>=20);return {valor,ate,dias,prox:!!prox,pagar,P,dia,ad,falta:resto<-0.5?-resto:0,passos:ok}}
+function spView(p){const dt=d=>d.slice(8,10)+"/"+d.slice(5,7);const tg={conta:"Conta",cartao:"Cartão",assin:"Assinatura",fixo:"Fixa"};
+ const nome=(S.profile&&S.profile.name||"").split(" ")[0];
+ const lista=p.pagar.slice(0,12).map(e=>`<div class="item"><span class="grow small">${e.late?"⚠️ ":""}${esc(e.n)}<br><span class="tiny muted">${tg[e.t]||""} · ${e.late?"atrasada":"vence "+dt(e.d)}</span></span><b class="small num">${brl0(e.v)}</b></div>`).join("")+(p.pagar.length>12?`<div class="tiny muted" style="padding:6px 0">e mais ${p.pagar.length-12}</div>`:"");
+ const sobra=p.valor-p.P-p.dia;
+ return `<div class="stack" style="gap:12px" id="spBox">
+ <p class="small" style="margin:0;line-height:1.5">${nome?esc(nome)+", caíram":"Caíram"} <b>${brl0(p.valor)}</b>. Até ${p.prox?"a próxima renda":"daqui a 30 dias"} (${dt(p.ate)}, ${p.dias} dias), este é o plano:</p>
+ <div class="card flat stack-s"><div class="row between"><b class="small">1. Pague primeiro</b><b class="small num">${brl0(p.P)}</b></div>${p.pagar.length?`<div class="list">${lista}</div>`:`<span class="tiny muted">Nenhuma conta lançada até ${dt(p.ate)}. Lance suas contas fixas e cartões para o plano ficar certo.</span>`}</div>
+ <div class="card flat stack-s"><div class="row between"><b class="small">2. Separe para o dia a dia</b><b class="small num">${brl0(p.dia)}</b></div><span class="tiny muted">${p.ad.n?`Mercado, transporte, lazer… Pela média dos seus últimos ${p.ad.n} ${p.ad.n===1?"mês":"meses"} (${brl0(p.ad.mes)} por mês), proporcional aos ${p.dias} dias.`:"Ainda não há meses completos para calcular a média. Depois do primeiro mês com gastos lançados, esse valor entra sozinho."}</span></div>
+ ${p.falta?`<div class="card flat stack-s" style="border:2px solid var(--bad)"><b class="small" style="color:var(--bad)">3. O dinheiro não fecha: faltam ${brl0(p.falta)}</b>
+  <span class="small">Antes de tudo, priorize o que tem multa ou juros alto (aluguel, contas de casa, cartão). Para o resto:</span>
+  <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>Veja as assinaturas que dá para pausar este mês.</li><li>Reduza um pouco o dia a dia (10% já são ${brl0(p.dia*0.1)}).</li><li>Se tiver dívida, negocie: muita gente consegue prazo maior ou desconto.</li><li>Não cubra a diferença com o rotativo do cartão ou cheque especial: são os juros mais caros.</li></ul>
+  <button class="btn line sm" data-act="spConsultor" style="align-self:flex-start">Montar um plano com o consultor</button></div>`
+ :`<div class="card flat stack-s"><div class="row between"><b class="small">3. O que sobra</b><b class="small num" style="color:var(--good)">${brl0(sobra)}</b></div>
+  ${p.passos.length?`<div class="list">${p.passos.map(s=>`<div class="item" style="align-items:flex-start"><span style="font-size:20px;width:26px">${s.i}</span><span class="grow small"><b>${esc(s.t)}</b><br><span class="tiny muted">${s.d}</span></span><b class="small num">${brl0(s.v)}</b></div>`).join("")}</div>`:`<span class="tiny muted">Sobra pouco este mês: o importante é pagar tudo em dia.</span>`}</div>`}
+ <p class="tiny muted" style="margin:0">É uma sugestão a partir do que está lançado no Prumo. Não é recomendação de investimento: o app não indica produto, banco nem ação.</p>
+ <button class="btn block" data-act="spConsultor">Conversar sobre o plano com o consultor</button>
+ <button class="btn ghost block" data-act="closeModal">Fechar</button></div>`}
+function spOpen(valor){try{if(TEAM||(typeof finScope==="function"&&finScope()==="t"))return;valor=+valor||0;if(!valor)return;
+ if(typeof pwNeeds==="function"&&pwNeeds()){try{PF("salario:convite")}catch(e){}
+  openModal("Chegou o salário!",`<div class="stack" style="gap:12px"><div style="width:84px;margin:0 auto">${pigSVG({score:96,mood:"feliz",equip:effectiveEquip(),env:0,mini:true})}</div>
+  <p class="small" style="margin:0;text-align:center;line-height:1.5">No <b>Prumo Plus</b>, quando o salário cai, o porquinho monta o plano do mês: <b>quais contas pagar primeiro</b>, quanto separar para o dia a dia e, se sobrar, <b>quanto guardar e investir</b>.</p>
+  ${typeof cvpBox==="function"&&typeof cvpCanBuy==="function"&&cvpCanBuy()?cvpBox("salario"):`<button class="btn block" data-act="pwShow">Ver os planos</button>`}
+  <button class="btn ghost block" data-act="closeModal">Agora não</button></div>`);return}
+ const p=spPlan(valor);SPX.last=p;try{PF("salario:viu")}catch(e){}try{trackOnce("salario:plano")}catch(e){}
+ openModal("Chegou o salário: o plano do mês",spView(p))}catch(e){console.warn("spOpen",e)}}
+A.spConsultor=()=>{closeModal();try{const p=SPX.last;if(p&&typeof CSD!=="undefined"){/* deixa o contexto pronto no consultor */}}catch(e){}
+ if(typeof A.csOpen==="function")A.csOpen();else if(typeof A.aqOpen==="function")A.aqOpen();else{UI.tab="fin";render()}};
+A.spOpenLast=()=>{const r=spLastIncome();if(r)spOpen(r.v)};
+A.spPlanAny=()=>{const k=mkey(today());const xs=monthData(k).incomes.slice().sort((a,b)=>(+b.v||0)-(+a.v||0));const v0=xs.length?+xs[0].v:(+S.profile.income||0);if(v0)spOpen(v0);else toast("Lance a sua renda do mês para o Prumo montar o plano.")};
+/* ao lançar uma renda nova que parece salário */
+{const _s=A.saveIncome;A.saveIncome=function(el){const novo=!(el&&el.dataset&&el.dataset.v);const val=parseMoney(v("f_v"))||0;const tipo=UI.incFTipo||"";
+ const r=_s.apply(this,arguments);
+ try{const ref=+S.profile.income||0;if(novo&&val>=300&&(tipo==="salario"||(ref?val>=ref*0.4:val>=800)))setTimeout(()=>spOpen(val),450)}catch(e){}return r}}
+/* cartão no mês: até 3 dias depois de lançar uma renda grande */
+function spLastIncome(){try{const k=mkey(today());const ref=+S.profile.income||0;const xs=monthData(k).incomes.filter(x=>x.date&&x.date<=today()&&spDays(x.date,today())<=3&&(+x.v||0)>=Math.max(300,ref*0.4)).sort((a,b)=>b.date.localeCompare(a.date));return xs[0]||null}catch(e){return null}}
+function spCard(){const r=spLastIncome();if(!r)return"";return `<div class="card row between" style="gap:10px;align-items:center;border:2px solid var(--money-soft,var(--pig-soft))"><span class="small"><b>💼 Seu salário caiu (${brl0(r.v)})</b><br><span class="tiny muted">Veja o que pagar primeiro e quanto dá para guardar.</span></span><button class="btn sm" data-act="spOpenLast">Ver o plano</button></div>`}
+if(typeof viewFin==="function"){const _vf=viewFin;viewFin=function(){const h=_vf.apply(this,arguments);try{if(UI.fin&&UI.fin!=="mes")return h;const c=spCard();if(!c)return h;const i=h.indexOf('<div class="card');return i>=0?h.slice(0,i)+c+h.slice(i):c+h}catch(e){return h}}}
+/* busca */
+try{if(typeof GS_FEAT!=="undefined"&&Array.isArray(GS_FEAT))GS_FEAT.push(["Plano do salário","Finanças › ao lançar o salário","salario plano do mes o que pagar primeiro investir quanto guardar distribuir dinheiro sobrou","@spPlanAny"])}catch(e){}
+try{PF_NAMES.push(["plus:salario:viu","Plano do salário: abriram"],["plus:salario:convite","Plano do salário: convite (sem Plus)"],["plus:salario:toque","Plano do salário: tocaram em assinar"])}catch(e){}
 
 /* início */
 (function boot(){

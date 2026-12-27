@@ -1329,6 +1329,76 @@
      "e": "É o tempo vivo: a espera vira preparação."
     }
    ]
+  },
+  {
+   "id": "filhosinteligentes",
+   "t": "Filhos Inteligentes Enriquecem Sozinhos",
+   "a": "Gustavo Cerbasi",
+   "y": 2011,
+   "cat": "dinheiro",
+   "e": "🧒",
+   "c": "#1F6E7A",
+   "f": "Educação financeira começa em casa, cedo e sem planilha complicada: com o exemplo dos pais, conversas sinceras e uma mesada usada como escola, não como prêmio.",
+   "s": "Gustavo Cerbasi, um dos autores de finanças pessoais mais lidos no Brasil, escreve para pais que querem filhos capazes de cuidar do próprio dinheiro. Ele lembra que deixar herança não basta: sem saber lidar com dinheiro, o patrimônio se perde. Por isso, propõe ensinar desde pequeno, no dia a dia da família.",
+   "l": [
+    {
+     "t": "Eles aprendem olhando você",
+     "x": "As crianças prestam mais atenção no que os adultos fazem do que no que eles dizem. Se veem compras por impulso, brigas por causa de conta ou silêncio total sobre dinheiro, é isso que vão repetir. Antes de ensinar qualquer coisa, vale olhar com honestidade para o próprio exemplo."
+    },
+    {
+     "t": "Dinheiro não é assunto proibido",
+     "x": "Falar de dinheiro em casa, com palavras que a criança entende, tira o mistério do tema. Explicar de onde vem a renda, quanto custam as contas e por que nem tudo cabe no mês não é passar preocupação para ela: é dar noção da realidade e espaço para perguntas."
+    },
+    {
+     "t": "Mesada é escola, não prêmio",
+     "x": "O autor vê a mesada como uma ferramenta para aprender a escolher. Ela funciona melhor com valor combinado, dia certo e regras claras sobre o que ela cobre. Quando vira moeda de troca, como prêmio por nota ou castigo por bagunça, a criança aprende a negociar, não a administrar."
+    },
+    {
+     "t": "Errar pequeno para não errar grande",
+     "x": "Se a mesada acabar no primeiro dia, o melhor é não adiantar a próxima. Sentir a falta por alguns dias ensina mais do que qualquer sermão. Errar com pouco dinheiro na infância custa bem menos do que aprender a mesma lição mais tarde, com o salário inteiro e contas de verdade."
+    },
+    {
+     "t": "Sonho com prazo e com potinho",
+     "x": "Juntar dinheiro fica mais fácil quando existe um objetivo que a criança escolheu e consegue enxergar. Separar uma parte para o sonho, acompanhar o potinho enchendo e esperar o momento da compra ensina a adiar a vontade, uma das habilidades que mais ajudam na vida adulta."
+    }
+   ],
+   "ap": {
+    "d": "Crie no Prumo um cofrinho para um sonho da família, com valor e prazo, e acompanhe junto com seus filhos quanto já foi guardado e quanto falta.",
+    "go": "fin",
+    "b": "Criar cofrinho"
+   },
+   "q": [
+    {
+     "p": "Como o autor enxerga a mesada?",
+     "o": [
+      "Como prêmio por boas notas",
+      "Como uma escola para aprender a escolher",
+      "Como algo que só deve começar na adolescência"
+     ],
+     "c": 1,
+     "e": "Para ele, a mesada é uma ferramenta de aprendizado, com regras claras, e não moeda de troca."
+    },
+    {
+     "p": "A mesada acabou no primeiro dia. O que o livro sugere?",
+     "o": [
+      "Adiantar a próxima para evitar sofrimento",
+      "Não adiantar e deixar a criança sentir a falta",
+      "Cortar a mesada de vez"
+     ],
+     "c": 1,
+     "e": "Errar com pouco dinheiro agora ensina a lição de um jeito barato."
+    },
+    {
+     "p": "Por que deixar herança não basta, segundo o autor?",
+     "o": [
+      "Porque os impostos levam tudo",
+      "Porque, sem educação financeira, o patrimônio se perde",
+      "Porque dinheiro não traz felicidade"
+     ],
+     "c": 1,
+     "e": "Saber lidar com dinheiro é o que faz o patrimônio durar."
+    }
+   ]
   }
  ]
 }

@@ -8152,7 +8152,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.74";
+const PRUMO_V="3.75";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13119,7 +13119,7 @@ function viewParceiros(){if(!PAR.data&&!PAR.loading&&!PAR.err)setTimeout(parLoad
   ${rows?(rows.length?`<div class="stack-s" style="gap:0">${rows.map(r=>`<div class="stack-s" style="gap:3px;border-top:1px solid var(--line);padding:8px 0"><div class="row between small" style="gap:8px"><span><b>#${r.n}</b> · ${r.data} · ${r.plano} · ${r.loja==="apple"?"App Store":r.loja==="google"?"Google Play":"Mercado Pago"}</span><span class="pill ${(st[r.status]||["",""])[1]}" style="font-size:11px;flex:none">${(st[r.status]||[r.status])[0]}</span></div><span class="tiny muted">${brl(r.bruto)} − taxa ${r.taxa_pct}% = líquido ${brl(r.liquido)} · comissão <b style="color:var(--ink)">${brl(r.comissao)}</b></span></div>`).join("")}</div>`:`<p class="tiny muted" style="margin:0">Nenhuma assinatura com este código em ${parMesNome(parMonth())}.</p>`):""}
  </div>`};
  return `<div class="stack">
-  <div class="row between" style="gap:8px;flex-wrap:wrap"><p class="small muted" style="margin:0">Comissão de 50% do valor líquido da <b>primeira</b> assinatura de quem usou o código. Renovações não contam. A lista não mostra quem assinou.</p>
+  <div class="row between" style="gap:8px;flex-wrap:wrap"><p class="small muted" style="margin:0">Comissão de R$ 19,90 por pessoa, só na <b>primeira</b> assinatura (mensal ou anual) de quem usou o código. Renovações não contam. A lista não mostra quem assinou.</p>
   <label class="row small" style="gap:6px;align-items:center">Mês <input id="parMes" class="input" type="month" value="${parMonth()}" style="width:auto"></label></div>
   ${PAR.err?`<div class="banner bad"><span class="small">Não consegui carregar: ${esc(PAR.err)}</span></div>`:""}
   ${PAR.loading&&!PAR.data?`<div class="card empty">Carregando…</div>`:""}

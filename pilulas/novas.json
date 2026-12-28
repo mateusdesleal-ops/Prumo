@@ -1399,6 +1399,76 @@
      "e": "Saber lidar com dinheiro é o que faz o patrimônio durar."
     }
    ]
+  },
+  {
+   "id": "marshmallow",
+   "t": "O Teste do Marshmallow",
+   "a": "Walter Mischel",
+   "y": 2014,
+   "cat": "habitos",
+   "e": "🍬",
+   "c": "#9C3B6B",
+   "f": "Autocontrole não é um dom de nascença: é um conjunto de estratégias que dá para aprender, como esfriar a tentação, mudar o jeito de olhar para ela e decidir antes o que fazer.",
+   "s": "Walter Mischel foi o psicólogo por trás do famoso teste em que crianças podiam comer um doce na hora ou esperar um pouco e ganhar dois. Neste livro, ele conta décadas de pesquisa sobre o que ajuda alguém a esperar e mostra que a força de vontade depende menos de garra e mais de truques mentais que qualquer pessoa pode treinar.",
+   "l": [
+    {
+     "t": "Um lado quente e um lado frio",
+     "x": "O autor descreve dois sistemas na nossa cabeça. O quente é rápido, emocional e quer tudo agora. O frio é mais lento, pensa nas consequências e lembra dos planos. Quando estamos cansados, estressados ou com pressa, o lado quente costuma falar mais alto, e por isso a gente cede justo nos piores momentos."
+    },
+    {
+     "t": "Quem espera usa estratégias, não só força",
+     "x": "As crianças que conseguiam esperar não eram simplesmente mais fortes. Elas cobriam os olhos, cantavam, brincavam com os pés ou viravam de costas para o doce. Tirar a tentação da frente e ocupar a mente com outra coisa ajuda muito mais do que ficar encarando o desejo e tentando resistir na raça."
+    },
+    {
+     "t": "Mude a imagem da tentação",
+     "x": "Nas pesquisas, pensar no doce como algo gostoso e cheiroso deixava a espera quase impossível. Já imaginar o doce como uma foto, ou como uma nuvem fofa, ajudava a esperar. Trocar o jeito de pensar no que tenta você esfria a vontade. Vale para a compra por impulso, para a comida e para a tela."
+    },
+    {
+     "t": "Decida antes com o se, então",
+     "x": "Um dos recursos mais práticos do livro é o plano do tipo se acontecer isso, então eu faço aquilo. Decidir a resposta com antecedência poupa a briga na hora da tentação, porque a reação já está pronta. Por exemplo: se eu sentir vontade de comprar algo fora do plano, então espero um dia antes de decidir."
+    },
+    {
+     "t": "Autocontrole se aprende",
+     "x": "Para Mischel, o resultado de uma criança no teste não é uma sentença para a vida toda. O autocontrole depende do ambiente, do momento e das estratégias que a pessoa conhece, e pode ser treinado em qualquer idade. Também ajuda olhar para si com um pouco de distância, como se fosse um amigo, e lembrar do seu eu do futuro."
+    }
+   ],
+   "ap": {
+    "d": "Escolha uma tentação que costuma atrapalhar seu mês, como a compra por impulso. Crie um cofrinho com a sua meta e, antes de qualquer gasto fora do plano, abra o Prumo, olhe a meta e espere um dia.",
+    "go": "fin",
+    "b": "Abrir Finanças"
+   },
+   "q": [
+    {
+     "p": "Segundo o livro, o que mais ajudava as crianças a esperar?",
+     "o": [
+      "Ficar olhando fixo para o doce",
+      "Usar estratégias como cobrir os olhos ou se distrair",
+      "Ter nascido com mais força de vontade"
+     ],
+     "c": 1,
+     "e": "Quem esperava usava truques para tirar a atenção da tentação."
+    },
+    {
+     "p": "Como funciona um plano do tipo se, então?",
+     "o": [
+      "Você decide antes o que fazer quando a tentação aparecer",
+      "Você decide tudo na hora, conforme a vontade",
+      "Você evita pensar no assunto"
+     ],
+     "c": 0,
+     "e": "A resposta já fica pronta e poupa a briga na hora."
+    },
+    {
+     "p": "Para Mischel, o autocontrole é:",
+     "o": [
+      "Um dom que só alguns têm",
+      "Algo que não muda depois da infância",
+      "Uma habilidade que pode ser treinada em qualquer idade"
+     ],
+     "c": 2,
+     "e": "O resultado do teste não é destino: dá para aprender."
+    }
+   ]
   }
  ]
 }

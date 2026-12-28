@@ -8151,7 +8151,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.77";
+const PRUMO_V="3.78";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13880,6 +13880,80 @@ function pmrCard(){const d=PMR.d;if(!d||!d.code)return"";const rows=d.rows||[];
   <p class="tiny muted" style="margin:0">Você ganha R$ 19,90 por pessoa que assinar o Plus (mensal ou anual) com o seu código, só na 1ª assinatura. Por privacidade, a lista não mostra quem assinou.</p></div>`}
 {const _vp=viewProfile;viewProfile=function(){const h=_vp.apply(this,arguments);if(Store.demo&&!window.__testRef)return h;pmrLoad();const c=pmrCard();if(!c)return h;
  return typeof profAfterCard==="function"?profAfterCard(h,c):c+h}}
+
+/* ---------- Vaquinhas e desafios com amigos, sem equipe (28/12) ----------
+   Por trás é uma "equipe" escondida com features.av = 'vaq'|'chal' e features.lk = código do convite (8 letras).
+   Servidor: grp_create (só Plus), grp_info, grp_join (quem não paga: até 2 vaquinhas e 2 desafios; a 3ª pede o Plus).
+   Não aparecem na lista de equipes; ficam no cartão "Com amigos" em Finanças (vaquinhas) e em Saúde (desafios).
+   Convite: link prumovidaemordem.com.br/?grupo=CÓDIGO ou "Tenho um código" no app. */
+const GRP_K={vaq:{tab:"vaq",ic:"🐮",n:"vaquinha",ns:"vaquinhas",t:"Vaquinhas com amigos",d:"Dividam uma conta, um presente ou uma viagem. Cada um marca quando pagou."},
+ chal:{tab:"chal",ic:"🏆",n:"desafio",ns:"desafios",t:"Desafios com amigos",d:"Treino, leitura ou água com quem você quiser, com ranking e mural de fotos."}};
+const grpAv=t=>t&&t.features&&t.features.av||"";
+const grpList=k=>(TEAMS||[]).filter(t=>grpAv(t)===k);
+const grpLink=c=>`https://prumovidaemordem.com.br/?grupo=${c}`;
+/* esconde os grupos da lista de equipes (barra e "Onde você quer estar?") */
+{const f1=teamEnvBar;teamEnvBar=function(){const all=TEAMS;if(Array.isArray(all))TEAMS=all.filter(t=>!grpAv(t));try{return f1.apply(this,arguments)}finally{TEAMS=all}}}
+{const f2=teamPickView;teamPickView=function(){const all=TEAMS;if(Array.isArray(all))TEAMS=all.filter(t=>!grpAv(t));try{return f2.apply(this,arguments)}finally{TEAMS=all}}}
+/* dentro de um grupo, a barra mostra o nome e "Voltar"; a tela inicial é a própria vaquinha/desafio */
+{const _r=render;render=function(){try{const k=grpAv(typeof TEAM!=="undefined"?TEAM:null);if(k&&UI.tab==="home")UI.tab=GRP_K[k].tab}catch(e){}return _r.apply(this,arguments)}}
+{const _eb=teamEnvBar;teamEnvBar=function(){const k=grpAv(TEAM);if(!k)return _eb.apply(this,arguments);
+ return `<div class="envbar"><span class="envbtn cur" style="cursor:default">${GRP_K[k].ic} ${esc(TEAM.name)}</span><button class="btn ghost sm" data-act="grpShare" data-v="${TEAM.id}">Convidar</button><button class="btn ghost sm" data-act="teamExit">Voltar ao meu Prumo</button></div>`}}
+
+function grpCard(k){if(TEAM||Store.demo&&!window.__grpTest)return"";const K=GRP_K[k];const L=grpList(k);const free=typeof isPlus==="function"&&!isPlus();
+ const rows=L.map(t=>`<div class="row between" style="gap:8px;border-top:1px solid var(--line);padding:8px 0;align-items:center"><span class="grow stack-s" style="gap:0;min-width:0"><b class="small">${K.ic} ${esc(t.name)}</b><span class="tiny muted">${t.members.length} ${t.members.length===1?"pessoa":"pessoas"}${t.owner===ME.uid?" · você criou":""}</span></span>
+  <button class="btn ghost sm" data-act="grpShare" data-v="${t.id}">Convidar</button><button class="btn sm" data-act="grpOpen" data-v="${t.id}">Abrir</button></div>`).join("");
+ return `<div class="card stack" id="grpCard_${k}" style="gap:8px"><div class="row between" style="gap:8px;align-items:center"><h3 style="margin:0">${K.ic} ${K.t}</h3>${free?`<span class="pill info" style="font-size:11px">${Math.min(L.length,2)} de 2 grátis</span>`:""}</div>
+  <p class="small muted" style="margin:0">${K.d} Não precisa estar numa equipe: é só mandar o convite.</p>${rows}
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="grpNew" data-v="${k}">${I.plus.replace('<svg','<svg width="14" height="14"')} Criar com amigos</button><button class="btn ghost sm" data-act="grpCodeAsk">Tenho um código</button></div>
+  ${free?`<p class="tiny muted" style="margin:0">Sem o Plus, você participa de até 2 ${K.ns} ao mesmo tempo. Criar é do Prumo Plus.</p>`:""}</div>`}
+{const _vf=viewFin;viewFin=function(){const h=_vf.apply(this,arguments);try{if(TEAM)return h;return h+grpCard("vaq")}catch(e){return h}}}
+{const _ve=viewEx;viewEx=function(){const h=_ve.apply(this,arguments);try{if(TEAM||(UI.ex&&!["plano","semana"].includes(UI.ex)))return h;return h+grpCard("chal")}catch(e){return h}}}
+
+async function grpRpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data}
+A.grpNew=el=>{const k=el.dataset.v;if(!Store.cloud){toast("Para criar, entre com uma conta.");return}
+ if(typeof isPlus==="function"&&!isPlus()){plusModal(k==="vaq"?"Vaquinhas com amigos":"Desafios com amigos");return}
+ const K=GRP_K[k];openModal(`${K.ic} Nova ${k==="vaq"?"vaquinha":"desafio"} com amigos`.replace("Nova desafio","Novo desafio"),`<div class="stack"><label class="field"><span>Nome</span><input id="grp_n" maxlength="60" placeholder="${k==="vaq"?"Ex.: Churrasco de sábado":"Ex.: 30 dias de treino"}"></label>
+  <p class="small muted" style="margin:0">Depois de criar, você recebe o convite para mandar no WhatsApp. ${k==="vaq"?"Lá dentro você lança os gastos e divide entre as pessoas.":"Lá dentro você cria o desafio e escolhe como os pontos são contados."}</p>
+  <button class="btn block" data-act="grpCreate" data-v="${k}">Criar</button></div>`,()=>{const i=$("#grp_n");if(i)i.focus()})};
+A.grpCreate=async el=>{const k=el.dataset.v;const n=(($("#grp_n")||{}).value||"").trim();if(n.length<2){toast("Dê um nome.");return}el.disabled=true;
+ try{const r=await grpRpc("grp_create",{p_kind:k,p_name:n,p_nick:fullNick()});await teamsLoad();closeModal();try{trackOnce("grupo:criou:"+k)}catch(e){}
+  grpGo(r.id);setTimeout(()=>A.grpShare({dataset:{v:r.id}}),400)}
+ catch(e){el.disabled=false;const m=String(e&&e.message||"");if(/precisa_plus/.test(m)){closeModal();plusModal(GRP_K[k].t)}else toast(/limite/.test(m)?"Você chegou ao limite de grupos.":"Não deu certo agora. Confira a internet.")}};
+function grpGo(id){const t=(TEAMS||[]).find(x=>x.id===id);if(!t)return;teamEnter(id,true);UI.tab=GRP_K[grpAv(t)].tab;window.scrollTo(0,0);render()}
+A.grpOpen=el=>grpGo(el.dataset.v);
+A.grpShare=el=>{const t=(TEAMS||[]).find(x=>x.id===el.dataset.v);if(!t||!t.features.lk)return;const K=GRP_K[grpAv(t)];const c=t.features.lk;
+ const txt=`Bora participar ${grpAv(t)==="vaq"?"da vaquinha":"do desafio"} "${t.name}" comigo no Prumo? ${K.ic}\n\nToque no link para entrar: ${grpLink(c)}\n\nSe usar o app no iPhone, abra o Prumo e use o código: ${c}`;
+ openModal("Convidar amigos",`<div class="stack"><p class="small" style="margin:0">Mande o convite para quem você quiser. Não precisa estar numa equipe.</p>
+  <div class="card flat stack-s" style="gap:2px;text-align:center"><span class="tiny muted">Código do convite</span><b class="code" style="font-size:26px;letter-spacing:4px">${c}</b></div>
+  <a class="btn block" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Mandar no WhatsApp</a>
+  <button class="btn ghost block" data-act="grpCopy" data-v="${esc(txt)}">Copiar convite</button></div>`)};
+A.grpCopy=el=>copyText(el.dataset.v,"Convite copiado. Cole onde quiser.");
+A.grpCodeAsk=()=>openModal("Entrar com código",`<div class="stack"><label class="field"><span>Código do convite (8 letras e números)</span><input id="grp_c" maxlength="8" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:3px" placeholder="EX.: A1B2C3D4"></label><button class="btn block" data-act="grpCodeGo">Continuar</button></div>`,()=>{const i=$("#grp_c");if(i)i.focus()});
+A.grpCodeGo=()=>{const c=(($("#grp_c")||{}).value||"").trim().toUpperCase();if(!/^[A-Z0-9]{8}$/.test(c)){toast("O código tem 8 letras e números.");return}closeModal();grpJoinFlow(c)};
+async function grpJoinFlow(c){if(!Store.cloud||Store.demo)return;
+ let r;try{r=await grpRpc("grp_info",{p_code:c})}catch(e){toast("Não consegui abrir o convite agora. Confira a internet.");return}
+ try{localStorage.removeItem("prumo.grp")}catch(e){}
+ if(!r||!r.ok){openModal("Convite",`<p>Não encontramos esse convite. Confira o código com quem te convidou.</p>`);return}
+ if(r.member){await teamsLoad();grpGo(r.id);return}const K=GRP_K[r.kind]||GRP_K.vaq;UI.grpC=c;
+ openModal(`${K.ic} Convite`,`<div class="stack"><p style="margin:0"><b>${esc(r.from||"Alguém")}</b> te convidou para ${r.kind==="vaq"?"a vaquinha":"o desafio"} <b>${esc(r.name)}</b> no Prumo.</p><p class="small muted" style="margin:0">${r.members} ${r.members===1?"pessoa já está":"pessoas já estão"} participando. Quem participa vê o seu nome e o que você registrar ${r.kind==="vaq"?"nesta vaquinha":"neste desafio"}; o resto do seu Prumo continua só seu.</p>
+  <button class="btn block" data-act="grpJoin">Participar</button><button class="btn ghost block" data-act="closeModal">Agora não</button></div>`)}
+A.grpJoin=async el=>{const c=UI.grpC;if(!c)return;if(el)el.disabled=true;let r;
+ try{r=await grpRpc("grp_join",{p_code:c,p_nick:fullNick()})}catch(e){if(el)el.disabled=false;toast("Não deu certo agora. Confira a internet.");return}
+ if(r&&r.ok){closeModal();await teamsLoad();try{trackOnce("grupo:entrou:"+r.kind)}catch(e){}grpGo(r.id);toast("Você entrou! 🐷");return}
+ const K=GRP_K[(r&&r.kind)||"vaq"];
+ if(r&&r.reason==="limite_gratis"){openModal(`${K.ic} Limite do plano grátis`,`<div class="stack"><p style="margin:0">Sem o Prumo Plus, dá para participar de até <b>2 ${K.ns}</b> ao mesmo tempo, e você já está em 2.</p><p class="small muted" style="margin:0">Com o Plus, você participa de quantos quiser e também pode criar os seus.</p><button class="btn block" data-act="grpPlus" data-v="${r.kind}">Ver o Prumo Plus</button><button class="btn ghost block" data-act="closeModal">Agora não</button></div>`);return}
+ closeModal();toast(r&&r.reason==="cheio"?"Esse grupo já está cheio.":"Esse convite não vale mais.")};
+A.grpPlus=el=>{closeModal();plusModal(GRP_K[el.dataset.v||"vaq"].t)};
+if(typeof A.closeModal!=="function")A.closeModal=()=>closeModal();
+/* link ?grupo=CÓDIGO: guarda e abre quando a pessoa estiver dentro do app (inclusive depois de criar a conta) */
+try{const q=new URLSearchParams(location.search).get("grupo");if(q&&/^[A-Za-z0-9]{8}$/.test(q)){localStorage.setItem("prumo.grp",q.toUpperCase());history.replaceState({},"",location.pathname)}}catch(e){}
+(function grpPend(n){let c=null;try{c=localStorage.getItem("prumo.grp")}catch(e){}if(!c)return;
+ if(typeof ME!=="undefined"&&ME&&ME.uid&&Store.cloud&&!Store.demo&&S.profile&&S.profile.created&&!UI.needAuth&&!$("#modal").innerHTML){grpJoinFlow(c);return}
+ if(n<600)setTimeout(()=>grpPend(n+1),1000)})(0);
+/* busca */
+try{if(typeof GS_FEAT!=="undefined"){GS_FEAT.push(["Vaquinha com amigos","Finanças","vaquinha amigos dividir conta racha convite","@grpFindVaq"],["Desafio com amigos","Saúde","desafio amigos treino ranking convite","@grpFindChal"])}}catch(e){}
+A.grpFindVaq=()=>{closeModal();UI.tab="fin";render();setTimeout(()=>{const c=document.getElementById("grpCard_vaq");if(c)c.scrollIntoView({block:"center",behavior:"smooth"})},150)};
+A.grpFindChal=()=>{closeModal();UI.tab="ex";UI.ex="plano";render();setTimeout(()=>{const c=document.getElementById("grpCard_chal");if(c)c.scrollIntoView({block:"center",behavior:"smooth"})},150)};
 
 /* início */
 (function boot(){

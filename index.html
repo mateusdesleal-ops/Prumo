@@ -8151,7 +8151,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.75";
+const PRUMO_V="3.76";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13051,9 +13051,11 @@ const PREF_MSG={nao_existe:"Não encontramos esse código. Confira as letras; vo
  erro:"Não consegui conferir agora. Tente de novo em instantes; a assinatura continua liberada."};
 const prefSb=()=>window.__prefSb||sb; // __prefSb: só nos testes
 const prefCloud=()=>!!(window.__prefSb||typeof sb!=="undefined"&&sb&&Store.cloud&&!Store.demo);
-async function prefLoad(force){if(!prefCloud()||PREF.loading||(PREF.my&&!force))return;PREF.loading=true;
- try{const {data,error}=await prefSb().rpc("partner_my");if(!error)PREF.my=data||{}}catch(e){}PREF.loading=false;prefPaint()}
-function prefPaint(){document.querySelectorAll("[data-prefbox]").forEach(b=>{b.outerHTML=prefBox(b.dataset.prefbox)})}
+// 28/12: se a consulta falha, não tenta de novo na hora (antes virava um ciclo: tela piscando no fim do Perfil); nova tentativa só depois de 60 s
+async function prefLoad(force){if(!prefCloud()||PREF.loading||(PREF.my&&!force))return;if(!force&&PREF.failAt&&Date.now()-PREF.failAt<60000)return;PREF.loading=true;let ok=false;
+ try{const {data,error}=await prefSb().rpc("partner_my");if(!error){PREF.my=data||{};ok=true}}catch(e){}PREF.loading=false;
+ if(ok){PREF.failAt=0;prefPaint()}else PREF.failAt=Date.now()}
+function prefPaint(){document.querySelectorAll("[data-prefbox]").forEach(b=>{const n=prefBox(b.dataset.prefbox);if(b.outerHTML!==n)b.outerHTML=n})}
 // quem já assinou antes (App Store, Google Play ou Mercado Pago) não usa código
 const prefSubscribed=()=>{const p=(typeof PLUS!=="undefined"&&PLUS.plan)||{};return ["apple","google","mp"].includes(p.source)};
 function prefBox(where){if(!PREF.my&&prefCloud())setTimeout(()=>prefLoad(),0);const my=PREF.my||{};

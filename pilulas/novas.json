@@ -1469,6 +1469,76 @@
      "e": "O resultado do teste não é destino: dá para aprender."
     }
    ]
+  },
+  {
+   "id": "switch",
+   "t": "Switch: Como Mudar as Coisas Quando a Mudança é Difícil",
+   "a": "Chip Heath e Dan Heath",
+   "y": 2010,
+   "cat": "habitos",
+   "e": "🐘",
+   "c": "#5B3F8C",
+   "f": "Mudar fica mais fácil quando você fala com a razão e com a emoção ao mesmo tempo, e ainda ajeita o caminho para o passo certo ser o mais simples.",
+   "s": "Os irmãos Chip e Dan Heath, professores e escritores americanos, juntam estudos de psicologia e histórias de pessoas, empresas e comunidades que conseguiram mudar. A ideia central é uma imagem: um condutor pequeno (a razão) montado num elefante enorme (a emoção), andando por um caminho (o ambiente). Mudança que dura cuida dos três.",
+   "l": [
+    {
+     "t": "O condutor e o elefante",
+     "x": "A razão sabe o que é melhor e consegue puxar a rédea por um tempo. Mas o autocontrole cansa, e a emoção é muito mais forte: quando o condutor se esgota, o elefante vai para onde quer. Por isso, mudar não é só questão de força de vontade. Uma boa mudança dá direção para a razão e, ao mesmo tempo, motivo para a emoção."
+    },
+    {
+     "t": "Procure o que já dá certo",
+     "x": "Em vez de passar horas analisando o que falha, os autores sugerem procurar os momentos em que a coisa já funciona, mesmo que pouco. Teve uma semana em que você gastou menos? O que estava diferente nela? Copiar o que já deu certo em algum momento costuma ser mais fácil e mais animador do que inventar um plano do zero."
+    },
+    {
+     "t": "Clareza vence resistência",
+     "x": "Muitas vezes o que parece preguiça é, na verdade, falta de clareza. \"Comer melhor\" é vago e deixa a razão girando sem saber por onde começar. \"Trocar o refrigerante por água no almoço\" é claro. Diga exatamente qual é o próximo passo e mostre aonde você quer chegar, de um jeito concreto."
+    },
+    {
+     "t": "Encolha a mudança",
+     "x": "O elefante desanima diante de uma montanha. Se a meta parece grande demais, divida até o primeiro passo ficar pequeno o bastante para dar vontade de começar. Pequenas vitórias, bem percebidas, geram ânimo para as próximas. Ajudar a pessoa a se ver como alguém que já está mudando também dá muita força."
+    },
+    {
+     "t": "Ajeite o caminho",
+     "x": "Às vezes o problema não é a pessoa, é a situação. Mudar o ambiente deixa o certo mais fácil e o errado mais trabalhoso: deixar a fruta à vista, tirar o aplicativo da tela inicial, combinar um horário fixo. Hábitos e listas de conferência ajudam a repetir sem esforço, e estar perto de quem já faz o que você quer fazer puxa você junto."
+    }
+   ],
+   "ap": {
+    "d": "Escolha uma meta do ano e transforme em um passo pequeno e claro, com dia e hora. Marque na Agenda, por exemplo, \"caminhar 10 minutos depois do almoço\", e repare quando der certo.",
+    "go": "agenda",
+    "b": "Abrir a Agenda"
+   },
+   "q": [
+    {
+     "p": "No livro, o que representa o elefante?",
+     "o": [
+      "A razão",
+      "A emoção",
+      "O ambiente"
+     ],
+     "c": 1,
+     "e": "O elefante é a emoção: forte e difícil de segurar quando o condutor (a razão) cansa."
+    },
+    {
+     "p": "Qual destas metas é mais clara, do jeito que o livro sugere?",
+     "o": [
+      "Cuidar mais da saúde",
+      "Comer melhor este ano",
+      "Trocar o refrigerante por água no almoço"
+     ],
+     "c": 2,
+     "e": "Um passo concreto tira a dúvida de por onde começar."
+    },
+    {
+     "p": "O que é \"ajeitar o caminho\"?",
+     "o": [
+      "Mudar o ambiente para o certo ficar mais fácil",
+      "Fazer mais força de vontade",
+      "Esperar a motivação chegar"
+     ],
+     "c": 0,
+     "e": "Quando o ambiente ajuda, a mudança depende menos de esforço."
+    }
+   ]
   }
  ]
 }

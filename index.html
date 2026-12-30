@@ -8151,7 +8151,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.80";
+const PRUMO_V="3.81";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13474,7 +13474,10 @@ const chsUnS=sc=>sc.un==="mov"?"pts":sc.un==="km"?"km":sc.un==="min"?"min":sc.un
    metade de 1h a 2h e nada depois de 2h; com relógio/App Saúde (a.hk) ou print/foto no check-in (pr) vale inteiro. Teto de 70 pontos por dia. */
 const CHS_LIM_DIA=70;
 const chsProof=ck=>!!(ck&&(ck.photo||ck.photoData||(ck.photos&&ck.photos.length)||(ck.photosData&&ck.photosData.length)));
-function chsEffMin(sc,a,pr){const m=+a.min||0;if(!sc.lim||a.hk||pr||m<=60)return m;return 60+.5*Math.min(m-60,60)}
+function chsEffMin(sc,a,pr){const m=+a.min||0;if(!sc.lim||a.hk||m<=60)return m;const pm=pr===true?m:Math.min(m,+pr||0);return Math.max(pm,60+.5*Math.min(m-60,60))}
+/* minutos comprovados pelo print: lido e conferido (pv.ok) = o tempo do print; leitura falhou por falta de IA (pv.err) = vale a foto;
+   print que não confere (pv.ok===false) = nada; sem leitura, foto anexada = vale (só acontece até 1h, onde não muda nada) */
+function chsPool(ck){const pv=ck&&ck.pv;if(pv)return pv.ok?(+pv.tot||0):pv.err?Infinity:0;return chsProof(ck)?Infinity:0}
 function chsAct(sc,a,pr){const e=EXT[a.type]||EXT.outro;let met=e.met;if(a.type==="forca"&&sc.musc)met=6;const min=+a.min||0;
  let km=0;const q=e.q,n=+a.n||0;if(q&&n>0){km=q.u==="km"?n:q.u==="passos"?n/1300:q.u==="metros"?n/1000:0}
  let pts,calc,vig=met>=6;const nm=e.n.toLowerCase();
@@ -13487,7 +13490,7 @@ function chsAct(sc,a,pr){const e=EXT[a.type]||EXT.outro;let met=e.met;if(a.type=
  return {pts,calc}}
 /* ---------- valor de um dia (na unidade do desafio) ---------- */
 function chsDay(c,ck){const sc=c.sc;if(!ck)return 0;let x;
- if(sc.un==="mov"){const pr=chsProof(ck);x=Math.round((ck.acts||[]).reduce((s,a)=>s+(chsAct(sc,a,pr).pts||0),0));if(sc.lim&&!(sc.teto&&sc.teto.t==="dia"))x=Math.min(x,CHS_LIM_DIA)}else x=+ck.q||0;
+ if(sc.un==="mov"){let pool=chsPool(ck);x=Math.round((ck.acts||[]).reduce((s,a)=>{let pr=0;if(!a.hk){pr=Math.min(+a.min||0,pool);pool-=pr}return s+(chsAct(sc,a,pr).pts||0)},0));if(sc.lim&&!(sc.teto&&sc.teto.t==="dia"))x=Math.min(x,CHS_LIM_DIA)}else x=+ck.q||0;
  if(sc.un==="agua")x=Math.min(4,x);return Math.max(0,x)}
 function chsVoid(c,u,d){const x=((c.void||{})[u]||{})[d];if(!x)return false;return (c.sc||{}).anul==="votos"?(x.v||[]).length>=2:!!x.ok}
 const chsL1=(c,u)=>{const sc=c.sc;return sc.pess?+((c.lv||{})[u])||0:+(sc.niv||[])[0]||0};
@@ -13523,7 +13526,7 @@ function chsExplain(sc){if(!sc)return"";const L=[];const un=chsUn(sc);const anul
  if(sc.un==="agua")L.push("Água tem teto fixo de <b>4 litros por dia</b>: beber demais faz mal, então o que passar disso não conta.");
  if(sc.modo==="qtd"&&sc.teto&&sc.teto.t!=="nao")L.push(`<b>Teto:</b> contam no máximo <b>${chsN(sc.teto.v)} ${chsUn(sc,sc.teto.v)} por ${sc.teto.t==="dia"?"dia":"semana do desafio"}</b>. O que passar não soma. ${sc.teto.t==="semana"?"Dá para concentrar o esforço em alguns dias (o treino longo do fim de semana vale), mas exagerar não adianta.":"Assim vale mais a constância do que um dia exagerado."} Descanso também faz parte.`);
  if(sc.src==="relogio")L.push("<b>Só valem treinos vindos do App Saúde ou do relógio</b> (sincronizados no Prumo). Anotação à mão não pontua.");
- if(sc.un==="mov"&&sc.lim&&sc.src!=="relogio")L.push(`<b>Proteção contra exagero:</b> tempo anotado à mão vale inteiro até 1 hora; de 1h a 2h, cada minuto vale metade; depois de 2h não soma. Quem anexa o <b>print do app do celular ou do relógio</b> no check-in (ou sincroniza pelo App Saúde) conta tudo. Acima de 90 min sem print, o check-in aparece com ⚠️ conferir para a turma. ${sc.teto&&sc.teto.t==="dia"?"":`Cada dia vale no máximo ${CHS_LIM_DIA} pontos (cerca de 1h30 de treino forte).`}`);
+ if(sc.un==="mov"&&sc.lim&&sc.src!=="relogio")L.push(`<b>Proteção contra exagero:</b> tempo anotado à mão vale inteiro até 1 hora; de 1h a 2h, cada minuto vale metade; depois de 2h não soma. Quem anexa o <b>print do app do celular ou do relógio</b> no check-in (ou sincroniza pelo App Saúde) conta tudo: o Prumo lê o print e confere o tempo, a data e se o print já foi usado antes (se não conferir, vale a regra acima). Acima de 90 min sem print, o check-in aparece com ⚠️ conferir para a turma. ${sc.teto&&sc.teto.t==="dia"?"":`Cada dia vale no máximo ${CHS_LIM_DIA} pontos (cerca de 1h30 de treino forte).`}`);
  L.push(rank);L.push(anul);L.push("Cada check-in mostra no mural a conta que gerou os pontos. As regras foram travadas quando o desafio começou e não mudam no meio.");
  return `<ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">${L.map(x=>`<li>${x}</li>`).join("")}</ul>`}
 function chsTable(sc){if(!sc||sc.un!=="mov")return"";
@@ -13649,11 +13652,13 @@ function chsRead(c,d){const sc=c.sc;const out={};
    let w=document.getElementById("chs_warn");if(!w){w=document.createElement("div");w.id="chs_warn";el.parentNode.insertBefore(w,el)}
    w.innerHTML=`<div class="banner warn stack-s" style="gap:4px"><b>⚠️ ${esc(big)} anotados à mão</b><span class="small">Sem print, vale inteiro só até 1h; de 1h a 2h conta metade e depois de 2h não soma. O check-in também aparece com <b>⚠️ conferir</b> para a turma.</span><span class="small"><b>📷 Anexe o print do app do celular ou do relógio</b> (logo acima) para valer o tempo todo. Ou toque de novo em "Fazer check-in" para salvar assim.</span></div>`;
    w.scrollIntoView({block:"center",behavior:"smooth"});return}
+  /* 30/12: com print anexado e mais de 1h anotada à mão, o Prumo lê o print e confere (tempo, data e se já foi usado) */
+  let pv=null;if(c.sc.lim&&r.acts&&r.acts.some(x=>!x.hk&&(+x.min||0)>60)&&(UI.chPics||[]).length){const t0=el.textContent;el.disabled=true;el.textContent="Conferindo o print…";try{pv=await chsLerPrint(c,d,r.acts)}catch(e){pv={err:1}}el.disabled=false;el.textContent=t0}
   const t0=toast;toast=(m,...a)=>{if(/^Check-in feito/.test(String(m)))return;return t0(m,...a)};try{await _cs(el)}finally{toast=t0}const cN=chGet(c.id)||c;const ck=((cN.checkins||{})[ME.uid]||{})[d];if(!ck||had)return;
-  if(r.acts)ck.acts=r.acts;if(r.q!=null)ck.q=r.q;if(r.l1){cN.lv=cN.lv||{};cN.lv[ME.uid]=r.l1}
+  if(r.acts)ck.acts=r.acts;if(pv)ck.pv=pv;if(r.q!=null)ck.q=r.q;if(r.l1){cN.lv=cN.lv||{};cN.lv[ME.uid]=r.l1}
   if(r.sau&&r.acts){let n=0;for(const a of r.acts){const dup=vals(S.ex.logs).some(l=>l.date===d&&l.type===a.type&&Math.abs((+l.min||0)-a.min)<1);if(dup||!a.min)continue;const id=rid();S.ex.logs[id]={id,type:a.type,min:a.min,int:(EXT[a.type]||{}).int||"moderada",desc:"Desafio",date:d,t:Date.now(),...(a.n?{n:a.n}:{})};n++}
    S.profile.chEx=Object.assign(S.profile.chEx||{},{[c.id]:{type:r.acts[0].type,min:r.acts[0].min}});if(n)markActive(d)}
-  commit();const x=chsDay(cN,ck);const sc=cN.sc;
+  commit();const x=chsDay(cN,ck);const sc=cN.sc;if(pv&&!pv.err){setTimeout(()=>toast(pv.ok?pv.why:`Print não confere: ${pv.why} Vale a regra de tempo anotado à mão.`,6000),4200)}
   toast(sc.modo==="niveis"?`Check-in feito! Nível ${chsLvl(cN,ME.uid,x)} de 3 hoje.`:`Check-in feito! +${chsN(sc.teto&&sc.teto.t==="dia"?Math.min(x,sc.teto.v):x)} ${sc.un==="mov"?"pontos":chsUn(sc,x)}.`,4000)}}
 /* check-in automático: guarda o que veio do Prumo pessoal e atualiza se a pessoa treinar mais no mesmo dia */
 {const _a=chAutoCheck;chAutoCheck=function(){_a();if(!TEAM||!teamHas("desafios")||!TD.chal)return;const d=today();let ch=false;
@@ -13668,7 +13673,7 @@ function chsCkLine(c,u,d){if(!c||!c.sc||c.id==="mural")return"";const ck=((c.che
   else txt=`🎯 <b>${chsN(x)} ${sc.un==="mov"?"pontos":chsUn(sc,x)}</b>`;
   if(sc.un==="mov"&&!(sc.modo==="niveis"&&sc.pess))txt+=`<span class="muted"> · ${(ck.acts||[]).map(a=>esc(chsAct(sc,a).calc||"")).filter(Boolean).join(" + ")}</span>`;
   if(sc.un==="agua"&&(+ck.q||0)>4)txt+=`<span class="muted"> · contam até 4 L</span>`;
-  if(sc.un==="mov"&&sc.lim){const acts=ck.acts||[];const pr=chsProof(ck);if(acts.length&&acts.every(a=>a.hk))txt+=` <span class="pill good" style="font-size:11px">✓ relógio</span>`;else if(pr&&acts.some(a=>!a.hk&&(+a.min||0)>60))txt+=` <span class="pill info" style="font-size:11px">📷 com print</span>`;else if(acts.some(a=>!a.hk&&(+a.min||0)>90))txt+=` <span class="pill warn" style="font-size:11px">⚠️ conferir</span>`}}
+  if(sc.un==="mov"&&sc.lim){const acts=ck.acts||[];const pr=chsProof(ck);const pv=ck.pv;if(acts.length&&acts.every(a=>a.hk))txt+=` <span class="pill good" style="font-size:11px">✓ relógio</span>`;else if(pv&&pv.ok)txt+=` <span class="pill good" style="font-size:11px" title="${esc(pv.why||"")}">✓ print conferido</span>`;else if(pv&&pv.ok===false)txt+=` <span class="pill warn" style="font-size:11px" title="${esc(pv.why||"")}">⚠️ print não confere</span>${pv.why?`<span class="tiny muted"> · ${esc(pv.why)}</span>`:""}`;else if(pr&&acts.some(a=>!a.hk&&(+a.min||0)>60))txt+=` <span class="pill info" style="font-size:11px">📷 com print</span>`;else if(acts.some(a=>!a.hk&&(+a.min||0)>90))txt+=` <span class="pill warn" style="font-size:11px">⚠️ conferir</span>`}}
  else txt=`🎯 <b>1 ponto</b>`;
  const owner=c.by===ME.uid;const vs=(vo&&vo.v)||[];const voted=vs.includes(ME.uid);let btn="";
  if(u!==ME.uid&&!isV){if(sc.anul==="votos")btn=`<button type="button" class="chip" data-act="chsVoid" data-c="${c.id}" data-u="${u}" data-d="${d}" style="padding:2px 8px" ${voted?"disabled":""}>${voted?"Você contestou":"Contestar"}${vs.length?` (${vs.length}/2)`:""}</button>`;else if(owner)btn=`<button type="button" class="chip" data-act="chsVoid" data-c="${c.id}" data-u="${u}" data-d="${d}" style="padding:2px 8px">Anular</button>`}
@@ -13715,6 +13720,21 @@ Object.assign(A,{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")chsInfoClose();if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&e.target.classList.contains("chsinfo")){e.preventDefault();e.target.click()}});
 (()=>{const st=document.createElement("style");st.textContent=`.chsinfo{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font:700 13px/1 Georgia,serif;font-style:italic;opacity:.7;cursor:pointer;align-self:center}.chsinfo:hover{opacity:1}.chsopt .grow{flex:1}.chsinfo-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}.chsinfo-card{background:var(--card,#fff);color:var(--ink,inherit);border-radius:18px;padding:16px;max-width:480px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}`;document.head.appendChild(st)})();
+
+/* ---------- leitura do print (função print-treino; a imagem não fica guardada) ---------- */
+async function chsImg64(blob,max){let bmp;try{bmp=await createImageBitmap(blob,{imageOrientation:"from-image"})}catch(e){bmp=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(blob)})}
+ const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const cv=document.createElement("canvas");cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);return cv.toDataURL("image/jpeg",.8)}
+async function chsHash(blob){try{const b=await blob.arrayBuffer();const h=await crypto.subtle.digest("SHA-256",b);return Array.from(new Uint8Array(h)).slice(0,12).map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return""}}
+async function chsLerPrint(c,d,acts){const x=(UI.chPics||[])[0];if(!x||!x.blob)return null;const h=await chsHash(x.blob);
+ /* print repetido: o mesmo arquivo já usado neste desafio em outro dia ou por outra pessoa */
+ for(const [u,days] of Object.entries(c.checkins||{}))for(const [dd,ck] of Object.entries(days||{}))if(ck&&ck.pv&&ck.pv.h&&h&&ck.pv.h===h&&!(u===ME.uid&&dd===d))return{ok:false,h,why:"Esse print já foi usado em outro check-in."};
+ const SB=window.__pvSb||sb;if(!window.__pvSb&&(Store.demo||!sb||!Store.cloud))return{err:1,h};
+ const img=await chsImg64(x.blob,1400);const {data,error}=await SB.functions.invoke("print-treino",{body:{img,dia:d,acts:acts.filter(a=>!a.hk).map(a=>({n:(EXT[a.type]||EXT.outro).n,min:+a.min||0}))}});
+ if(error||!data||data.error)return{err:1,h};
+ if(!data.ok)return{ok:false,h,why:"Não encontramos um treino com duração no print."};
+ if(data.data&&Math.abs((parseDate(data.data)-parseDate(d))/864e5)>1)return{ok:false,h,why:`O print é de outro dia (${data.data.split("-").reverse().join("/")}).`};
+ const tot=+data.total||0;const man=acts.filter(a=>!a.hk).reduce((s,a)=>s+(+a.min||0),0);const hm=m=>m>=60?`${Math.floor(m/60)}h${m%60?String(m%60).padStart(2,"0"):""}`:`${m} min`;
+ return{ok:true,h,tot:tot>=man-5?Math.max(tot,man):tot,app:data.app||null,why:tot>=man-5?`✓ Print conferido: ${hm(tot)}${data.app?` no ${data.app}`:""}. Vale o tempo todo.`:`✓ Print conferido: mostra ${hm(tot)}${data.app?` no ${data.app}`:""}, então valem ${hm(tot)} cheios; o resto segue a regra de tempo anotado à mão.`}}
 
 /* ---------- Buscar no Prumo: procura em tudo (23/12) ----------
    Além dos dados (gastos, rendas, tarefas, compromissos, livros, dívidas, assinaturas), a busca agora acha

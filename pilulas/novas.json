@@ -1539,6 +1539,76 @@
      "e": "Quando o ambiente ajuda, a mudança depende menos de esforço."
     }
    ]
+  },
+  {
+   "id": "maisrapido",
+   "t": "Mais Rápido e Melhor",
+   "a": "Charles Duhigg",
+   "y": 2016,
+   "cat": "foco",
+   "e": "🎯",
+   "c": "#B5462E",
+   "f": "Produtividade não é fazer mais coisas, e sim pensar melhor sobre o que você faz: sentir que tem escolha, montar metas em duas partes e decidir com calma.",
+   "s": "Depois de O Poder do Hábito, o jornalista americano Charles Duhigg foi investigar por que algumas pessoas e equipes rendem muito mais que outras sem trabalhar mais horas. O livro junta pesquisas e histórias reais (de pilotos, médicos, militares e equipes de empresas) e mostra que a diferença está em como a gente pensa, escolhe e se organiza.",
+   "l": [
+    {
+     "t": "Motivação nasce da sensação de escolha",
+     "x": "Segundo o autor, a vontade de agir cresce quando a pessoa sente que está no controle de alguma decisão, por menor que seja. Uma tarefa chata pesa menos quando você liga ela a algo que importa para você e escolhe como e quando fazer. Perguntar 'por que isso é importante para mim?' ajuda a destravar."
+    },
+    {
+     "t": "Meta boa tem duas partes",
+     "x": "Duhigg defende juntar um sonho grande, uma meta esticada que parece até exagerada, com passos pequenos, específicos, medidos, realistas e com prazo. O sonho dá direção e ânimo; os passos fazem você sair do lugar. Só o sonho assusta, e só a listinha de tarefas faz perder o rumo."
+    },
+    {
+     "t": "Imagine o dia antes de ele acontecer",
+     "x": "Pessoas que mantêm o foco costumam contar para si mesmas, com antecedência, como vai ser o dia ou a tarefa: o que vem primeiro, o que pode dar errado, o que fazer nesse caso. Esse ensaio mental ajuda a perceber o que importa na hora e a não reagir no automático a cada distração."
+    },
+    {
+     "t": "Equipes rendem quando todos podem falar",
+     "x": "Ao estudar grupos de trabalho, o livro mostra que o que mais pesa não é juntar as pessoas mais brilhantes, e sim criar um clima em que cada um se sente seguro para dar opinião, errar e perguntar, e em que todos falam mais ou menos o mesmo tanto. Ouvir de verdade faz parte do resultado."
+    },
+    {
+     "t": "Decida pensando em possibilidades",
+     "x": "Em vez de tentar adivinhar o futuro com certeza, o autor sugere pensar em vários cenários e no quanto cada um é provável, e ajustar a decisão quando surgem informações novas. E, para aprender de fato, vale mexer com a informação: anotar à mão, resumir com suas palavras, transformar em ação."
+    }
+   ],
+   "ap": {
+    "d": "Escreva no Prumo um sonho grande para o ano e, logo abaixo, o primeiro passo pequeno, com dia e hora na agenda.",
+    "go": "agenda",
+    "b": "Marcar o 1º passo"
+   },
+   "q": [
+    {
+     "p": "Segundo o livro, o que aumenta a motivação para agir?",
+     "o": [
+      "Ter mais tarefas na lista",
+      "Sentir que você tem escolha e controle",
+      "Trabalhar mais horas"
+     ],
+     "c": 1,
+     "e": "A sensação de escolha e de controle alimenta a vontade de agir."
+    },
+    {
+     "p": "Quais são as duas partes de uma boa meta?",
+     "o": [
+      "Um sonho grande e passos pequenos e concretos",
+      "Uma meta fácil e uma difícil",
+      "Um prazo curto e um longo"
+     ],
+     "c": 0,
+     "e": "O sonho dá direção; os passos concretos fazem a gente começar."
+    },
+    {
+     "p": "O que mais ajuda uma equipe a render, segundo o autor?",
+     "o": [
+      "Juntar só os mais talentosos",
+      "Ter um chefe que decide tudo",
+      "Um clima em que todos se sentem seguros para falar"
+     ],
+     "c": 2,
+     "e": "Equipes vão melhor quando cada um pode opinar e errar sem medo."
+    }
+   ]
   }
  ]
 }

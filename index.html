@@ -14088,6 +14088,70 @@ try{if(typeof GS_FEAT!=="undefined"){GS_FEAT.push(["Vaquinha com amigos","Finan�
 A.grpFindVaq=()=>{closeModal();UI.tab="fin";render();setTimeout(()=>{const c=document.getElementById("grpCard_vaq");if(c)c.scrollIntoView({block:"center",behavior:"smooth"})},150)};
 A.grpFindChal=()=>{closeModal();UI.tab="ex";UI.ex="plano";render();setTimeout(()=>{const c=document.getElementById("grpCard_chal");if(c)c.scrollIntoView({block:"center",behavior:"smooth"})},150)};
 
+/* ---------- "O que tem pra comer?" / "Quanto comer?" (30/12, Plus como o resto de Saúde) ----------
+   A pessoa monta o prato com o que tem em casa (busca de sempre) e toca em "Quanto comer?": o Prumo divide a meta
+   daquela refeição (mealPlan: peso, altura, atividade e objetivo) entre os itens e devolve medida caseira + gramas.
+   Divisão: proteína 35% · arroz/massa/batata 35% · feijão e leguminosas 20% · fritura/doce até 10%; salada e legumes
+   leves "à vontade". Sem salada: o feijão ganha um pouco (25%) e o resto não aumenta. Nunca abaixo do piso da refeição
+   (MEAL_FLOOR) e sem linguagem de culpa. Quem desligou as calorias vê só as medidas. Não substitui nutricionista. */
+/* comida de casa que faltava na lista */
+try{[["Bife frito","1 bife (100 g)",260,"n","",[27,0,17,0]],["Carne de boi frita em pedaços","1 escumadeira (100 g)",255,"n","",[26,0,17,0]]].forEach(([n,por,kcal,nova,g,m],i)=>{if(!FOODS.some(x=>x.n===n))FOODS.push({id:"qc"+i,n,por,kcal,nova,g,p:m[0],c:m[1],f:m[2],fib:m[3]})})}catch(e){}
+const QC_SH={prot:.35,carb:.35,leg:.20,extra:.10};
+function qcKind(f){const n=norm(f.n||"");const k=+f.kcal||0;
+ if(foodUnits(f).some(u=>u.k==="c"||u.k==="lt"))return"bebida";
+ if((f.g==="v"&&k<=60)||(k&&k<=35))return"livre";
+ if(/pastel|coxinha|empad|empanad|risole|bacon|torresmo|doce|sobremesa|pudim|bolo|brigadeiro|sorvete|chocolate|refrigerante|salgadinho|pizza/.test(n))return"extra";
+ if(/feij|lentilha|grao de bico|ervilha|tutu|feijoada/.test(n))return"leg";
+ if(/carne|bife|frango|peixe|ovo|file|lombo|linguica|atum|sardinha|camarao|costela|picanha|alcatra|patinho|acem|musculo|figado|hamburguer|almondega|tilapia|merluza/.test(n))return"prot";
+ if(/frit|milanesa|passarinho/.test(n))return"extra";
+ const p=+f.p||0;if(k&&p*4>=k*.3)return"prot";
+ if(f.g==="f")return"fruta";return"carb"}
+function qcTarget(){const m=UI.foodMeal||defaultMeal();const day=UI.foodDay&&UI.tab==="ex"?UI.foodDay:today();let T=null;
+ try{const pl=mealPlan(day);T=pl.target[m]||(pl.goal*(MEAL_SHARE[m]||.1))}catch(e){}
+ if(!T)T=({cafe:450,almoco:650,lanche:200,jantar:550,outros:200})[m]||400;return Math.round(Math.max(T,MEAL_FLOOR[m]||120))}
+function qcCalc(){const t=UI.tray||[];if(!t.length)return null;const T=qcTarget();
+ const it=t.map((x,i)=>({x,i,k:qcKind(x.f)}));
+ const has=c=>it.some(o=>o.k===c);const sh={...QC_SH};const livre=has("livre");
+ if(!livre&&has("leg")){sh.leg=.25;sh.carb=.30}
+ if(!has("extra"))sh.extra=0;
+ /* o que já é fixo (bebida 1 copo, fruta 1 unidade) sai do total antes */
+ let fixed=0;it.forEach(o=>{if(o.k==="bebida"||o.k==="fruta"){o.q=1;fixed+=(+o.x.f.kcal||0)}if(o.k==="livre"){o.q=1;fixed+=(+o.x.f.kcal||0)}});
+ const base=Math.max(T*.55,T-fixed);
+ const cats=["prot","carb","leg","extra"].filter(has);const tot=cats.reduce((s,c)=>s+sh[c],0)||1;
+ cats.forEach(c=>{const g=it.filter(o=>o.k===c);const kcCat=base*sh[c]/tot*(c==="extra"?1:1);const cap=c==="extra"?T*.15:Infinity;const each=Math.min(kcCat,cap)/g.length;
+  g.forEach(o=>{const k=+o.x.f.kcal||0;o.q=k?each/k:1})});
+ it.forEach(o=>{const us=foodUnits(o.x.f);let j=us.findIndex(u=>u.k==="u");if(j<0)j=0;const u=us[j];const st=u.step||.5;
+  let n=Math.round(((o.q||1)*u.per)/st)*st;const mx=o.k==="prot"?2.5:o.k==="extra"?1:2;n=Math.max(st,Math.min(n,Math.floor(u.per*mx/st)*st));o.u=j;o.n=n;o.qq=n/u.per;
+  const gu=us.find(z=>z.g);o.grams=gu?Math.round(o.qq*gu.per/5)*5:null;o.gun=gu?gu.one:""});
+ const kc=Math.round(it.reduce((s,o)=>s+(+o.x.f.kcal||0)*o.qq,0));
+ return{T,it,kc,livre,meal:UI.foodMeal}}
+function qcLine(o){const us=foodUnits(o.x.f);const u=us[o.u]||us[0];const amt=`${unFmt(o.n)} ${o.n>0&&o.n<=1?u.one:u.many}`;
+ const g=o.grams&&u.k!=="g"?` <span class="muted">(${o.grams} ${o.gun})</span>`:"";
+ if(o.k==="livre")return`<li><b>${esc(o.x.f.n)}:</b> à vontade 🥗</li>`;
+ return`<li><b>${esc(o.x.f.n)}:</b> ${esc(amt)}${g}</li>`}
+function qcBox(){const r=UI.qcRes;if(!r||r.meal!==UI.foodMeal)return"";const mealN=MEALS.find(m=>m[0]===r.meal)[1].toLowerCase();const g=(S.food.cfg||{}).goal||"manter";
+ const gTxt={perder:"para emagrecer",ganhar:"para ganhar peso",manter:"para manter o peso"}[g]||"";
+ return`<div class="card flat stack-s" id="qcBox" style="gap:6px;border:1.5px solid var(--pig-soft,#F2C6D4)"><b class="small">🐷 Sugestão para o seu ${esc(mealN)}${gTxt?` (${gTxt})`:""}</b>
+  <ul class="small" style="margin:0;padding-left:18px;line-height:1.55">${r.it.map(qcLine).join("")}</ul>
+  ${showKcal()?`<span class="tiny muted">Cerca de ${r.kc} kcal, dentro do que cabe nesta refeição (${r.T} kcal).</span>`:""}
+  ${!r.livre?`<span class="tiny muted">Se tiver uma fruta, um tomate ou qualquer legume aí, ele completa bem o prato.</span>`:""}
+  <span class="tiny muted">As quantidades já foram colocadas no prato abaixo: ajuste se quiser e salve. É uma sugestão e não substitui um nutricionista.</span></div>`}
+A.qcCalc=()=>{if(typeof isPlus==="function"&&!isPlus()){plusModal("Quanto comer");return}
+ if(!S.profile.weight||!S.profile.height){toast("Coloque seu peso e sua altura no Perfil para o Prumo calcular as quantidades.");}
+ const r=qcCalc();if(!r)return;r.it.forEach(o=>{const x=UI.tray[o.i];x.u=o.u;x.n=o.n;x.q=o.qq});UI.qcRes=r;try{trackOnce("saude:quanto_comer")}catch(e){}renderTray();
+ const b=$("#qcBox");if(b)b.scrollIntoView({block:"nearest",behavior:"smooth"})};
+{const _rt=renderTray;renderTray=function(){_rt.apply(this,arguments);try{const b=$("#tray");if(!b)return;const t=UI.tray||[];
+ if(!t.length){UI.qcRes=null;if(UI.qcIntro){const d=b.querySelector(".tiny.muted");if(d)d.innerHTML="Marque o que tem pra comer (o que já está pronto em casa) e toque em <b>Quanto comer?</b>: o Prumo sugere a quantidade de cada um."}return}
+ if(UI.qcRes&&UI.qcRes.it.length!==t.length)UI.qcRes=null;
+ const save=b.querySelector('[data-act="traySave"]');if(!save)return;
+ const btn=document.createElement("button");btn.className="btn ghost block";btn.dataset.act="qcCalc";btn.innerHTML="⚖️ Quanto comer disso?";save.parentNode.insertBefore(btn,save);
+ if(UI.qcRes){const w=document.createElement("div");w.innerHTML=qcBox();if(w.firstChild)b.firstChild.insertBefore(w.firstChild,b.firstChild.firstChild)}}catch(e){}}}
+{const _fs=foodSheet;foodSheet=function(meal,tab){UI.qcRes=null;return _fs.apply(this,arguments)}}
+A.qcOpen=el=>{UI.qcIntro=true;foodSheet(el&&el.dataset.v||defaultMeal(),"buscar");setTimeout(()=>{UI.qcIntro=false},60000)};
+{const _fv=foodView;foodView=function(){const h=_fv.apply(this,arguments);try{const card=`<button class="card row" data-act="qcOpen" data-v="${defaultMeal()}" style="gap:12px;width:100%;text-align:left;align-items:center;border-style:dashed"><span style="font-size:28px">🍽️</span><span class="grow stack-s" style="gap:2px"><b>O que tem pra comer?</b><span class="small muted">Marque o que já está pronto em casa e o Prumo sugere quanto colocar no prato.</span></span><span class="muted">›</span></button>`;
+ const i=h.indexOf('<div class="card');return i>=0?h.slice(0,i)+card+h.slice(i):h+card}catch(e){return h}}}
+try{if(typeof GS_FEAT!=="undefined")GS_FEAT.push(["O que tem pra comer? (quanto comer)","Saúde › Alimentação","quanto comer quantidade porcao prato comida pronta mae fez arroz feijao","@qcOpen"])}catch(e){}
+
 /* início */
 (function boot(){
  const l=lsGet();if(l&&l.S){S=hydrate(l.S);Object.assign(PFIN,l.PFIN||{})}

@@ -8151,7 +8151,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.79";
+const PRUMO_V="3.80";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13470,19 +13470,24 @@ const chsUn=(sc,n)=>{const u=sc.un;const one=n!=null&&Math.abs(n-1)<1e-9;
  return u==="mov"?(one?"ponto de esforço":"pontos de esforço"):u==="km"?"km":u==="min"?(one?"minuto":"minutos"):u==="agua"?(one?"litro":"litros"):(sc.unN||"unidades")};
 const chsUnS=sc=>sc.un==="mov"?"pts":sc.un==="km"?"km":sc.un==="min"?"min":sc.un==="agua"?"L":(sc.unN||"")
 /* ---------- conta de uma atividade (pontos de esforço) ---------- */
-function chsAct(sc,a){const e=EXT[a.type]||EXT.outro;let met=e.met;if(a.type==="forca"&&sc.musc)met=6;const min=+a.min||0;
+/* 30/12: proteção contra exagero (sc.lim, só desafios novos): tempo anotado à mão sem prova vale inteiro até 1h,
+   metade de 1h a 2h e nada depois de 2h; com relógio/App Saúde (a.hk) ou print/foto no check-in (pr) vale inteiro. Teto de 70 pontos por dia. */
+const CHS_LIM_DIA=70;
+const chsProof=ck=>!!(ck&&(ck.photo||ck.photoData||(ck.photos&&ck.photos.length)||(ck.photosData&&ck.photosData.length)));
+function chsEffMin(sc,a,pr){const m=+a.min||0;if(!sc.lim||a.hk||pr||m<=60)return m;return 60+.5*Math.min(m-60,60)}
+function chsAct(sc,a,pr){const e=EXT[a.type]||EXT.outro;let met=e.met;if(a.type==="forca"&&sc.musc)met=6;const min=+a.min||0;
  let km=0;const q=e.q,n=+a.n||0;if(q&&n>0){km=q.u==="km"?n:q.u==="passos"?n/1300:q.u==="metros"?n/1000:0}
  let pts,calc,vig=met>=6;const nm=e.n.toLowerCase();
  if(km>0&&CHS_KM[a.type]){const sp=min>0?km/(min/60):0;
   if(sp>CHS_VMAX[a.type])return {pts:0,bad:`${chsN(km)} km em ${min} min dá ${chsN(sp)} km/h, acima do possível para ${nm} (máx. ${CHS_VMAX[a.type]} km/h). Confira os números.`};
   let bon=1;if(a.type==="corrida"){if(sp>=15)bon=1.5;else if(sp>=12)bon=1.25;vig=true}if(a.type==="bike"&&sp>25){bon=1.25;vig=true}
   pts=km*CHS_KM[a.type]*bon;calc=`${chsN(km)} km de ${nm} × ${chsN(CHS_KM[a.type])}${bon>1?` + ${Math.round((bon-1)*100)}% pelo ritmo`:""}`}
- else{if(!min)return {pts:0,calc:""};const f=q&&CHS_KM[a.type]?.8:1;pts=min*met*f/10;calc=`${min} min de ${nm} × ${chsN(met)} MET${f<1?" × 0,8 (sem distância)":""} ÷ 10`}
+ else{if(!min)return {pts:0,calc:""};const f=q&&CHS_KM[a.type]?.8:1;const em=chsEffMin(sc,a,pr);pts=em*met*f/10;calc=`${em<min?`${min} min anotados (contam ${chsN(em)}: sem print, de 1h a 2h vale metade${min>120?" e depois de 2h não soma":""})`:`${min} min`} de ${nm} × ${chsN(met)} MET${f<1?" × 0,8 (sem distância)":""} ÷ 10`}
  if(sc.int&&vig){pts*=2;calc+=" × 2 (vigorosa)"}
  return {pts,calc}}
 /* ---------- valor de um dia (na unidade do desafio) ---------- */
 function chsDay(c,ck){const sc=c.sc;if(!ck)return 0;let x;
- if(sc.un==="mov")x=Math.round((ck.acts||[]).reduce((s,a)=>s+(chsAct(sc,a).pts||0),0));else x=+ck.q||0;
+ if(sc.un==="mov"){const pr=chsProof(ck);x=Math.round((ck.acts||[]).reduce((s,a)=>s+(chsAct(sc,a,pr).pts||0),0));if(sc.lim&&!(sc.teto&&sc.teto.t==="dia"))x=Math.min(x,CHS_LIM_DIA)}else x=+ck.q||0;
  if(sc.un==="agua")x=Math.min(4,x);return Math.max(0,x)}
 function chsVoid(c,u,d){const x=((c.void||{})[u]||{})[d];if(!x)return false;return (c.sc||{}).anul==="votos"?(x.v||[]).length>=2:!!x.ok}
 const chsL1=(c,u)=>{const sc=c.sc;return sc.pess?+((c.lv||{})[u])||0:+(sc.niv||[])[0]||0};
@@ -13518,6 +13523,7 @@ function chsExplain(sc){if(!sc)return"";const L=[];const un=chsUn(sc);const anul
  if(sc.un==="agua")L.push("Água tem teto fixo de <b>4 litros por dia</b>: beber demais faz mal, então o que passar disso não conta.");
  if(sc.modo==="qtd"&&sc.teto&&sc.teto.t!=="nao")L.push(`<b>Teto:</b> contam no máximo <b>${chsN(sc.teto.v)} ${chsUn(sc,sc.teto.v)} por ${sc.teto.t==="dia"?"dia":"semana do desafio"}</b>. O que passar não soma. ${sc.teto.t==="semana"?"Dá para concentrar o esforço em alguns dias (o treino longo do fim de semana vale), mas exagerar não adianta.":"Assim vale mais a constância do que um dia exagerado."} Descanso também faz parte.`);
  if(sc.src==="relogio")L.push("<b>Só valem treinos vindos do App Saúde ou do relógio</b> (sincronizados no Prumo). Anotação à mão não pontua.");
+ if(sc.un==="mov"&&sc.lim&&sc.src!=="relogio")L.push(`<b>Proteção contra exagero:</b> tempo anotado à mão vale inteiro até 1 hora; de 1h a 2h, cada minuto vale metade; depois de 2h não soma. Quem anexa o <b>print do app do celular ou do relógio</b> no check-in (ou sincroniza pelo App Saúde) conta tudo. Acima de 90 min sem print, o check-in aparece com ⚠️ conferir para a turma. ${sc.teto&&sc.teto.t==="dia"?"":`Cada dia vale no máximo ${CHS_LIM_DIA} pontos (cerca de 1h30 de treino forte).`}`);
  L.push(rank);L.push(anul);L.push("Cada check-in mostra no mural a conta que gerou os pontos. As regras foram travadas quando o desafio começou e não mudam no meio.");
  return `<ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px">${L.map(x=>`<li>${x}</li>`).join("")}</ul>`}
 function chsTable(sc){if(!sc||sc.un!=="mov")return"";
@@ -13567,7 +13573,7 @@ function chsFormRead(){if(!document.getElementById("chs_modo"))return null;const
  if(modo!=="dias"){sc.un=un;if(un==="outro")sc.unN=(g("chs_unn")||"").trim().slice(0,20)||"unidades";
   if(modo==="niveis"){sc.pess=ck("chs_pess");if(!sc.pess){const n=[0,1,2].map(i=>parseFloat(String(g("chs_n"+i)).replace(",","."))||0);sc.niv=n}}
   if(modo==="qtd"){const t=un==="agua"?"dia":g("chs_tt")||"nao";sc.teto={t,v:un==="agua"?4:parseFloat(String(g("chs_tv")).replace(",","."))||0};if(t!=="nao"&&!(sc.teto.v>0))sc.teto={t:"nao",v:0}}
-  if(un==="mov"){sc.int=ck("chs_int");sc.musc=ck("chs_musc");sc.src=ck("chs_rel")?"relogio":"todos"}}
+  if(un==="mov"){sc.int=ck("chs_int");sc.musc=ck("chs_musc");sc.src=ck("chs_rel")?"relogio":"todos";sc.lim=true}}
  return sc}
 function chsFormUpd(){const sc=chsFormRead();if(!sc)return;const $i=id=>document.getElementById(id);const show=(id,on)=>{const e=$i(id);if(e)e.style.display=on?"":"none"};
  const modo=sc.modo,un=($i("chs_un")||{}).value||"mov";chsOptsRender();
@@ -13608,7 +13614,7 @@ function chsRowsRender(){const box=document.getElementById("chs_rows");if(!box)r
  <span class="tiny" data-chs-calc="${i}"></span>${i?`<button type="button" class="btn ghost sm" data-act="chsDel" data-v="${i}" style="align-self:flex-start">Tirar esta</button>`:""}</div>`}).join("");chsCalcUpd()}
 function chsReadQ(c){const sc=c.sc;if(sc.un==="mov")return null;return parseFloat(String((document.getElementById("chs_q")||{}).value||"").replace(",","."))||0}
 function chsCalcUpd(){const c=chGet(UI.chalOpen);if(!c||!chsSc(c))return;const sc=c.sc;let tot=0,bad="";
- if(sc.un==="mov")(UI.chsRows||[]).forEach((a,i)=>{const r=chsAct(sc,a);const el=document.querySelector(`[data-chs-calc="${i}"]`);if(r.bad)bad=r.bad;else tot+=r.pts;if(el)el.innerHTML=r.bad?`<span style="color:var(--bad)">${esc(r.bad)}</span>`:r.calc?`= <b>${chsN(r.pts)} pontos</b> <span class="muted">(${esc(r.calc)})</span>`:""});
+ if(sc.un==="mov")(UI.chsRows||[]).forEach((a,i)=>{const r=chsAct(sc,a);const el=document.querySelector(`[data-chs-calc="${i}"]`);if(r.bad)bad=r.bad;else tot+=r.pts;if(el)el.innerHTML=r.bad?`<span style="color:var(--bad)">${esc(r.bad)}</span>`:r.calc?`= <b>${chsN(r.pts)} pontos</b> <span class="muted">(${esc(r.calc)})</span>${sc.lim&&!a.hk&&(+a.min||0)>60?`<br><span class="muted">📷 Anexe o print do app do celular ou do relógio neste check-in e o tempo todo vale inteiro.</span>`:""}`:""});
  else{tot=chsReadQ(c);if(sc.un==="agua")tot=Math.min(4,tot)}
  if(sc.un==="mov")tot=Math.round(tot);
  const t=document.getElementById("chs_tot");if(!t)return;
@@ -13637,6 +13643,12 @@ function chsRead(c,d){const sc=c.sc;const out={};
  return out}
 {const _cs=A.chalCheckSave;A.chalCheckSave=async el=>{const c=CHP().items[UI.chalOpen];if(!c||!chsSc(c))return _cs(el);const d=UI.chDay||today();
   const had=!!(((c.checkins||{})[ME.uid]||{})[d]);const r=chsRead(c,d);if(r.err){toast(r.err,5000);return}
+  /* 30/12: lançamento duvidoso (mais de 90 min anotados à mão, sem print): avisa antes de salvar; o 2º toque salva assim mesmo */
+  if(c.sc.lim&&r.acts&&r.acts.some(x=>!x.hk&&(+x.min||0)>90)&&!(UI.chPics||[]).length&&UI.chsWarnOk!==d+JSON.stringify(r.acts)){
+   UI.chsWarnOk=d+JSON.stringify(r.acts);const big=r.acts.filter(x=>!x.hk&&(+x.min||0)>90).map(x=>`${x.min} min de ${((EXT[x.type]||EXT.outro).n||"").toLowerCase()}`).join(" e ");
+   let w=document.getElementById("chs_warn");if(!w){w=document.createElement("div");w.id="chs_warn";el.parentNode.insertBefore(w,el)}
+   w.innerHTML=`<div class="banner warn stack-s" style="gap:4px"><b>⚠️ ${esc(big)} anotados à mão</b><span class="small">Sem print, vale inteiro só até 1h; de 1h a 2h conta metade e depois de 2h não soma. O check-in também aparece com <b>⚠️ conferir</b> para a turma.</span><span class="small"><b>📷 Anexe o print do app do celular ou do relógio</b> (logo acima) para valer o tempo todo. Ou toque de novo em "Fazer check-in" para salvar assim.</span></div>`;
+   w.scrollIntoView({block:"center",behavior:"smooth"});return}
   const t0=toast;toast=(m,...a)=>{if(/^Check-in feito/.test(String(m)))return;return t0(m,...a)};try{await _cs(el)}finally{toast=t0}const cN=chGet(c.id)||c;const ck=((cN.checkins||{})[ME.uid]||{})[d];if(!ck||had)return;
   if(r.acts)ck.acts=r.acts;if(r.q!=null)ck.q=r.q;if(r.l1){cN.lv=cN.lv||{};cN.lv[ME.uid]=r.l1}
   if(r.sau&&r.acts){let n=0;for(const a of r.acts){const dup=vals(S.ex.logs).some(l=>l.date===d&&l.type===a.type&&Math.abs((+l.min||0)-a.min)<1);if(dup||!a.min)continue;const id=rid();S.ex.logs[id]={id,type:a.type,min:a.min,int:(EXT[a.type]||{}).int||"moderada",desc:"Desafio",date:d,t:Date.now(),...(a.n?{n:a.n}:{})};n++}
@@ -13655,7 +13667,8 @@ function chsCkLine(c,u,d){if(!c||!c.sc||c.id==="mural")return"";const ck=((c.che
   if(sc.modo==="niveis"){const lv=chsLvl(c,u,x);txt=`🎯 <b>Nível ${lv} de 3 = ${lv} ponto${lv===1?"":"s"}</b>${sc.pess?"":` · ${chsN(x)} ${chsUn(sc,x)}`}`}
   else txt=`🎯 <b>${chsN(x)} ${sc.un==="mov"?"pontos":chsUn(sc,x)}</b>`;
   if(sc.un==="mov"&&!(sc.modo==="niveis"&&sc.pess))txt+=`<span class="muted"> · ${(ck.acts||[]).map(a=>esc(chsAct(sc,a).calc||"")).filter(Boolean).join(" + ")}</span>`;
-  if(sc.un==="agua"&&(+ck.q||0)>4)txt+=`<span class="muted"> · contam até 4 L</span>`}
+  if(sc.un==="agua"&&(+ck.q||0)>4)txt+=`<span class="muted"> · contam até 4 L</span>`;
+  if(sc.un==="mov"&&sc.lim){const acts=ck.acts||[];const pr=chsProof(ck);if(acts.length&&acts.every(a=>a.hk))txt+=` <span class="pill good" style="font-size:11px">✓ relógio</span>`;else if(pr&&acts.some(a=>!a.hk&&(+a.min||0)>60))txt+=` <span class="pill info" style="font-size:11px">📷 com print</span>`;else if(acts.some(a=>!a.hk&&(+a.min||0)>90))txt+=` <span class="pill warn" style="font-size:11px">⚠️ conferir</span>`}}
  else txt=`🎯 <b>1 ponto</b>`;
  const owner=c.by===ME.uid;const vs=(vo&&vo.v)||[];const voted=vs.includes(ME.uid);let btn="";
  if(u!==ME.uid&&!isV){if(sc.anul==="votos")btn=`<button type="button" class="chip" data-act="chsVoid" data-c="${c.id}" data-u="${u}" data-d="${d}" style="padding:2px 8px" ${voted?"disabled":""}>${voted?"Você contestou":"Contestar"}${vs.length?` (${vs.length}/2)`:""}</button>`;else if(owner)btn=`<button type="button" class="chip" data-act="chsVoid" data-c="${c.id}" data-u="${u}" data-d="${d}" style="padding:2px 8px">Anular</button>`}

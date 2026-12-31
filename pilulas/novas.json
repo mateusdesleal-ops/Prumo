@@ -1609,6 +1609,76 @@
      "e": "Equipes vão melhor quando cada um pode opinar e errar sem medo."
     }
    ]
+  },
+  {
+   "id": "limites",
+   "t": "Limites: Quando Dizer Sim, Quando Dizer Não",
+   "a": "Henry Cloud e John Townsend",
+   "y": 1992,
+   "cat": "pessoas",
+   "e": "🚪",
+   "c": "#5B3A7A",
+   "f": "Cuidar dos outros não é carregar tudo por eles: limites claros mostram o que é responsabilidade sua e protegem o amor, em vez de afastar as pessoas.",
+   "s": "Os psicólogos americanos Henry Cloud e John Townsend escreveram este livro para quem vive dizendo sim quando queria dizer não, se sente culpado ao recusar um pedido ou carrega problemas que não são seus. Com exemplos do dia a dia e uma visão cristã, mostram como colocar limites na família, no trabalho, no casamento e com o dinheiro, sem deixar de amar.",
+   "l": [
+    {
+     "t": "Sua vida é como um terreno com cerca",
+     "x": "Os autores comparam a vida de cada pessoa a um terreno. A cerca mostra onde termina o que é seu (seus sentimentos, escolhas, tempo, dinheiro) e onde começa o do outro. Sem essa linha, você não sabe do que cuidar e acaba se culpando pelo que não é seu ou deixando de cuidar do que é."
+    },
+    {
+     "t": "Cerca boa tem portão",
+     "x": "Limite não é muro. Uma cerca saudável tem portão: deixa entrar o que faz bem (ajuda, carinho, conselhos) e deixa sair o que faz mal (mágoas guardadas, culpa que não é sua). Quem se fecha para tudo também sofre, porque não consegue receber apoio quando precisa."
+    },
+    {
+     "t": "Ajudar com a pedra, não carregar a mochila",
+     "x": "O livro diferencia duas cargas. A pedra pesada demais, como uma doença ou uma crise, ninguém carrega sozinho, e ajudar é amor. Já a mochila do dia a dia (as tarefas, escolhas e contas de cada um) é de cada um. Carregar a mochila do outro sempre deixa você esgotado e o outro sem crescer."
+    },
+    {
+     "t": "Quem planta é quem colhe",
+     "x": "Segundo os autores, as pessoas aprendem com as consequências do que fazem. Quando alguém sempre paga a conta, cobre o atraso ou apaga o incêndio do outro, interrompe esse aprendizado. Deixar a consequência chegar, com calma e sem castigo, muitas vezes é o jeito mais amoroso de ajudar."
+    },
+    {
+     "t": "Dizer não também é cuidar",
+     "x": "Muita gente acha que pôr limite é egoísmo ou falta de amor. O livro defende o contrário: quem diz sim por medo ou culpa acaba ressentido, e o ressentimento estraga a relação. Um não dito com respeito, na hora certa, protege você e deixa o seu sim mais sincero e mais livre."
+    }
+   ],
+   "ap": {
+    "d": "Anote no Prumo um pedido que você costuma aceitar sem querer e escreva a frase que vai usar da próxima vez, como 'deixa eu ver e te respondo amanhã'.",
+    "go": "agenda",
+    "b": "Anotar meu limite"
+   },
+   "q": [
+    {
+     "p": "Com o que os autores comparam a vida de cada pessoa?",
+     "o": [
+      "Com um terreno cercado",
+      "Com uma escada",
+      "Com um rio"
+     ],
+     "c": 0,
+     "e": "A cerca mostra o que é seu e o que não é."
+    },
+    {
+     "p": "Por que uma cerca saudável precisa de portão?",
+     "o": [
+      "Para ninguém entrar",
+      "Para deixar entrar o que faz bem e sair o que faz mal",
+      "Para enfeitar"
+     ],
+     "c": 1,
+     "e": "Limite não é muro: é escolher o que entra e o que sai."
+    },
+    {
+     "p": "Segundo o livro, o que acontece quando você sempre paga a conta do erro do outro?",
+     "o": [
+      "Ele aprende mais rápido",
+      "Nada muda para você",
+      "Ele deixa de aprender com as consequências"
+     ],
+     "c": 2,
+     "e": "Quem planta precisa colher para aprender."
+    }
+   ]
   }
  ]
 }

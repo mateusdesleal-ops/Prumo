@@ -5657,7 +5657,7 @@ setTimeout(()=>banLoad(true),2500);document.addEventListener("visibilitychange",
  return h.replace(/^(<div class="onb"[^>]*>)/,"$1"+card)}}
 /* painel do administrador */
 const AUD=[["all","Todo mundo"],["sem_plus","Quem não assina o Plus"],["incompleto","Não terminou o cadastro"],["parado","Parado: não registra nada há 7 dias"],["sumiu","Sumiu: não abre o app há 7 dias"],["teste_acabando","Teste grátis acabando (até 3 dias)"],["novos","Contas novas (últimos 7 dias)"],["sem_notif","Notificações desligadas"],["sem_cidade","Não colocou a cidade"],["pagantes","Todos menos os grátis para sempre"],["gratis","Só os grátis para sempre"]];
-const audName=k=>(AUD.find(a=>a[0]===k)||[,"Todo mundo"])[1];
+const audName=k=>String(k||"").startsWith("uid:")?"Só uma conta (parceira)":(AUD.find(a=>a[0]===k)||[,"Todo mundo"])[1];
 function admAudLoad(){if(ADM.audLoading)return;ADM.audLoading=1;sb.rpc("admin_aud_counts").then(r=>{ADM.aud={};(r.data||[]).forEach(x=>ADM.aud[x.aud]=x);ADM.audLoading=0;render()},()=>{ADM.audLoading=0})}
 function admBannerCard(){if(!ADM.ban&&!ADM.banLoading){ADM.banLoading=1;sb.rpc("banner_list_admin").then(r=>{ADM.ban=r.data||[];ADM.banLoading=0;render()},()=>{ADM.banLoading=0})}
  const L=ADM.ban||[];const f=ADM.banForm||{};const live=b=>b.active&&(!b.ends||b.ends>=today());
@@ -8151,7 +8151,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.82";
+const PRUMO_V="3.83";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros

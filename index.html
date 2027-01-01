@@ -8151,7 +8151,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.81";
+const PRUMO_V="3.82";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -10498,7 +10498,7 @@ function lpHTML(authCard){const pig=LP.mode==="pig";
   <p class="lp-lead">Finanças, treino, saúde, estudos, agenda e fé num app só. Anote gastos falando ou com a foto do cupom, veja o que vence nos próximos 30 dias, treine em casa com voz te guiando, lembre dos remédios, leia resumos de livros e cuide da sua fé. Com um porquinho que comemora cada passo, ou no Modo Foco, sem mascote.</p>
   <div class="lp-cta"><button class="lp-btn" data-act="lpEnter" data-v="criar">Criar conta e conhecer</button><button class="lp-btn ghost" data-act="howVideo">▶ Ver como funciona</button></div>
   <div class="lp-trust"><span>✓ Finanças e Oração grátis para sempre</span><span>✓ Completo por R$ 19,90/mês</span><span>✓ Sem anúncios</span></div>
-  <a class="lp-store" href="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965" target="_blank" rel="noopener"> Baixar na App Store</a>
+  <div class="lp-stores"><a class="lp-store" href="https://apps.apple.com/br/app/prumo-vida-em-ordem/id6832061965" target="_blank" rel="noopener"> Baixar na App Store</a><a class="lp-store" href="https://play.google.com/store/apps/details?id=br.com.prumovidaemordem.app" target="_blank" rel="noopener">▶ Baixar no Google Play</a></div>
  </div><div class="lp-auth" id="entrar">${authCard}</div></section>
  <section class="lp-strip">${lpPhone("inicio.jpg","Tela inicial","s1")}${lpPhone("financas.jpg","Finanças","s2")}${lpPhone("saude.jpg","Desafio Prumo","s3")}</section>
 
@@ -10542,7 +10542,7 @@ body.landing{padding-left:0!important}body.landing .app{max-width:none!important
 .lp-hero h1{font-size:clamp(34px,5.4vw,58px)}.lp-hero h1 span{color:var(--lp-acc)}
 .lp-lead{font-size:clamp(16px,1.6vw,19px);line-height:1.6;color:var(--muted);margin:18px 0 24px;max-width:620px}
 .lp-cta{display:flex;gap:12px;flex-wrap:wrap}.lp-trust{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;font-size:14px;font-weight:600;color:var(--muted)}
-.lp-store{display:inline-flex;margin-top:18px;background:#111;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:10px 16px;font-size:14px}
+.lp-stores{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.lp-stores .lp-store{margin-top:0}.lp-store{display:inline-flex;margin-top:18px;background:#111;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:10px 16px;font-size:14px}
 .lp-auth{background:var(--surface);border-radius:24px;box-shadow:0 24px 60px rgba(43,30,36,.14);padding:22px 18px;border:1px solid var(--line)}.lp-auth .onb{max-width:none!important;padding:0!important;min-height:0!important}
 .lp-strip{display:flex;justify-content:center;gap:clamp(10px,3vw,36px);padding:0 16px;margin-top:-28px;position:relative}
 .lp-phone{margin:0;border-radius:34px;overflow:hidden;background:#111;padding:8px;box-shadow:0 30px 60px rgba(43,30,36,.22);width:clamp(150px,22vw,250px);flex:none}

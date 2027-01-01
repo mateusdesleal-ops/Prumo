@@ -1679,6 +1679,76 @@
      "e": "Quem planta precisa colher para aprender."
     }
    ]
+  },
+  {
+   "id": "evitarpreocupacoes",
+   "t": "Como Evitar Preocupações e Começar a Viver",
+   "a": "Dale Carnegie",
+   "y": 1948,
+   "cat": "mente",
+   "e": "🌤️",
+   "c": "#2E6A8E",
+   "f": "Preocupação se vence com método: viver um dia por vez, encarar o pior cenário, separar fatos de medos e manter as mãos ocupadas com o que dá para fazer.",
+   "s": "Depois de anos ouvindo pessoas em seus cursos, o autor juntou histórias reais e técnicas simples para lidar com a preocupação, que ele via como um peso que rouba saúde, sono e alegria. O livro é prático: em vez de teoria, traz hábitos para o dia a dia, como dividir o tempo em dias, analisar o problema por escrito e aceitar o que não depende de nós.",
+   "l": [
+    {
+     "t": "Viva em compartimentos de um dia",
+     "x": "O autor compara a vida a um navio com portas que fecham compartimentos: feche a porta do ontem e a do amanhã e cuide só de hoje. Planejar o futuro é bom; carregar agora o peso de todos os dias que ainda não chegaram é o que cansa. Hoje é o único dia em que dá para agir."
+    },
+    {
+     "t": "Encare o pior que pode acontecer",
+     "x": "Uma fórmula em três passos: pergunte qual é o pior resultado possível, aceite com calma que, se acontecer, você vai atravessar, e use a energia que sobra para melhorar esse cenário. Quando o pior deixa de ser um fantasma sem forma, a cabeça volta a pensar com clareza."
+    },
+    {
+     "t": "Fatos primeiro, decisão depois",
+     "x": "Boa parte da angústia vem de decidir sem ter os fatos. O autor sugere escrever o problema, reunir as informações com calma, listar as saídas possíveis, escolher uma e começar a agir. Depois de decidir, pare de remoer: a ação tira a preocupação do lugar."
+    },
+    {
+     "t": "Pergunte: qual a chance disso acontecer?",
+     "x": "Muitas das coisas que tememos quase nunca acontecem. Olhar para a probabilidade real, com base no que já viveu, ajuda a dar o tamanho certo para cada medo. E para o que não tem volta, ele lembra: não adianta serrar serragem. O que já passou, a gente aceita e segue."
+    },
+    {
+     "t": "Ocupe as mãos e conte as bênçãos",
+     "x": "A preocupação cresce no tempo parado. Manter-se ocupado com algo útil tira espaço para a ruminação. O autor também convida a trocar a lista dos problemas pela lista do que vai bem. Se a preocupação estiver forte demais e atrapalhar a vida, vale procurar um profissional de saúde mental."
+    }
+   ],
+   "ap": {
+    "d": "Na Agenda, anote só o que dá para fazer hoje sobre aquilo que está preocupando você e marque quando terminar.",
+    "go": "agenda",
+    "b": "Abrir a Agenda"
+   },
+   "q": [
+    {
+     "p": "O que o autor sugere fazer com o ontem e o amanhã?",
+     "o": [
+      "Revisar os dois todo dia",
+      "Fechar as portas deles e viver o hoje",
+      "Planejar cada hora do ano"
+     ],
+     "c": 1,
+     "e": "A ideia é viver em compartimentos de um dia, sem carregar todos os outros ao mesmo tempo."
+    },
+    {
+     "p": "Qual é o primeiro passo da fórmula contra a preocupação?",
+     "o": [
+      "Perguntar qual é o pior que pode acontecer",
+      "Esquecer o problema",
+      "Pedir a opinião de todo mundo"
+     ],
+     "c": 0,
+     "e": "Primeiro se encara o pior cenário; depois se aceita e se trabalha para melhorá-lo."
+    },
+    {
+     "p": "O que quer dizer \"não serrar serragem\"?",
+     "o": [
+      "Trabalhar mais rápido",
+      "Não ficar remoendo o que já passou",
+      "Economizar material"
+     ],
+     "c": 1,
+     "e": "O que já aconteceu não volta; gastar energia nisso só aumenta o peso."
+    }
+   ]
   }
  ]
 }

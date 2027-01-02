@@ -7484,7 +7484,8 @@ async function hkSync(manual){const H=HK();if(!H||!S.profile.hk||hkBusy)return;i
   for(const w of L){if(have.has(w.id))continue;const min=Math.round(+w.min||0);if(min<1)continue;
    const type=HK_MAP[w.type]||"outro";const date=ymd(new Date(w.start));
    // já anotado à mão no mesmo dia, mesmo tipo e duração parecida? não duplica
-   if(all.some(l=>!l.hk&&l.date===date&&l.type===type&&Math.abs((+l.min||0)-min)<=Math.max(5,min*.25)))continue;
+   // 01/01/2027: em vez de ignorar, marca o anotado como vindo do relógio (selo "✓ relógio" nos desafios)
+   {const m=all.find(l=>!l.hk&&l.date===date&&l.type===type&&Math.abs((+l.min||0)-min)<=Math.max(5,min*.25));if(m){m.hk=w.id;m.min=min;const q0=(EXT[type]||{}).q;if(w.km&&q0&&q0.u==="km")m.n=Math.round(w.km*10)/10;have.add(w.id);n++;continue}}
    const t=EXT[type]||{};const q=t.q;const nq=w.km&&q&&q.u==="km"?Math.round(w.km*10)/10:0;
    const id="hk"+String(w.id).replace(/-/g,"").slice(0,14);
    S.ex.logs[id]={id,type,min,int:t.int||"moderada",desc:"App Saúde"+(w.source?" · "+String(w.source).slice(0,30):""),date,t:+w.start,hk:w.id,...(nq>0?{n:nq}:{})};markActive(date);n++}
@@ -8151,7 +8152,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.83";
+const PRUMO_V="3.84";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13660,18 +13661,21 @@ function chsRead(c,d){const sc=c.sc;const out={};
    S.profile.chEx=Object.assign(S.profile.chEx||{},{[c.id]:{type:r.acts[0].type,min:r.acts[0].min}});if(n)markActive(d)}
   commit();const x=chsDay(cN,ck);const sc=cN.sc;if(pv&&!pv.err){setTimeout(()=>toast(pv.ok?pv.why:`Print não confere: ${pv.why} Vale a regra de tempo anotado à mão.`,6000),4200)}
   toast(sc.modo==="niveis"?`Check-in feito! Nível ${chsLvl(cN,ME.uid,x)} de 3 hoje.`:`Check-in feito! +${chsN(sc.teto&&sc.teto.t==="dia"?Math.min(x,sc.teto.v):x)} ${sc.un==="mov"?"pontos":chsUn(sc,x)}.`,4000)}}
+/* 01/01/2027: compara sem depender da ordem dos campos (o servidor devolve o JSON com outra ordem e a tela redesenhava sem parar) */
+function chsActsKey(L){return (L||[]).map(a=>[a.type,+a.min||0,+a.n||0,a.hk?1:0].join(":")).join("|")}
 /* check-in automático: guarda o que veio do Prumo pessoal e atualiza se a pessoa treinar mais no mesmo dia */
 {const _a=chAutoCheck;chAutoCheck=function(){_a();if(!TEAM||!teamHas("desafios")||!TD.chal)return;const d=today();let ch=false;
   for(const c of vals(CHP().items)){if(!chsSc(c)||!chActive(c)||!c.auto||c.auto==="none")continue;const ck=((c.checkins||{})[ME.uid]||{})[d];if(!ck||!ck.auto)continue;
-   if(c.sc.un==="mov"){const acts=chsLogs(d,c.sc.src==="relogio");if(acts.length&&JSON.stringify(acts)!==JSON.stringify(ck.acts||[])){ck.acts=acts;ch=true}}
+   if(c.sc.un==="mov"){const acts=chsLogs(d,c.sc.src==="relogio");if(acts.length&&chsActsKey(acts)!==chsActsKey(ck.acts||[])){ck.acts=acts;ch=true}}
    else if(c.sc.un==="min"&&c.auto==="study"&&typeof studyMin==="function"){const q=studyMin(d);if(q>0&&q!==ck.q){ck.q=q;ch=true}}}
-  if(ch)chQuietSave()}}
+  if(ch){const now=Date.now();if(now-(window.__chsAutoAt||0)<15000)return;window.__chsAutoAt=now;chQuietSave()}}}
 /* ---------- mural: a conta de cada check-in e a anulação ---------- */
 function chsCkLine(c,u,d){if(!c||!c.sc||c.id==="mural")return"";const ck=((c.checkins||{})[u]||{})[d];if(!ck)return"";const sc=c.sc;const vo=((c.void||{})[u]||{})[d];const isV=chsVoid(c,u,d);
  let txt="";if(chsSc(c)){const x=chsDay(c,ck);
   if(sc.modo==="niveis"){const lv=chsLvl(c,u,x);txt=`🎯 <b>Nível ${lv} de 3 = ${lv} ponto${lv===1?"":"s"}</b>${sc.pess?"":` · ${chsN(x)} ${chsUn(sc,x)}`}`}
   else txt=`🎯 <b>${chsN(x)} ${sc.un==="mov"?"pontos":chsUn(sc,x)}</b>`;
   if(sc.un==="mov"&&!(sc.modo==="niveis"&&sc.pess))txt+=`<span class="muted"> · ${(ck.acts||[]).map(a=>esc(chsAct(sc,a).calc||"")).filter(Boolean).join(" + ")}</span>`;
+  if(sc.un==="mov"&&!sc.lim&&(ck.acts||[]).length&&ck.acts.every(a=>a.hk))txt+=` <span class="pill good" style="font-size:11px">✓ relógio</span>`;
   if(sc.un==="agua"&&(+ck.q||0)>4)txt+=`<span class="muted"> · contam até 4 L</span>`;
   if(sc.un==="mov"&&sc.lim){const acts=ck.acts||[];const pr=chsProof(ck);const pv=ck.pv;if(acts.length&&acts.every(a=>a.hk))txt+=` <span class="pill good" style="font-size:11px">✓ relógio</span>`;else if(pv&&pv.ok)txt+=` <span class="pill good" style="font-size:11px" title="${esc(pv.why||"")}">✓ print conferido</span>`;else if(pv&&pv.ok===false)txt+=` <span class="pill warn" style="font-size:11px" title="${esc(pv.why||"")}">⚠️ print não confere</span>${pv.why?`<span class="tiny muted"> · ${esc(pv.why)}</span>`:""}`;else if(pr&&acts.some(a=>!a.hk&&(+a.min||0)>60))txt+=` <span class="pill info" style="font-size:11px">📷 com print</span>`;else if(acts.some(a=>!a.hk&&(+a.min||0)>90))txt+=` <span class="pill warn" style="font-size:11px">⚠️ conferir</span>`}}
  else txt=`🎯 <b>1 ponto</b>`;

@@ -8152,7 +8152,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.84";
+const PRUMO_V="3.85";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -14188,6 +14188,29 @@ A.qcOpen=el=>{UI.qcIntro=true;foodSheet(el&&el.dataset.v||defaultMeal(),"buscar"
 {const _fv=foodView;foodView=function(){const h=_fv.apply(this,arguments);try{const card=`<button class="card row" data-act="qcOpen" data-v="${defaultMeal()}" style="gap:12px;width:100%;text-align:left;align-items:center;border-style:dashed"><span style="font-size:28px">🍽️</span><span class="grow stack-s" style="gap:2px"><b>O que tem pra comer?</b><span class="small muted">Marque o que já está pronto em casa e o Prumo sugere quanto colocar no prato.</span></span><span class="muted">›</span></button>`;
  const i=h.indexOf('<div class="card');return i>=0?h.slice(0,i)+card+h.slice(i):h+card}catch(e){return h}}}
 try{if(typeof GS_FEAT!=="undefined")GS_FEAT.push(["O que tem pra comer? (quanto comer)","Saúde › Alimentação","quanto comer quantidade porcao prato comida pronta mae fez arroz feijao","@qcOpen"])}catch(e){}
+
+/* ---------- Aviso "tire a foto do desafio" (01/01/2027) ----------
+   Quando um treino novo de hoje chega do App Saúde e a pessoa tem, em alguma equipe, um desafio com check-in automático
+   e foto obrigatória sem check-in hoje, o Prumo avisa e leva direto para a foto (a câmera abre pelo chPendPopup).
+   Uma vez por dia por desafio. Se a pessoa já estiver dentro da equipe, o check-in automático da própria equipe cuida disso. */
+const FD_KEY="prumo.fotoDesafio";
+function fdSeen(){try{return JSON.parse(localStorage.getItem(FD_KEY)||"{}")}catch(e){return{}}}
+function fdMark(k){try{const s=fdSeen(),d=today();for(const x in s)if(s[x]!==d)delete s[x];s[k]=d;localStorage.setItem(FD_KEY,JSON.stringify(s))}catch(e){}}
+function fdHkToday(){const d=today();try{return vals(S.ex.logs).filter(l=>l.hk&&l.date===d).length}catch(e){return 0}}
+async function fdCheck(){if(typeof quietOn==="function"&&quietOn())return;if(!Array.isArray(TEAMS)||!TEAMS.length||!Store||!Store.db)return;
+ const d=today(),seen=fdSeen();
+ for(const t of TEAMS){if(!t||!(t.features||{}).desafios)continue;if(TEAM&&TEAM.id===t.id)continue;
+  let data=null;try{const s=await Store.db.doc(`teams/${t.id}/chal`).get();data=s.exists?s.data():null}catch(e){continue}
+  const items=vals(((data||{}).challenges||{}).items||{});
+  for(const c of items){if(!c||!c.start||!chActive(c)||c.auto!=="ex"||!chPhotoReq(c))continue;
+   const k=t.id+":"+c.id;if(seen[k]===d)continue;
+   if((((c.checkins||{})[ME.uid]||{})[d])||(((c.skip||{})[ME.uid]||{})[d]))continue;
+   fdMark(k);fdAsk(t,c);return}}}
+function fdAsk(t,c){if($("#modal").innerHTML){setTimeout(()=>fdAsk(t,c),4000);return}
+ openModal("🏃 Seu treino entrou!",`<div class="stack"><p class="small" style="margin:0">O treino de hoje chegou do App Saúde. No desafio <b>${esc(c.name||"da equipe")}</b> (${esc(t.name||"equipe")}) ele só vale com a foto tirada na hora.</p>
+  <button class="btn" data-act="fdGo" data-t="${esc(t.id)}">📸 Tirar a foto agora</button><button class="btn ghost" data-act="closeModal">Depois</button></div>`)}
+A.fdGo=el=>{const id=el.dataset.t;closeModal();if(typeof teamEnter!=="function")return;teamEnter(id,true);UI.tab="chal";window.scrollTo(0,0);render()};
+{const _hs=hkSync;hkSync=async function(){const b=fdHkToday();const r=await _hs.apply(this,arguments);try{if(fdHkToday()>b)setTimeout(fdCheck,1500)}catch(e){}return r}}
 
 /* início */
 (function boot(){

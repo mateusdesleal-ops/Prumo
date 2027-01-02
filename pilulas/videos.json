@@ -467,6 +467,30 @@
    "poster": "https://prumovidaemordem.com.br/pilulas/v/047.jpg",
    "dur": 40,
    "em": "2027-01-01"
+  },
+  {
+   "n": 48,
+   "livro": "evitarpreocupacoes",
+   "lt": "Como Evitar Preocupações e Começar a Viver",
+   "la": "Dale Carnegie",
+   "c": "#2E6A8E",
+   "t": "Você perdeu o sono por um problema que nem aconteceu?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/048.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/048.jpg",
+   "dur": 42,
+   "em": "2027-01-02"
+  },
+  {
+   "n": 49,
+   "livro": "sentido",
+   "lt": "Em Busca de Sentido",
+   "la": "Viktor E. Frankl",
+   "c": "#5B4636",
+   "t": "Alguém te fechou no trânsito e estragou o seu dia inteiro?",
+   "src": "https://prumovidaemordem.com.br/pilulas/v/049.mp4",
+   "poster": "https://prumovidaemordem.com.br/pilulas/v/049.jpg",
+   "dur": 40,
+   "em": "2027-01-02"
   }
  ]
 }

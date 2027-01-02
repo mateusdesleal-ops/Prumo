@@ -8153,7 +8153,7 @@ document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 @media (prefers-reduced-motion:reduce){.stk-pop{animation:none}}`;const s=document.createElement("style");s.textContent=css;document.head.appendChild(s)})();
 
 /* versão do código (no app do iPhone/Android é a versão que veio dentro do app): fica no perfil para avisar quem precisa atualizar */
-const PRUMO_V="3.86";
+const PRUMO_V="3.87";
 setTimeout(function apv(){try{if(!S.profile||!S.profile.created||Store.demo){setTimeout(apv,15000);return}const k=isNativeApp()?"app":"web";if(S.profile.ver&&S.profile.ver[k]===PRUMO_V)return;S.profile.ver=Object.assign({},S.profile.ver,{[k]:PRUMO_V});saveApp()}catch(e){}},9000);
 /* ============================================================
    Tela do Plus com o progresso da pessoa + registro automático de erros
@@ -13597,7 +13597,9 @@ document.addEventListener("input",e=>{const id=e.target&&e.target.id||"";if(/^ch
   if(sc&&sc.modo==="niveis"&&!sc.pess&&!(sc.niv[0]>0&&sc.niv[1]>sc.niv[0]&&sc.niv[2]>sc.niv[1])){toast("As metas dos níveis precisam crescer: 1 ponto < 2 pontos < 3 pontos.");return}
   _s(el);const id=id0||UI.chalOpen;const c=CHP().items[id];if(!c||!sc)return;c.sc=sc;commit()}}
 /* ---------- check-in: o que a pessoa fez hoje ---------- */
-function chsLogs(d,onlyHk){const T=TEAM;try{TEAM=null;return withPersonal(()=>{const ls=vals(S.ex.logs).filter(l=>l.date===d&&(+l.min||0)>0);const hk=ls.filter(l=>l.hk);
+/* 01/01/2027: treino do App Saúde às vezes fica sem o campo hk (ex.: depois de editado); reconhece pela origem */
+const chsIsHk=l=>!!(l&&(l.hk||/^hk[0-9A-F]/i.test(String(l.id||""))||/^App Saúde/.test(String(l.desc||""))));
+function chsLogs(d,onlyHk){const T=TEAM;try{TEAM=null;return withPersonal(()=>{const ls=vals(S.ex.logs).filter(l=>l.date===d&&(+l.min||0)>0).map(l=>chsIsHk(l)&&!l.hk?Object.assign({},l,{hk:1}):l);const hk=ls.filter(l=>l.hk);
   const keep=ls.filter(l=>l.hk||!hk.some(h=>h.type===l.type&&Math.abs((+h.min||0)-(+l.min||0))<=Math.max(5,(+h.min||0)*.25)));
   return (onlyHk?keep.filter(l=>l.hk):keep).map(l=>({type:EXT[l.type]?l.type:"outro",min:+l.min||0,...(+l.n>0?{n:+l.n}:{}),...(l.hk?{hk:1}:{})}))})}catch(e){return[]}finally{TEAM=T}}
 function chsBox(c){const sc=c.sc;const d=UI.chDay||today();

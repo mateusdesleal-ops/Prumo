@@ -1749,6 +1749,76 @@
      "e": "O que já aconteceu não volta; gastar energia nisso só aumenta o peso."
     }
    ]
+  },
+  {
+   "id": "maistempodinheiro",
+   "t": "Mais Tempo, Mais Dinheiro",
+   "a": "Gustavo Cerbasi e Christian Barbosa",
+   "y": 2009,
+   "cat": "dinheiro",
+   "e": "⏳",
+   "c": "#2F5D50",
+   "f": "Tempo e dinheiro são duas riquezas que andam juntas: quem organiza um ganha espaço no outro, e prosperar é ter dinheiro para os sonhos e tempo para vivê-los.",
+   "s": "Um especialista em finanças pessoais e um especialista em gestão do tempo escreveram este livro a quatro mãos. A ideia central é que não adianta cuidar só do dinheiro ou só da agenda: um mexe no outro o tempo todo. Com exemplos do dia a dia, eles mostram como planejar as duas coisas juntas, sem viver apertado e sem uma disciplina de quartel.",
+   "l": [
+    {
+     "t": "Duas riquezas que andam juntas",
+     "x": "Dinheiro sem tempo vira trabalho sem fim; tempo sem dinheiro vira sonho parado. Os autores defendem que prosperidade de verdade é ter as duas coisas: recursos para realizar o que você quer e horas livres para aproveitar. Por isso, a organização das finanças e a da agenda precisam conversar."
+    },
+    {
+     "t": "Descubra para onde vão suas horas e seus reais",
+     "x": "Antes de mudar qualquer coisa, é preciso enxergar. Anotar por alguns dias como você usa o tempo e, por um mês, onde o dinheiro vai parar costuma trazer surpresas. Pequenas fugas, como minutos no celular ou gastos miúdos, somam muito no fim do mês. O diagnóstico honesto é o primeiro passo."
+    },
+    {
+     "t": "O importante antes do urgente",
+     "x": "Boa parte do dia é tomada por urgências e por coisas que só parecem importantes. Quando o que é importante fica sempre para depois, ele vira urgência: a conta esquecida vira multa, o carro sem revisão vira conserto caro. Reservar espaço fixo na semana para o importante evita correria e prejuízo."
+    },
+    {
+     "t": "Mais dinheiro sem viver apertado",
+     "x": "Ter mais dinheiro não exige cortar tudo o que dá prazer. A proposta é gastar com consciência: cortar o que não faz diferença para você e manter o que realmente importa. Um padrão de vida que cabe no que você ganha, com uma parte guardada antes de gastar, traz mais tranquilidade do que economias sofridas que não duram."
+    },
+    {
+     "t": "O barato que sai caro (em tempo)",
+     "x": "Atravessar a cidade para economizar poucos reais pode custar horas, gasolina e cansaço. Do outro lado, às vezes pagar por algo que devolve tempo vale a pena, se cabe no orçamento e libera horas para o que importa. A pergunta é sempre a mesma: quanto isso custa em dinheiro e quanto custa em vida?"
+    }
+   ],
+   "ap": {
+    "d": "Em Finanças, lance os gastos desta semana e veja quais valeram a pena; na Agenda, reserve um horário fixo para uma tarefa importante que vive ficando para depois.",
+    "go": "fin",
+    "b": "Abrir Finanças"
+   },
+   "q": [
+    {
+     "p": "Para os autores, o que é prosperidade?",
+     "o": [
+      "Ter o máximo de dinheiro possível",
+      "Ter dinheiro para os sonhos e tempo para vivê-los",
+      "Trabalhar sem parar"
+     ],
+     "c": 1,
+     "e": "Dinheiro e tempo são duas riquezas; prosperar é ter as duas em equilíbrio."
+    },
+    {
+     "p": "O que acontece quando o importante fica sempre para depois?",
+     "o": [
+      "Ele desaparece sozinho",
+      "Ele vira urgência e pode custar caro",
+      "Nada muda"
+     ],
+     "c": 1,
+     "e": "A conta esquecida vira multa e a revisão adiada vira conserto caro."
+    },
+    {
+     "p": "Qual é a proposta do livro sobre gastos?",
+     "o": [
+      "Cortar tudo o que dá prazer",
+      "Gastar com consciência e manter o que importa",
+      "Nunca planejar"
+     ],
+     "c": 1,
+     "e": "Ter mais dinheiro não exige viver apertado, e sim escolher bem onde gastar."
+    }
+   ]
   }
  ]
 }
